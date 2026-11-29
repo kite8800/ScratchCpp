@@ -2543,7 +2543,7 @@ function ttNext(){
 /* 跳过：存草稿（留空），不闪答案，直接下一题 */
 function ttSkip(){
   clearTimeout(tt.timer);
-  tt.speakGen++; /* 停掉正在念的答案 */
+  tt.speakGen++; speakToken++; /* 停答案链 + 作废 90ms/2.2s 队列里的旧词 */
   try{ var sg=getSynth(); if(sg) sg.cancel(); }catch(e){}
   ttClearPeek();
   ttSaveDraft();
@@ -2552,7 +2552,7 @@ function ttSkip(){
 /* 统一提交：对所有题按草稿一次性判分，再进成绩页 */
 function ttSubmitAll(){
   clearTimeout(tt.timer);
-  tt.speakGen++; /* 提交时停掉正在念的答案 */
+  tt.speakGen++; speakToken++; /* 停答案链 + 作废 90ms/2.2s 队列里的旧词 */
   try{ var sg=getSynth(); if(sg) sg.cancel(); }catch(e){}
   ttClearPeek();
   ttSaveDraft();
@@ -2915,10 +2915,6 @@ function bind(){
     $("#vpPitchVal").textContent=vpDraft.pitch.toFixed(2);
     clearTimeout(vpPitchTimer);
     vpPitchTimer=setTimeout(vpPreview,250); /* 停手约 250ms 后试听一次 */
-  });
-  vpPitchEl.addEventListener("change", function(){
-    clearTimeout(vpPitchTimer);
-    vpPitchTimer=setTimeout(vpPreview,250);
   });
   document.addEventListener("pointerdown", function(e){
     if(!vpOpenFlag) return;

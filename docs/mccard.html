@@ -2522,10 +2522,6 @@ function bind(){
     clearTimeout(vpPitchTimer);
     vpPitchTimer=setTimeout(vpPreview,250); /* 停手约 250ms 后试听一次 */
   });
-  vpPitchEl.addEventListener("change", function(){
-    clearTimeout(vpPitchTimer);
-    vpPitchTimer=setTimeout(vpPreview,250);
-  });
   document.addEventListener("pointerdown", function(e){
     if(!vpOpenFlag) return;
     var p=$("#voicePanel");
