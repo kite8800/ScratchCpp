@@ -2006,6 +2006,11 @@ function ttSpeakWords(words, gen, done){
    朗读至少保留 2 秒可读时间；若朗读卡住不回调，8 秒兜底强制翻页。 */
 function ttNext(){
   clearTimeout(tt.timer);
+  /* 停掉进行中的拼读/朗读链：否则旧链 speakOne 会抢走 speakToken，
+     让答案链断在半路、done 不触发，只能靠 8 秒兜底提前翻页 */
+  ttCancelSpell();
+  speakToken++;
+  try{ var sg=getSynth(); if(sg) sg.cancel(); }catch(e){}
   ttClearPeek();
   ttSaveDraft();
   var it=tt.items[tt.idx]; if(!it) return;
