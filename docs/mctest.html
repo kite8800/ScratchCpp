@@ -1606,7 +1606,24 @@ var IRREGULAR = {
    like→likes/liked/liking；含空格短语不变化，只精确匹配。 */
 function enForms(w){
   w=w.trim(); if(!w) return [];
-  if(/\s/.test(w)) return [w]; /* 短语：精确匹配整串 */
+  if(/\s/.test(w)){
+    /* 词组：每个词各自展开变形再组合，让 firefly bush 认出 firefly bushes、
+       look after 认出 looked after；组合数设上限，避免超长词组正则爆炸 */
+    var parts=w.split(/\s+/).map(function(p){ return enForms(p); });
+    var comb=[""];
+    for(var i=0;i<parts.length;i++){
+      var choices=parts[i];
+      if(comb.length*choices.length>400) choices=[choices[0]];
+      var next=[];
+      for(var a=0;a<comb.length;a++) for(var b=0;b<choices.length;b++){
+        next.push(comb[a] ? comb[a]+" "+choices[b] : choices[b]);
+      }
+      comb=next;
+    }
+    var seen={}, ph=[];
+    comb.forEach(function(s){ if(!seen[s]){ seen[s]=1; ph.push(s); } });
+    return ph;
+  }
   var out=[w], low=w.toLowerCase();
   function add(s){ if(s && out.indexOf(s)<0) out.push(s); }
   if(IRREGULAR[low]){                    /* 常用不规则动词：直接用表 */
@@ -1975,14 +1992,34 @@ function ttNorm(s){
     .replace(/[.,!?;:'"“”‘’]/g,"")
     .replace(/\s+/g," ").trim();
 }
+/* 命中词形（可能变形）反查词表词条，返回词条英文小写作为计数 key；反查不到就用词形本身 */
+function ttVocabKey(word){
+  var w=String(word||"").toLowerCase();
+  for(var i=0;i<currentVocab.length;i++){
+    var v=currentVocab[i];
+    var forms=enForms(v.en).map(function(f){return String(f).toLowerCase();});
+    if(forms.indexOf(w)>=0) return String(v.en).toLowerCase();
+  }
+  return w;
+}
+/* 同一词条一局最多考 TT_WORD_CAP 次，避免一次测试里同一单词反复出现太多 */
+var TT_WORD_CAP=4;
 /* 生成题目：每句英文里命中词表的词挖成空，提示取该句中文 */
 function ttBuild(){
-  var items=[];
+  var items=[], cnt={};
   currentSentences.forEach(function(s){
     var en=s.en||"";
     var ranges=vocabRanges(en,"en");
     if(!ranges.length) return; /* 没有命中词的句子不考 */
-    items.push({ en:en, zh:s.zh||"", ranges:ranges });
+    var kept=[];
+    ranges.forEach(function(r){
+      var key=ttVocabKey(r.word);
+      if((cnt[key]||0)>=TT_WORD_CAP) return; /* 该词已考满，不挖空、显原文 */
+      cnt[key]=(cnt[key]||0)+1;
+      kept.push(r);
+    });
+    if(!kept.length) return; /* 整句命中词都到上限，整句跳过 */
+    items.push({ en:en, zh:s.zh||"", ranges:kept });
   });
   return items;
 }

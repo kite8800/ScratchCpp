@@ -1343,7 +1343,24 @@ var IRREGULAR = {
    like→likes/liked/liking；含空格短语不变化，只精确匹配。 */
 function enForms(w){
   w=w.trim(); if(!w) return [];
-  if(/\s/.test(w)) return [w]; /* 短语：精确匹配整串 */
+  if(/\s/.test(w)){
+    /* 词组：每个词各自展开变形再组合，让 firefly bush 认出 firefly bushes、
+       look after 认出 looked after；组合数设上限，避免超长词组正则爆炸 */
+    var parts=w.split(/\s+/).map(function(p){ return enForms(p); });
+    var comb=[""];
+    for(var i=0;i<parts.length;i++){
+      var choices=parts[i];
+      if(comb.length*choices.length>400) choices=[choices[0]];
+      var next=[];
+      for(var a=0;a<comb.length;a++) for(var b=0;b<choices.length;b++){
+        next.push(comb[a] ? comb[a]+" "+choices[b] : choices[b]);
+      }
+      comb=next;
+    }
+    var seen={}, ph=[];
+    comb.forEach(function(s){ if(!seen[s]){ seen[s]=1; ph.push(s); } });
+    return ph;
+  }
   var out=[w], low=w.toLowerCase();
   function add(s){ if(s && out.indexOf(s)<0) out.push(s); }
   if(IRREGULAR[low]){                    /* 常用不规则动词：直接用表 */
