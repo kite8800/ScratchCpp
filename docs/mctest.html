@@ -2531,13 +2531,16 @@ function ttCancelSpeak(){
   try{ var s=getSynth(); if(s) s.cancel(); }catch(e){}
 }
 /* 依次念出答案单词（不拼读）；gen 不匹配立即停，防止切题后旧链继续 */
-function ttSpeakWords(words, gen, done){
+function ttSpeakWords(words, gen, done, onProgress){
   var i=0;
   function next(){
     if(gen!==tt.speakGen) return;
     if(i>=words.length){ done&&done(); return; }
     var w=words[i++];
-    speakOne(w,"en",player.rate,function(){ setTimeout(next,120); });
+    speakOne(w,"en",player.rate,function(){
+      if(onProgress) onProgress(); /* 念完一词就续一次兜底，长句不会被固定总时长误判 */
+      setTimeout(next,120);
+    });
   }
   next();
 }
@@ -2562,14 +2565,19 @@ function ttNext(){
 
   var started=Date.now();
   var gen=++tt.speakGen;
-  /* 兜底：朗读若不回调，8 秒后强制翻页 */
-  tt.timer=setTimeout(function(){ tt.timer=null; if(gen===tt.speakGen) ttFlip(); },8000);
+  /* 看门狗兜底：某个词连续 8 秒不回调（真卡住）才强制翻页；每念完一词就重置，
+     避免词多或念得慢时被固定 8 秒总时长误判为卡住而提前翻页 */
+  function armWatchdog(){
+    clearTimeout(tt.timer);
+    tt.timer=setTimeout(function(){ tt.timer=null; if(gen===tt.speakGen) ttFlip(); },8000);
+  }
+  armWatchdog();
   ttSpeakWords(words, gen, function(){
     if(gen!==tt.speakGen) return;
     clearTimeout(tt.timer); /* 取消兜底，改按「念完 + 至少 2 秒」翻页 */
     var left=2000-(Date.now()-started);
     tt.timer=setTimeout(function(){ tt.timer=null; if(gen===tt.speakGen) ttFlip(); }, left>0?left:0);
-  });
+  }, function(){ if(gen===tt.speakGen) armWatchdog(); });
 }
 /* 跳过：存草稿（留空），不闪答案，直接下一题 */
 function ttSkip(){
