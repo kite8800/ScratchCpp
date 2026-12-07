@@ -49,26 +49,24 @@ h1 .h1-sub{display:block;font-size:.56em;margin-top:5px;text-shadow:1.5px 1.5px 
 
 main{padding-top:20px}
 
-/* 粘贴框：标题在框外，与「阅读」标题同款 */
+/* 粘贴框：由标题栏铅笔按钮控制展开/收起 */
 .paste-section{margin-bottom:10px}
-.paste-head{display:flex;align-items:center;gap:10px;margin:12px 0 10px;flex-wrap:wrap}
-.paste-head h2{margin:0;font-family:var(--pixel);font-size:17px;flex:1}
-.paste-box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin:0 0 12px;transition:height .18s,padding .18s}
+.paste-box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin:12px 0 12px;transition:height .18s,padding .18s}
 .paste-body{padding-bottom:4px}
 .paste-section.folded .paste-box{display:none}
-.paste-fold{
-  width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;
-  background:transparent;border:0;padding:0;cursor:pointer;
+/* 标题栏铅笔按钮：收起时凹陷变金 */
+.pencil-toggle{
+  width:40px;height:40px;flex:none;display:grid;place-items:center;
+  background:#fffdf6;border:3px solid var(--ink);border-radius:10px;
+  box-shadow:3px 3px 0 rgba(47,36,24,.18);padding:4px;cursor:pointer;
+  transition:transform .12s,box-shadow .12s,background .2s;
 }
-.paste-fold::after{
-  content:"";width:0;height:0;
-  border-left:7px solid transparent;border-right:7px solid transparent;
-  border-bottom:11px solid var(--grass-d);
-  transition:transform .2s,border-color .2s;
-}
-.paste-fold:hover::after{transform:translateY(-2px)}
-.paste-fold:active::after{transform:translateY(1px)}
-.paste-section.folded .paste-fold::after{transform:rotate(180deg);border-bottom-color:var(--gold)}
+.pencil-toggle:hover{transform:translateY(-2px);box-shadow:4px 5px 0 rgba(47,36,24,.18)}
+.pencil-toggle:active{transform:translateY(2px);box-shadow:1px 1px 0 rgba(47,36,24,.18)}
+.pencil-toggle svg{width:100%;height:100%;display:block;transition:transform .2s}
+.pencil-toggle.is-folded{background:var(--gold);transform:translateY(2px);box-shadow:1px 1px 0 rgba(47,36,24,.2)}
+.pencil-toggle.is-folded:hover{transform:translateY(1px)}
+.pencil-toggle.is-folded svg{transform:rotate(-12deg)}
 .paste-box textarea{
   width:100%; min-height:140px; resize:vertical;
   border:2.5px solid var(--ink); border-radius:10px; padding:10px 12px;
@@ -429,6 +427,17 @@ body.kb-open .type-mask{padding-top:8px}
     <div class="hero-text">
       <h1>MC MINI STORY READER<span class="h1-sub">MC小作文阅读器 | Kite, Ver0.9</span></h1>
     </div>
+    <button class="pencil-toggle" id="pasteFoldBtn" type="button" aria-expanded="true" aria-controls="pasteBody" title="收起输入" aria-label="收起输入">
+      <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <g transform="rotate(45 16 16)" stroke="#2f2418" stroke-width="2.2" stroke-linejoin="round">
+          <path d="M16 29 L12.3 21.5 L19.7 21.5 Z" fill="#4a4a4a"/>
+          <path d="M12.3 21.5 L19.7 21.5 L20.8 18.5 L11.2 18.5 Z" fill="#e8c98a"/>
+          <rect x="11" y="8" width="10" height="10.5" fill="#f2b53c"/>
+          <rect x="11" y="6" width="10" height="3" fill="#c9c9c9"/>
+          <rect x="11" y="3" width="10" height="4" rx="1.5" fill="#ef8fa8"/>
+        </g>
+      </svg>
+    </button>
   </div>
   <div class="grass-strip"></div>
 </header>
@@ -441,10 +450,6 @@ body.kb-open .type-mask{padding-top:8px}
   </div>
 
   <div class="paste-section" id="pasteSection">
-    <div class="paste-head">
-      <h2>✏️ 输入</h2>
-      <button class="paste-fold" id="pasteFoldBtn" type="button" aria-expanded="true" aria-controls="pasteBody" title="收起输入" aria-label="收起输入"></button>
-    </div>
     <div class="paste-box">
     <div class="paste-body" id="pasteBody">
     <textarea id="inputBox" placeholder="把文章粘贴到这里，格式随意：
@@ -2337,13 +2342,15 @@ function histClearAll(){
 
 /* ========================= 绑定 ========================= */
 function bind(){
-  /* 大框折叠：标题行小三角切换，默认展开、不记忆 */
+  /* 大框折叠：标题栏铅笔按钮切换，默认展开、不记忆 */
   var foldBtn=$("#pasteFoldBtn"), pasteSec=$("#pasteSection");
   if(foldBtn && pasteSec){
     foldBtn.addEventListener("click", function(){
       var folded=pasteSec.classList.toggle("folded");
+      foldBtn.classList.toggle("is-folded", folded);
       foldBtn.setAttribute("aria-expanded", folded?"false":"true");
       foldBtn.title=folded?"展开输入":"收起输入";
+      foldBtn.setAttribute("aria-label", foldBtn.title);
     });
   }
   /* 头像：切换音色 + 试听 */
