@@ -47,10 +47,28 @@ h1{margin:0 0 3px;font-family:var(--pixel);font-weight:900;font-size:clamp(17px,
 h1 .h1-sub{display:block;font-size:.56em;margin-top:5px;text-shadow:1.5px 1.5px 0 var(--grass-d),3px 3px 0 rgba(47,36,24,.14)}
 .grass-strip{height:14px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 10px,transparent 10px 20px),linear-gradient(#7cc94f,#5aa93a);border-top:3px solid #3f8a2a;border-bottom:3px solid var(--ink)}
 
-main{padding-top:14px}
+main{padding-top:20px}
 
-/* 粘贴框 */
-.paste-box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
+/* 粘贴框：标题在框外，与「阅读」标题同款 */
+.paste-section{margin-bottom:10px}
+.paste-head{display:flex;align-items:center;gap:10px;margin:12px 0 10px;flex-wrap:wrap}
+.paste-head h2{margin:0;font-family:var(--pixel);font-size:17px;flex:1}
+.paste-box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin:0 0 12px;transition:height .18s,padding .18s}
+.paste-body{padding-bottom:4px}
+.paste-section.folded .paste-box{display:none}
+.paste-fold{
+  width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:transparent;border:0;padding:0;cursor:pointer;
+}
+.paste-fold::after{
+  content:"";width:0;height:0;
+  border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:11px solid var(--grass-d);
+  transition:transform .2s,border-color .2s;
+}
+.paste-fold:hover::after{transform:translateY(-2px)}
+.paste-fold:active::after{transform:translateY(1px)}
+.paste-section.folded .paste-fold::after{transform:rotate(180deg);border-bottom-color:var(--gold)}
 .paste-box textarea{
   width:100%; min-height:140px; resize:vertical;
   border:2.5px solid var(--ink); border-radius:10px; padding:10px 12px;
@@ -422,7 +440,13 @@ body.kb-open .type-mask{padding-top:8px}
     <button id="soundHintClose" type="button" aria-label="关闭提示">✕</button>
   </div>
 
-  <div class="paste-box">
+  <div class="paste-section" id="pasteSection">
+    <div class="paste-head">
+      <h2>✏️ 输入</h2>
+      <button class="paste-fold" id="pasteFoldBtn" type="button" aria-expanded="true" aria-controls="pasteBody" title="收起输入" aria-label="收起输入"></button>
+    </div>
+    <div class="paste-box">
+    <div class="paste-body" id="pasteBody">
     <textarea id="inputBox" placeholder="把文章粘贴到这里，格式随意：
 
 · 纯英文段落 → 自动按 . ! ? 断句
@@ -470,6 +494,8 @@ body.kb-open .type-mask{padding-top:8px}
     </div>
 
     <div id="report"></div>
+    </div>
+    </div>
   </div>
 
   <div id="reader" hidden>
@@ -2298,6 +2324,15 @@ function histClearAll(){
 
 /* ========================= 绑定 ========================= */
 function bind(){
+  /* 大框折叠：标题行小三角切换，默认展开、不记忆 */
+  var foldBtn=$("#pasteFoldBtn"), pasteSec=$("#pasteSection");
+  if(foldBtn && pasteSec){
+    foldBtn.addEventListener("click", function(){
+      var folded=pasteSec.classList.toggle("folded");
+      foldBtn.setAttribute("aria-expanded", folded?"false":"true");
+      foldBtn.title=folded?"展开输入":"收起输入";
+    });
+  }
   /* 头像：切换音色 + 试听 */
   $("#creeper").addEventListener("click", function(){
     if(vpLongFired){ vpLongFired=false; return; } /* 长按弹面板后不误切音色 */
