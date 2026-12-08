@@ -12,6 +12,8 @@
   --card-front:#e9f5ff; --card-front2:#d5ebff; --card-back:#eef4fb; --card-back2:#e2ecf8;
   --shadow:0 5px 0 rgba(47,36,24,.15);
   --pixel:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* 文章标题：思源黑体/黑体优先，向下兼容雅黑与系统黑体 */
+  --title-font:"Source Han Sans SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei","SimHei","Heiti SC",sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -472,7 +474,7 @@ body{padding-bottom:120px}
 /* 标题栏：铅笔色 1px 细虚线 + 淡黄底；当前篇 = 线转绿 + 淡绿底（线细，只靠换色和换底标当前） */
 .article-head{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#fffefa;border:1px dashed rgba(47,36,24,.40);border-radius:10px;box-shadow:none;position:relative;margin:0 0 6px}
 #articles .article.cur .article-head{border-color:var(--grass-d);background:#f5fbef}
-.article-head h2{margin:0;font-family:var(--pixel);font-size:16px;font-weight:900;flex:1;min-width:0;display:flex;align-items:baseline;white-space:nowrap;overflow:hidden;cursor:pointer;user-select:none}
+.article-head h2{margin:0;font-family:var(--title-font);font-size:16px;font-weight:900;letter-spacing:.02em;flex:1;min-width:0;display:flex;align-items:baseline;white-space:nowrap;overflow:hidden;cursor:pointer;user-select:none}
 .article-head h2 .t-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .article-head h2 .t-count{flex:none;white-space:nowrap}
 .article-head h2:hover{color:var(--grass-d)}
