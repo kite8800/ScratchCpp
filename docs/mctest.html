@@ -129,6 +129,22 @@ main{padding-top:20px}
 /* 阅读器 */
 .reader-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .reader-head h2{margin:0;font-family:var(--pixel);font-size:17px;flex:1}
+/* 阅读区折叠小三角：只收句子列表，播放栏保留 */
+.reader-fold{
+  width:28px;height:28px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:transparent;border:0;padding:0;cursor:pointer;
+}
+.reader-fold::after{
+  content:"";width:0;height:0;
+  border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:11px solid var(--grass-d);
+  transition:transform .2s,border-color .2s;
+}
+.reader-fold:hover::after{transform:translateY(-2px)}
+.reader-fold:active::after{transform:translateY(1px)}
+#reader.folded .reader-fold::after{transform:rotate(180deg);border-bottom-color:var(--gold)}
+#reader.folded .reader-fold:active::after{transform:rotate(180deg) translateY(1px);border-bottom-color:var(--gold)}
+#reader.folded .reader-body{display:none}
 .reader-body{
   background:var(--paper);border:3px solid var(--ink);border-radius:14px;
   box-shadow:var(--shadow);padding:6px;min-height:120px;
@@ -579,7 +595,7 @@ body.kb-open .type-mask{padding-top:8px}
   <div id="reader" hidden>
     <div class="reader-head">
       <h2 id="readerTitle">📖 阅读</h2>
-      <span class="sw" id="sentCount" style="cursor:default">0 句</span>
+      <button class="reader-fold" id="readerFoldBtn" type="button" aria-expanded="true" aria-controls="readerBody" title="收起句子列表" aria-label="收起句子列表"></button>
     </div>
     <div class="reader-body" id="readerBody"></div>
     <div class="player-bar">
@@ -1487,7 +1503,7 @@ function parseText(raw){
      绝不会串到下一组「一行英文一行中文」去。 */
   var chunks=[],cur=null,pendingHead="";
   /* 新块创建时立刻「消费」pendingHead 存到块上：
-     避免等到块内配对阶段时 pendingHead 已被后面的 # 行覆盖。
+     连续的 # 行用换行累加、不再互相覆盖；渲染时逐行拆成多个小标题。
      order 按块局部判断（块内首行语言），不再用全文全局 order——
      否则 # 分段里「中文在前」的用例会被全文顺序强行拆块。 */
   function newChunk(){
@@ -1510,7 +1526,7 @@ function parseText(raw){
   var CJK_PUNCT=/[\u4e00-\u9fff\u3400-\u4dbf。！？；，、…（）【】「」『』]/;
   classified.forEach(function(c){
     if(c.type==="blank"){ cur=null; return; }
-    if(c.type==="sep"){ pendingHead=c.text; cur=null; return; }  /* 分段符：切块 + 记小标题 */
+    if(c.type==="sep"){ pendingHead+=(pendingHead?"\n":"")+c.text; cur=null; return; }  /* 分段符：切块 + 累加小标题（连续 # 行都保留） */
     if(c.type==="other"){ cur=null; return; }
     if(c.type==="en"){ addPart("en",c.text); return; }
     if(c.type==="zh"){ addPart("zh",c.text); return; }
@@ -1795,7 +1811,7 @@ function renderSentences(result){
     if(!mainText){ mainText=altText; mainLang=altLang; altText=""; }
     /* # 分段符的小标题：只用于查看，不是按钮、不计句、不影响 data-idx */
     var segHead = s.head
-      ? '<div class="seg-head">'+esc(s.head)+'</div>'
+      ? String(s.head).split("\n").filter(Boolean).map(function(t){ return '<div class="seg-head">'+esc(t)+'</div>'; }).join("")
       : '';
     return segHead +
       '<button class="sent" data-idx="'+i+'">'+
@@ -1807,7 +1823,7 @@ function renderSentences(result){
   $("#readerBody").innerHTML=html;
   renderVocabBlock();
   $("#reader").hidden=false;
-  $("#sentCount").textContent=result.items.length+" 句";
+  $("#readerTitle").textContent="📖 阅读 · "+result.items.length+" 句";
   updateProgress();
 }
 function updateProgress(){
@@ -2919,6 +2935,17 @@ function histClearAll(){
 
 /* ========================= 绑定 ========================= */
 function bind(){
+  /* 阅读区折叠：标题行三角按钮切换，只收句子列表，默认展开、不记忆 */
+  var rFoldBtn=$("#readerFoldBtn"), readerEl=$("#reader");
+  if(rFoldBtn && readerEl){
+    rFoldBtn.addEventListener("click", function(){
+      var folded=readerEl.classList.toggle("folded");
+      rFoldBtn.classList.toggle("is-folded", folded);
+      rFoldBtn.setAttribute("aria-expanded", folded?"false":"true");
+      rFoldBtn.title=folded?"展开句子列表":"收起句子列表";
+      rFoldBtn.setAttribute("aria-label", rFoldBtn.title);
+    });
+  }
   /* 大框折叠：标题栏铅笔按钮切换，默认展开、不记忆 */
   var foldBtn=$("#pasteFoldBtn"), pasteSec=$("#pasteSection");
   if(foldBtn && pasteSec){
@@ -3037,7 +3064,7 @@ function bind(){
     if(currentSentences.length){
       var keep = currentSentences.map(function(x){return {en:x.en,zh:x.zh,head:x.head};});
       renderSentences({items:keep});
-      $("#sentCount").textContent=keep.length+" 句";
+      $("#readerTitle").textContent="📖 阅读 · "+keep.length+" 句";
     }
   });
 
