@@ -83,11 +83,18 @@ main{padding-top:20px}
 }
 .honor-toggle:active svg{transform:scaleX(.892) scale(.94)}
 .paste-box textarea{
-  width:100%; min-height:140px; resize:vertical;
+  width:100%; min-height:172px; resize:vertical;
   border:2.5px solid var(--ink); border-radius:10px; padding:10px 12px;
   font-family:inherit; font-size:14px; line-height:1.6; color:var(--ink); background:#fff; outline:none;
 }
 .paste-box textarea:focus{border-color:var(--grass-d); box-shadow:0 0 0 3px rgba(108,191,74,.2)}
+/* 拖入文件：输入框变绿变淡，上方浮出一条提示 */
+.paste-box.drop-on{border-color:var(--grass-d); background:#f4fbef}
+.paste-box.drop-on textarea{opacity:.35}
+.drop-hint{display:none; margin:0 0 8px; padding:9px 12px; text-align:center;
+  border:2px dashed var(--grass-d); border-radius:9px; background:#eaf8e2;
+  font-size:13.5px; font-weight:700; color:var(--grass-d)}
+.paste-box.drop-on .drop-hint{display:block}
 /* 使用说明：默认只露 3 行，右下角一个裸三角展开。
    展开是手风琴：正文在文档流里长高，下面的「识别并断句」等按钮跟着往下走。 */
 .paste-help{
@@ -800,17 +807,15 @@ body{padding-bottom:120px}
 
   <div class="paste-section" id="pasteSection">
     <div class="paste-box">
+    <div class="drop-hint" id="dropHint" aria-hidden="true">松开即可读入 .txt / .md / .srt</div>
     <div class="paste-body" id="pasteBody">
     <textarea id="inputBox" placeholder="把文章粘贴到这里，格式随意：
 
-· 纯英文段落 → 自动按 . ! ? 断句
-· 每行一句
-· 英文一行 + 中文一行（自动配对）
-· 中文一行 + 英文一行（自动配对）
-· 带 1. 2. 序号
-· 中英混排
-
-会自动判断先英还是先中。"></textarea>
+· 纯英文段落 → 自动按 . ! ? 断句；也可以每行一句
+· 英文一行 + 中文一行（顺序随意，自动配对）
+· 带 1. 2. 序号、中英混排都行
+· # 篇标题（多个会问单篇 / 多篇），## 段内小标题只分段
+· 英文|中文 一行一个词（work|工作），不计入句子"></textarea>
 
     <div class="paste-help open" id="pasteHelp">
       <div class="ph-body" id="pasteHelpBody">
@@ -1458,6 +1463,92 @@ function toast(msg){
   var el=$("#toast"); el.textContent=msg; el.classList.add("show");
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove("show"); },1700);
 }
+/* ========================= 拖入文本文件 =========================
+   把 .txt / .md / .srt / .vtt / .html 拖进输入区即读入（FileReader 本地读，不上传）。
+   编码先按 UTF-8 严格解，失败回退 GBK（老 txt 常见）。多选只取第一个。
+   srt/vtt 去掉序号与时间轴，html 剥标签，md/txt 原样（保留 # 供多篇导入）。 */
+(function(){
+  var psec=$("#pasteSection"), pbox=psec?psec.querySelector(".paste-box"):null, ta=$("#inputBox");
+  if(!psec||!pbox||!ta) return;
+  var OK={txt:1,text:1,md:1,markdown:1,srt:1,vtt:1,html:1,htm:1,log:1,csv:1};
+  var MAX=6*1024*1024;
+  function extOf(n){ var m=/\.([a-z0-9]+)$/i.exec(n||""); return m?m[1].toLowerCase():""; }
+  function stripBom(t){ return t.charAt(0)==="\uFEFF"? t.slice(1):t; }
+  function cleanSub(t){
+    return stripBom(t).replace(/\r\n?/g,"\n").split("\n").filter(function(l){
+      var x=l.trim();
+      if(!x) return true;
+      if(/^\d+$/.test(x)) return false;
+      if(/^(WEBVTT|NOTE)\b/i.test(x)) return false;
+      if(x.indexOf("-->")>=0) return false;
+      return true;
+    }).map(function(l){ return l.replace(/<[^>]*>/g,"").replace(/\{[^}]*\}/g,"").trim(); })
+      .join("\n").replace(/\n{3,}/g,"\n\n").trim();
+  }
+  function cleanHtml(t){
+    return stripBom(t)
+      .replace(/<script[\s\S]*?<\/script>/gi," ")
+      .replace(/<style[\s\S]*?<\/style>/gi," ")
+      .replace(/<!--[\s\S]*?-->/g," ")
+      .replace(/<br\s*\/?>/gi,"\n")
+      .replace(/<\/(p|div|li|tr|h[1-6]|blockquote)>/gi,"\n")
+      .replace(/<[^>]+>/g,"")
+      .replace(/&nbsp;/gi," ").replace(/&amp;/gi,"&").replace(/&lt;/gi,"<")
+      .replace(/&gt;/gi,">").replace(/&quot;/gi,'"').replace(/&#39;/gi,"'")
+      .replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  }
+  function decode(buf){
+    try{ return new TextDecoder("utf-8",{fatal:true}).decode(buf); }catch(e){}
+    try{ return new TextDecoder("gbk").decode(buf); }catch(e2){}
+    return new TextDecoder("utf-8").decode(buf);
+  }
+  function load(files){
+    if(!files||!files.length) return;
+    var f=files[0], ext=extOf(f.name);
+    if(!OK[ext]){ toast("只支持文本文件：.txt / .md / .srt / .html"); return; }
+    if(f.size>MAX){ toast("文件太大（超过 6MB）"); return; }
+    var r=new FileReader();
+    r.onload=function(){
+      var text=decode(r.result), before=text.length;
+      if(ext==="srt"||ext==="vtt") text=cleanSub(text);
+      else if(ext==="html"||ext==="htm") text=cleanHtml(text);
+      else text=stripBom(text).replace(/\r\n?/g,"\n");
+      if(!text.trim()){ toast("这个文件里没读到文字"); return; }
+      ta.value=text;
+      try{ ta.focus(); }catch(e){}
+      toast((files.length>1? "已载入 "+f.name+"（多选只取第一个）" : "已载入 "+f.name)+" · "+text.length+" 字"+
+            (text.length<before? "（已清理格式）":""));
+    };
+    r.onerror=function(){ toast("读取失败："+f.name); };
+    r.readAsArrayBuffer(f);
+  }
+  var depth=0;
+  psec.addEventListener("dragenter",function(e){ e.preventDefault(); depth++; pbox.classList.add("drop-on"); });
+  psec.addEventListener("dragover",function(e){ e.preventDefault(); if(e.dataTransfer) e.dataTransfer.dropEffect="copy"; });
+  psec.addEventListener("dragleave",function(){ depth--; if(depth<=0){ depth=0; pbox.classList.remove("drop-on"); } });
+  psec.addEventListener("drop",function(e){
+    e.preventDefault(); depth=0; pbox.classList.remove("drop-on");
+    var dt=e.dataTransfer||null, files=dt? dt.files : null;
+    if(files&&files.length){ load(files); return; }
+    /* 拖的是选中的纯文本：按光标位置插入，保留原来的拖动文本行为 */
+    var txt="";
+    try{ txt=dt? (dt.getData("text/plain")||"") : ""; }catch(err){}
+    if(!txt) return;
+    var v=ta.value, st=ta.selectionStart, en=ta.selectionEnd;
+    if(typeof st!=="number"){ ta.value=v+txt; return; }
+    ta.value=v.slice(0,st)+txt+v.slice(en);
+    var at=st+txt.length;
+    try{ ta.focus(); ta.setSelectionRange(at,at); }catch(err2){}
+  });
+  /* 拖到输入区以外：拦住浏览器直接打开文件（会把当前页面顶掉） */
+  window.addEventListener("dragover",function(e){ e.preventDefault(); });
+  window.addEventListener("drop",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("#pasteSection")) return;
+    e.preventDefault();
+    var fl=e.dataTransfer? e.dataTransfer.files : null;
+    if(fl&&fl.length) toast("把文件拖到上面的输入框里");
+  });
+})();
 
 /* ========================= 头像（苦力怕 / Steve / Alex） =========================
    全部 8×8。Steve/Alex 用 grid 逐格真实取色；苦力怕用 map+color。
