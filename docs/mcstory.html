@@ -9,8 +9,11 @@
 :root{
   --cream:#fbf7ec; --paper:#fffdf6; --ink:#2f2418; --ink2:#6b5a45;
   --grass:#6cbf4a; --grass-d:#4e9b32; --gold:#f2b53c;
+  --card-front:#e9f5ff; --card-front2:#d5ebff; --card-back:#eef4fb; --card-back2:#e2ecf8;
   --shadow:0 5px 0 rgba(47,36,24,.15);
   --pixel:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* 文章标题：思源黑体/黑体优先，向下兼容雅黑与系统黑体 */
+  --title-font:"Source Han Sans SC","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei","SimHei","Heiti SC",sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
@@ -54,32 +57,73 @@ main{padding-top:20px}
 .paste-box{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin:12px 0 12px;transition:height .18s,padding .18s}
 .paste-body{padding-bottom:4px}
 .paste-section.folded .paste-box{display:none}
-/* 标题栏铅笔按钮：无框，仅靠阴影变化表达状态（展开=按下，收起=浮起） */
+/* 标题栏铅笔按钮：无框，仅保留按下缩放反馈。
+   top 值按 SVG 墨迹实际底边校准，使图标底边正好贴在草地条上沿（两者视觉同线）。 */
 .pencil-toggle{
   width:40px;height:40px;flex:none;display:grid;place-items:center;
   background:transparent;border:0;padding:4px;cursor:pointer;
-  position:relative;top:32px;left:-12px;
+  position:relative;top:32.82px;left:-12px;
 }
 .pencil-toggle svg{
   width:100%;height:100%;display:block;
-  filter:drop-shadow(1px 1px 0 rgba(47,36,24,.20));
-  transition:filter .15s;
+  transition:transform .08s;
 }
-.pencil-toggle.is-folded svg{filter:drop-shadow(3px 5px 0 rgba(47,36,24,.34))}
-.pencil-toggle:active svg{filter:drop-shadow(1px 1px 0 rgba(47,36,24,.13))}
-.pencil-toggle.is-folded:active svg{filter:drop-shadow(1px 1px 0 rgba(47,36,24,.13))}
+.pencil-toggle:active svg{transform:scale(.94)}
+/* 标题栏小奖杯按钮：控制荣誉框显隐，风格与铅笔一致。
+   奖杯墨迹原生宽 27.5px、铅笔 24.54px，用 scaleX 收窄到同宽，视觉体积一致；底边贴草地条上沿。 */
+.honor-toggle{
+  width:40px;height:40px;flex:none;display:grid;place-items:center;
+  background:transparent;border:0;padding:4px;cursor:pointer;
+  position:relative;top:29px;left:-4px;
+}
+.honor-toggle svg{
+  width:100%;height:100%;display:block;
+  transform:scaleX(.892);
+  transition:transform .08s;
+}
+.honor-toggle:active svg{transform:scaleX(.892) scale(.94)}
 .paste-box textarea{
   width:100%; min-height:140px; resize:vertical;
   border:2.5px solid var(--ink); border-radius:10px; padding:10px 12px;
   font-family:inherit; font-size:14px; line-height:1.6; color:var(--ink); background:#fff; outline:none;
 }
 .paste-box textarea:focus{border-color:var(--grass-d); box-shadow:0 0 0 3px rgba(108,191,74,.2)}
+/* 使用说明：默认只露 3 行，右下角一个裸三角展开。
+   展开是手风琴：正文在文档流里长高，下面的「识别并断句」等按钮跟着往下走。 */
 .paste-help{
-  margin-top:8px; font-size:11.5px; color:var(--ink2); line-height:1.6;
-  padding:8px 10px; background:#fffdf3; border:2px dashed rgba(47,36,24,.18); border-radius:9px;
+  position:relative; margin-top:8px; font-size:11.5px; color:var(--ink2);
+  line-height:19px; padding:8px 10px;
+  background:#fffdf3; border:2px dashed rgba(47,36,24,.18); border-radius:9px;
 }
 .paste-help b{color:var(--ink)}
-
+/* 高度用 --ph-h 控制：默认展开（none，脚本按真实内容高度给值），收起 57px（正好 3 行） */
+.paste-help .ph-body{
+  max-height:var(--ph-h,none); overflow:hidden;
+  transition:max-height .3s cubic-bezier(.4,0,.2,1);
+}
+.paste-help .ph-body p{margin:0}
+.paste-help .ph-body p + p{margin-top:2px}
+/* 收起时底部渐隐，暗示下面还有内容；展开后消失 */
+.paste-help::after{
+  content:""; position:absolute; left:3px; right:3px; bottom:8px; height:15px; pointer-events:none;
+  background:linear-gradient(rgba(255,253,243,0), #fffdf3 90%);
+  transition:opacity .2s;
+}
+.paste-help.open::after{opacity:0}
+/* 裸三角按钮：无边框、无底色 */
+.paste-help .ph-tri{
+  position:absolute; right:3px; bottom:3px; width:24px; height:24px; padding:0;
+  display:grid; place-items:center; border:0; background:transparent; cursor:pointer;
+  opacity:.5; transition:opacity .15s, transform .08s;
+}
+.paste-help .ph-tri:hover{opacity:.92}
+.paste-help .ph-tri:active{transform:scale(.9)}
+.paste-help .ph-tri i{
+  display:block; width:0; height:0;
+  border-left:4.5px solid transparent; border-right:4.5px solid transparent;
+  border-top:6.5px solid var(--ink); transition:transform .22s;
+}
+.paste-help.open .ph-tri i{transform:rotate(180deg)}
 /* 操作区 */
 .action-row{
   display:flex; gap:8px; align-items:center; flex-wrap:wrap;
@@ -94,8 +138,11 @@ main{padding-top:20px}
 }
 .sw:hover{transform:translateY(-1px)}
 .sw:active{transform:translateY(1px);box-shadow:0 1px 0 rgba(47,36,24,.15)}
+.sw:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.sw:disabled:hover,.sw:disabled:active{transform:none}
 .sw.primary{background:var(--grass);color:#fff;border-color:var(--grass-d);box-shadow:0 3px 0 var(--grass-d)}
 .sw.on{background:#eaf7e2;border-color:var(--grass-d);color:#3c6b2a}
+.sw.miss{background:#ffe3ea;border-color:#c2536f;color:#a83252;box-shadow:0 3px 0 rgba(194,83,111,.35)}
 .sw.vocab-off{background:#fff;color:#8b7a67}
 .sw.off{color:#8b7a67}
 
@@ -112,6 +159,7 @@ main{padding-top:20px}
 }
 .lang-select::after{content:"▾";font-size:11px;color:var(--ink2);margin-left:2px}
 .action-label{font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap;margin-right:2px}
+.loot-label{font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap;margin-right:2px}
 
 #report{
   display:none; margin-top:10px; padding:9px 12px;
@@ -150,6 +198,14 @@ main{padding-top:20px}
   background:linear-gradient(90deg,#fff1cd 0%,#fdf7e6 100%);
   border:1.5px solid var(--gold); border-left:5px solid var(--gold);
   border-radius:7px; margin:10px 2px 6px;
+}
+/* 一级小标题：单 # 的篇名，正文里也出现一次；字体跟标题栏一致，配色跟 ## 一致，只靠字号拉开层级 */
+.reader-body .seg-title{
+  padding:9px 12px; font-family:var(--title-font); font-weight:400;
+  font-size:16.5px; line-height:1.4; color:#8a5a00; letter-spacing:.02em;
+  background:linear-gradient(90deg,#fff1cd 0%,#fdf7e6 100%);
+  border:1.5px solid var(--gold); border-left:5px solid var(--gold);
+  border-radius:7px; margin:2px 2px 8px; word-break:break-word;
 }
 .sent{
   display:block; width:100%; text-align:left;
@@ -211,6 +267,10 @@ body[data-vocab="none"] .vocab .v-blank{display:none}
 .player-bar .sw{font-size:13px;padding:7px 12px}
 .player-bar .sw.on{background:var(--grass);color:#fff;border-color:var(--grass-d)}
 #progress{font-family:var(--pixel);font-size:12px;font-weight:700;margin-left:auto;white-space:nowrap}
+#fpName{flex:1 1 auto;min-width:0;margin:0 6px;font-size:12px;font-weight:700;color:var(--ink2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fpName.clip{text-align:left}   /* 放不下时左对齐，省略号才会出现在结尾 */
+#fpName[hidden]{display:none}
+#fpName:not([hidden]) + #progress{margin-left:0}
 .rate-wrap{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink2)}
 #rateInput{width:72px;accent-color:var(--grass-d)}
 #rateLabel{font-family:var(--pixel);font-size:11px;min-width:36px;text-align:right}
@@ -228,13 +288,14 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:9px 16px;border-radius:11px;opacity:0;pointer-events:none;transition:.25s;z-index:9999}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
-
 /* 历史文章弹窗 */
 .hist-mask{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(47,36,24,.5)}
 .hist-mask.show{display:flex}
 .hist-panel{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
 .hist-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px dashed rgba(47,36,24,.15)}
-.hist-head h3{margin:0;flex:1;font-family:var(--pixel);font-weight:900;font-size:15px}
+.hist-head h3{margin:0;flex:1;font-family:var(--pixel);font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px}
+.hist-head h3 .h3-ico{width:17px;height:17px;flex:none;display:grid;place-items:center}
+.hist-head h3 .h3-ico svg{width:17px;height:17px;display:block;overflow:visible}
 .hist-x{flex:none;width:28px;height:28px;padding:0;border:2px solid var(--ink);border-radius:8px;background:var(--cream);font-weight:900;font-size:15px;line-height:1}
 .hist-store{padding:10px 14px 12px;background:#fffdf3;border-bottom:1px solid rgba(47,36,24,.12)}
 .hist-store .line{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-bottom:6px}
@@ -260,6 +321,15 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
 .hist-sort-tip{padding:8px 14px 0;font-size:11.5px;color:var(--ink2);line-height:1.5}
 .hist-item.sorting .hist-move{flex:none;width:26px;height:26px;padding:0;border:2px solid var(--ink);border-radius:8px;background:var(--cream);font-weight:900;font-size:13px;line-height:1}
 .hist-item.sorting .hist-move[disabled]{opacity:.3;cursor:not-allowed}
+/* 导入方式选择：多个单 # 标题时询问单篇 / 多篇 */
+.pick-panel{max-width:460px}
+.pick-body{padding:14px;font-size:13.5px;line-height:1.7}
+.pick-body p{margin:0 0 10px}
+.pick-body .pick-tip{padding:9px 10px;margin:0 0 12px;border:1px dashed rgba(47,36,24,.35);border-radius:9px;background:#fffefa;font-size:12px;color:var(--ink2)}
+.pick-body .pick-tip b{color:var(--ink)}
+.pick-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pick-actions .sw{flex:1 1 160px;font-size:13px;padding:8px 10px}
+@media(max-width:520px){.pick-actions .sw{flex:1 1 100%}}
 
 /* 头像右键 / 长按：语音与音调高级设置浮层 */
 .voice-panel{position:fixed;z-index:9600;width:340px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;font-size:13px}
@@ -302,19 +372,101 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
   .action-row{gap:6px}
   .action-label{width:100%;margin:0}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.trophy-shine){animation:none!important;transition:none!important}}
+
+/* ===== 多文章平铺（试做） ===== */
+#floatPlayer{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:calc(100vw - 28px);max-width:792px;z-index:80;margin-top:0;gap:8px;transition:opacity .18s,transform .18s}
+/* 撞到输入设置框时自动收起，不挡里面的按钮 */
+#floatPlayer.avoid-hidden{opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-50%) translateY(10px)}
+body{padding-bottom:120px}
+#articles{display:block}
+/* 不再用一个外框把标题和正文一起框住：标题栏、正文卡各自成卡，正文卡占满宽度 */
+#articles .article{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 12px;overflow:visible}
+#articles .article.cur .article-head h2{color:var(--grass-d)}
+/* 标题栏：铅笔色 1px 细虚线 + 淡黄底；当前篇 = 线转绿 + 淡绿底（线细，只靠换色和换底标当前） */
+.article-head{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#fffefa;border:1px dashed rgba(47,36,24,.40);border-radius:10px;box-shadow:none;position:relative;margin:0 0 6px}
+#articles .article.cur .article-head{border-color:var(--grass-d);background:#f5fbef}
+.article-head h2{margin:0;font-family:var(--title-font);font-size:16px;font-weight:900;letter-spacing:.02em;flex:1;min-width:0;display:flex;align-items:baseline;white-space:nowrap;overflow:hidden;cursor:pointer;user-select:none}
+.article-head h2 .t-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.article-head h2 .t-count{flex:none;white-space:nowrap}
+.article-head h2:hover{color:var(--grass-d)}
+.article-head h2:active{color:#d99426}
+/* 标题左侧的书本图标：展开=打开的书，折叠=合上的书；点它也能折叠/展开 */
+.article-head h2 .t-book{flex:none;align-self:center;width:20px;height:20px;display:grid;place-items:center;margin:0 5px 0 0;padding:0;border:0;background:transparent;cursor:pointer;border-radius:4px}
+.t-book .bi{display:none;place-items:center;line-height:0}
+.t-book .bi svg{width:18px;height:18px;display:block;overflow:visible;transition:transform .16s}
+.t-book .bi-open{display:grid}
+.article.folded .t-book .bi-open{display:none}
+.article.folded .t-book .bi-closed{display:grid}
+.t-book:hover .bi svg{transform:translateY(-1px) scale(1.06)}
+.t-book:active .bi svg{transform:translateY(1px) scale(.96)}
+/* 正文框右上角小三角：裸三角（无边框无底色），骑在正文卡上边框的右上角 */
+.art-fold{
+  position:absolute;top:15px;right:9px;z-index:3;
+  width:24px;height:24px;display:grid;place-items:center;
+  background:transparent;border:0;padding:0;cursor:pointer;
+}
+/* 正文右上角给三角让位，长标题/首句不会钻到它下面 */
+.article-body > .reader-body > .seg-title{padding-right:30px}
+.article-body > .reader-body > .sent:first-child{padding-right:26px}
+.art-fold::after{
+  content:"";width:0;height:0;
+  border-left:5.5px solid transparent;border-right:5.5px solid transparent;
+  border-bottom:8.5px solid var(--ink);opacity:.5;
+  transition:transform .22s, opacity .15s, border-color .2s;
+}
+.art-fold:hover::after{transform:translateY(-1.5px);opacity:.9}
+.art-fold:active::after{transform:translateY(1px);opacity:.9}
+.article.folded .art-fold::after{transform:rotate(180deg);opacity:.75}
+.article.folded .art-fold:hover::after{transform:rotate(180deg) translateY(-1.5px);opacity:.95}
+.article.folded .art-fold:active::after{transform:rotate(180deg) translateY(1px);opacity:.95}
+.article.folded .article-head h2{color:var(--ink2)}
+#articles .article.folded.cur .article-head h2{color:var(--grass-d)}
+/* 正文手风琴：折叠时不收成 0，只露出开头一段，底部渐隐暗示还有内容 */
+.article-body{padding:0;position:relative;display:block}
+.article-body > .reader-body{position:relative;min-height:0;overflow:hidden;
+  transition:max-height .3s cubic-bezier(.4,0,.2,1)}
+.article-body::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:54px;z-index:2;
+  border-radius:0 0 14px 14px;pointer-events:none;opacity:0;
+  background:linear-gradient(rgba(255,253,246,0),var(--paper) 76%);
+  transition:opacity .2s;
+}
+.article.folded .article-body > .reader-body{max-height:186px}
+.article.folded .article-body::after{opacity:1}
+.head-icons{display:flex;align-items:center;gap:5px;flex:none}
+.tool{width:29px;height:29px;flex:none;display:grid;place-items:center;padding:0;border:1.5px solid rgba(47,36,24,.35);border-radius:7px;background:#fff;font-size:16px;line-height:1;box-shadow:0 2px 0 rgba(47,36,24,.10);transition:.12s}
+.tool:hover{transform:translateY(-1px);background:#fff6dc;border-color:rgba(47,36,24,.55)}
+.tool:active{transform:translateY(1px);box-shadow:0 0 0 rgba(47,36,24,.10)}
+.tool svg{width:18px;height:18px;display:block;overflow:visible}
+.sw .btn-ico{width:16px;height:16px;display:inline-grid;place-items:center;margin-right:4px;vertical-align:-3px}
+.sw .btn-ico svg{width:16px;height:16px;display:block;overflow:visible}
+@media(max-width:620px){#floatPlayer{gap:6px;padding:8px 10px}#floatPlayer .sw{font-size:12px;padding:6px 9px}#rateInput{width:56px}
+  .head-icons{gap:4px}.tool{width:26px;height:26px;font-size:15px}.tool svg{width:16px;height:16px}
+  .article-head h2 .t-book{width:18px;height:18px;margin-right:4px}.t-book .bi svg{width:16px;height:16px}
+  .article-head{padding:4px 8px;gap:5px}}
 
 /* ===== 打印：只输出识别后的结果，三项开关(译文/词汇/词汇表)沿用当前设置 ===== */
 @media print{
   @page{ margin:16mm; }
   html,body{ background:#fff!important; color:#000!important; }
-  /* 白名单：先全隐藏，再逐层放行到 #readerBody */
+  /* 白名单：先全隐藏，再逐层放行到 #articles；带 article-print 时只打目标篇 */
   body > *{ display:none!important; }
   body > main.wrap{ display:block!important; }
   main.wrap > *{ display:none!important; }
   main.wrap > #reader{ display:block!important; }
   #reader > *{ display:none!important; }
-  #reader > .reader-body{ display:block!important; }
+  #reader > #articles{ display:block!important; }
+  #articles > .article{ display:block!important; border:0!important; box-shadow:none!important; margin:0 0 8mm!important; }
+  .article > .article-head{ display:none!important; }
+  .article > .article-body{ padding:0!important; }
+  /* 打印时折叠也要完整输出：清掉高度限制与三角/渐隐 */
+  .article-body > .reader-body{ max-height:none!important; }
+  .article-body > .reader-body::after{ display:none!important; }
+  .article-body::after{ display:none!important; }
+  .art-fold{ display:none!important; }
+  body.article-print #articles > .article{ display:none!important; }
+  body.article-print #articles > .article.print-target{ display:block!important; }
   /* 版式复位：去掉屏幕上的卡片/阴影/边框 */
   main.wrap{ max-width:none!important; margin:0!important; padding:0!important; }
   .reader-body{ border:0!important; box-shadow:none!important; padding:0!important;
@@ -345,6 +497,10 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
   body[data-vocab="en"] .sent .vocab[data-lang="en"] .v-full{
     text-decoration:none!important; background:transparent!important; color:inherit!important; padding:0!important; }
   /* 小标题保留 */
+  .reader-body .seg-title{ background:transparent!important; border:0!important;
+    border-bottom:1px solid #bbb!important; border-radius:0!important; padding:3mm 0 1mm!important;
+    margin:0 0 1mm!important; color:#000!important; font-size:13pt!important;
+    -webkit-text-stroke:0!important; }
   .reader-body .seg-head{ background:transparent!important; border:0!important;
     border-bottom:1px solid #bbb!important; border-radius:0!important; padding:3mm 0 1mm!important;
     margin:4mm 0 1mm!important; color:#000!important; font-size:11pt!important; }
@@ -357,6 +513,9 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
     padding:1.5mm 0!important; margin:0!important; box-shadow:none!important;
     page-break-inside:avoid; }
   .vocab-block .vb-row .line{ font-size:10.5pt!important; }
+  /* 卡片打印：只出当前卡的正反两面，正文与其他界面全部隐藏 */
+  body.card-print > main.wrap{ display:none!important; }
+  body.card-print .cp-card{ background:#fff!important; color:#111!important; box-shadow:none!important; }
 }
 </style>
 </head>
@@ -384,7 +543,7 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
 </header>
 
 <main class="wrap">
-  <div id="soundHint" hidden>
+  <div id="soundHint">
     <span id="soundHintText">👆 点一下开启声音</span>
     <button id="soundHintBtn" type="button">🔊 试试</button>
     <button id="soundHintClose" type="button" aria-label="关闭提示">✕</button>
@@ -404,8 +563,13 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
 
 会自动判断先英还是先中。"></textarea>
 
-    <div class="paste-help">
-      <b>怎么用</b>：粘贴 → 选「朗读」语言 → 点「识别并断句」→ 点播放。点任意句子从该句朗读；拖动 🐢 调语速；「译文」切换三态（不显示 / 当前句 / 全文）；「词汇表」显示/隐藏词条列表（默认显示）；「词汇」切换记忆模式（仅原文 / 仅译文 / 全部 / 不标注，默认全部）；点头像切换音色。<br><b>单词表</b>：在正文里按 <b>英文|中文</b> 写一行一个词（如 work|工作），这些行不计入句子；命中词在原文加下划线、译文加高亮，「词汇」按钮可把某一侧命中词挖空做填空记忆。词表可点词朗读：连播念完整篇后先提示「Keywords」再顺读整张表（隐藏词表则不读）。
+    <div class="paste-help open" id="pasteHelp">
+      <div class="ph-body" id="pasteHelpBody">
+        <p><b>怎么用</b>：粘贴 → 选「朗读」语言 → 点「识别并断句」→ 点播放。没素材就点「范文」载入示例，「清空」清掉输入。点任意句子从该句朗读；拖动 🐢 调语速；「译文」切换三态（不显示 / 当前句 / 全文）；「词汇表」显示/隐藏词条列表（默认显示）；「词汇」切换记忆模式（仅原文 / 仅译文 / 全部 / 不标注，默认全部）；点头像切换音色。</p>
+        <p><b>单词表</b>：在正文里按 <b>英文|中文</b> 写一行一个词（如 work|工作），这些行不计入句子；命中词在原文加下划线、译文加高亮，「词汇」按钮可把某一侧命中词挖空做填空记忆。词表里的词点一下就读；连播念完整篇后会先提示「Keywords」再顺读整张表（词表隐藏则不读）。</p>
+      </div>
+      <button class="ph-tri" id="pasteHelpBtn" type="button" aria-expanded="true"
+              aria-controls="pasteHelpPanel" title="收起使用说明" aria-label="收起使用说明"><i></i></button>
     </div>
 
     <div class="action-row">
@@ -428,9 +592,11 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
       <button class="sw on" id="vocabBtn" title="词汇标注模式：仅原文 / 仅译文 / 全部 / 不标注">词汇：全部</button>
       <button class="sw" id="soundBtn" title="音效开关">🔊</button>
       <div class="row-break"></div>
-      <button class="sw" id="histSaveBtn" title="把当前文章存到历史">💾 保存到历史</button>
-      <button class="sw" id="histOpenBtn" title="查看已保存的文章">📚 打开历史</button>
-      <button class="sw" id="printBtn" title="打印识别后的文章与单词表">🖨 打印</button>
+      <button class="sw" id="histSaveBtn" title="把当前文章存到历史"><span class="btn-ico" data-svg="save"></span>保存到历史</button>
+      <button class="sw" id="histOpenBtn" title="查看已保存的文章"><span class="btn-ico" data-svg="hist"></span>打开历史</button>
+      <button class="sw" id="printBtn" title="打印识别后的文章与单词表"><span class="btn-ico" data-svg="print"></span>打印</button>
+      <div class="row-break"></div>
+      <div class="row-break"></div>
     </div>
 
     <div id="report"></div>
@@ -439,15 +605,12 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
   </div>
 
   <div id="reader" hidden>
-    <div class="reader-head">
-      <h2 id="readerTitle">📖 阅读</h2>
-      <button class="reader-fold" id="readerFoldBtn" type="button" aria-expanded="true" aria-controls="readerBody" title="收起句子列表" aria-label="收起句子列表"></button>
-    </div>
-    <div class="reader-body" id="readerBody"></div>
-    <div class="player-bar">
+    <div id="articles"></div>
+    <div class="player-bar" id="floatPlayer">
       <button id="prevBtn" class="sw" title="上一句">⏮</button>
       <button id="playBtn" class="sw on" title="播放/暂停">▶ 播放</button>
       <button id="nextBtn" class="sw" title="下一句">⏭</button>
+      <span id="fpName" aria-live="polite"></span>
       <span id="progress">0 / 0</span>
       <div class="rate-wrap">
         <span>🐢</span>
@@ -458,8 +621,6 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
   </div>
 </main>
 
-</div>
-
 <footer>
   <div class="foot-title">MC MINI STORY READER · MC小作文阅读器</div>
   <div>粘贴即读的英语小作文朗读器</div>
@@ -468,7 +629,7 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
 <div id="histMask" class="hist-mask" role="dialog" aria-modal="true" aria-label="历史文章">
   <div class="hist-panel">
     <div class="hist-head">
-      <h3>📚 历史文章</h3>
+      <h3><span class="h3-ico" data-svg="hist"></span>历史文章</h3>
       <button class="hist-x" id="histCloseBtn" title="关闭" aria-label="关闭">✕</button>
     </div>
     <div class="hist-store">
@@ -486,6 +647,23 @@ footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);let
       <div class="hgroup">
         <button class="sw" id="histSortCancelBtn" hidden>还原</button>
         <button class="sw danger" id="histClearBtn">全部删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="importMask" class="hist-mask" role="dialog" aria-modal="true" aria-label="选择导入方式">
+  <div class="hist-panel pick-panel">
+    <div class="hist-head">
+      <h3>📑 检测到多个单 # 标题</h3>
+      <button class="hist-x" id="importCancelBtn" title="取消导入" aria-label="取消导入">✕</button>
+    </div>
+    <div class="pick-body">
+      <p>文中有 <b id="importHashCount">0</b> 行以单个 <b>#</b> 开头。要按几篇文章导入？</p>
+      <div class="pick-tip">默认「单篇文章」：除第一行外，其余 <b>#</b> 会自动改成 <b>##</b>，存进历史再打开时就不会被拆成多篇。</div>
+      <div class="pick-actions">
+        <button class="sw primary" id="importSingleBtn">单篇文章（默认）</button>
+        <button class="sw" id="importMultiBtn">多篇文章</button>
       </div>
     </div>
   </div>
@@ -566,6 +744,31 @@ function tone(freq,dur,type,vol){
   else if(c.resume){ c.resume().then(play).catch(function(){}); }
 }
 function click(){ tone(560,.05,"square",.022); }
+/* 打字机敲击音：清脆「咔-哒」双层——高频点击 + 中低频机身回响，硬起音 */
+var typeTickLast=0;
+function typeTick(){
+  var now=Date.now();
+  if(now-typeTickLast<28) return; /* 节流，避免长按/连打糊成一片 */
+  typeTickLast=now;
+  if(state.muted) return;
+  var c=ac(); if(!c) return;
+  var play=function(){
+    try{
+      var t=c.currentTime+.004;
+      /* [频率, 时长, 音量, 延迟]：先高频脆响，再一声略低的机身哒 */
+      [[2100,.016,.020,0],[880,.032,.013,.006]].forEach(function(p){
+        var st=t+p[3], o=c.createOscillator(), g=c.createGain();
+        o.type="square"; o.frequency.setValueAtTime(p[0],st);
+        g.gain.setValueAtTime(.0001,st);
+        g.gain.exponentialRampToValueAtTime(p[2],st+.002); /* 2ms 硬起音 → 清脆 */
+        g.gain.exponentialRampToValueAtTime(.0001,st+p[1]);
+        o.connect(g); g.connect(c.destination); o.start(st); o.stop(st+p[1]+.02);
+      });
+    }catch(e){}
+  };
+  if(c.state==="running") play();
+  else if(c.resume) c.resume().then(play).catch(function(){});
+}
 
 /* ========================= 朗读 + 音色 =========================
    微信内置浏览器兼容要点（2026-11-20）：
@@ -576,6 +779,7 @@ function click(){ tone(560,.05,"square",.022); }
    3) 微信里语音列表经常为空或延迟出现，不能在页面加载时据此断言不支持。
    ================================================================ */
 var voices=[],ttsPrimed=false,ttsWarned=false,hintTimer=null,speakToken=0;
+var HINT_AUTO_HIDE_MS=9000; /* 「试试」提示框默认显示，9 秒后自动消失 */
 var UA=(navigator.userAgent||""),
     IS_WECHAT=/MicroMessenger/i.test(UA),
     IS_IOS=/iPad|iPhone|iPod/i.test(UA)||(/Macintosh/i.test(UA)&&navigator.maxTouchPoints>0),
@@ -736,7 +940,7 @@ function pickVoice(pref, lang){
 function showHint(msg,sticky){
   var el=$("#soundHint"); if(!el) return;
   $("#soundHintText").textContent=msg; el.hidden=false; el.classList.add("show");
-  clearTimeout(hintTimer); if(!sticky) hintTimer=setTimeout(hideHint,9000);
+  clearTimeout(hintTimer); if(!sticky) hintTimer=setTimeout(hideHint,HINT_AUTO_HIDE_MS);
 }
 function hideHint(){
   var el=$("#soundHint"); if(!el) return;
@@ -995,10 +1199,11 @@ function buildFace(kind){
 
 function nextPref(p){ return p==="auto" ? "male" : (p==="male" ? "female" : "auto"); }
 var PREF_LABEL = { auto:"自动", male:"男声", female:"女声" };
-function applyPref(pref){
+/* persist=false：初始化按存档回填时不写盘——没点过就永远没有记录，只有用户主动切换才记忆 */
+function applyPref(pref,persist){
   state.voicePref = pref;
   buildFace(pref);
-  save("voicePref", pref);
+  if(persist!==false) save("voicePref", pref);
 }
 
 /* ---------- 头像右键 / 长按：语音面板（预览 → 确认，不写盘直到点确认） ---------- */
@@ -1148,7 +1353,6 @@ var TRANS_ORDER = ["cur","all","none"];
 var VOCAB_LABEL = { all:"全部", zh:"仅译文", en:"仅原文", none:"不标注" };
 /* 切换顺序：仅原文 → 仅译文 → 全部 → 不标注（默认「全部」） */
 var VOCAB_ORDER = ["en","zh","all","none"];
-
 /* =========================================================
    格式识别 + 断句（原样保留）
    ========================================================= */
@@ -1394,6 +1598,16 @@ function enForms(w){
   return out;
 }
 function regEsc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+/* 命中词（可能是变形，如 logs）反查词表中文：展开每个词条的变形来匹配 */
+function wordZh(word){
+  var w=String(word||"").toLowerCase();
+  for(var i=0;i<currentVocab.length;i++){
+    var v=currentVocab[i];
+    var forms=enForms(v.en).map(function(f){return String(f).toLowerCase();});
+    if(forms.indexOf(w)>=0) return v.zh||"";
+  }
+  return "";
+}
 /* 词表命中区间：返回 [{start,end,word}]，已合并重叠、长词优先。
    挖空显示与打字测试共用这一套规则，避免两处判定跑偏。 */
 function vocabRanges(text, lang){
@@ -1456,8 +1670,8 @@ function firstLangByMode(mode){
 }
 
 /* 词汇表面板：按当前语言顺序像句子一样列出词条，可点击朗读 */
-function renderVocabBlock(){
-  var box=$("#vocabListBox");
+function renderVocabBlock(box){
+  box=box||$("#vocabListBox");
   if(!box) return;
   if(!currentVocab.length){ box.innerHTML=""; box.hidden=true; return; }
   var first=firstLangByMode(state.langMode);
@@ -1474,9 +1688,10 @@ function renderVocabBlock(){
 }
 /* 高亮正在朗读的词条 */
 function highlightVocab(i){
-  $$(".vb-row").forEach(function(el){el.classList.remove("active");});
+  var root=(activeArt&&activeArt.el)?activeArt.el:document;
+  Array.prototype.slice.call(root.querySelectorAll(".vb-row")).forEach(function(el){el.classList.remove("active");});
   if(i<0 || i>=currentVocab.length) return;
-  var el=document.querySelector('.vb-row[data-vi="'+i+'"]');
+  var el=root.querySelector('.vb-row[data-vi="'+i+'"]');
   if(el){ el.classList.add("active"); el.scrollIntoView({behavior:"smooth",block:"center"}); }
 }
 /* 朗读词表：从第 i 词开始，按 langMode 顺序读；读一条 → 下一条链下去。
@@ -1487,6 +1702,7 @@ function playVocabSeq(i, autoNext){
   if(i<0) i=0;
   if(i>=currentVocab.length){ stopPlayback(); return; }
   player.vocabCurrent=i; player.focus="vocab"; player.playing=true;
+  if(activeArt){ activeArt.vocabCurrent=i; activeArt.focus="vocab"; }
   $("#playBtn").textContent="⏸ 暂停"; $("#playBtn").classList.add("on");
   $$(".sent").forEach(function(el){el.classList.remove("active");});
   highlightVocab(i);
@@ -1516,6 +1732,257 @@ function playVocabAfterStory(){
   speakOne("Keywords","en",player.rate,function(){
     if(player.playing) playVocabSeq(0, true);
   });
+}
+/* =========================================================
+   多文章平铺（试做）：# 拆篇；每篇独立标题/句子/词表；全局播放器只跟当前篇
+   ========================================================= */
+var ART_SVG={
+  card:'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<rect x="5.5" y="3" width="15" height="15" rx="2.6" fill="#f2b53c" stroke="#2f2418" stroke-width="1.6" transform="rotate(9 13 10.5)"/>'+
+    '<rect x="3.2" y="5.4" width="15.5" height="15" rx="2.8" fill="#fffdf6" stroke="#2f2418" stroke-width="1.9" transform="rotate(-6 11 12.9)"/>'+
+    '<text x="10.6" y="13.2" font-family="Courier New" font-size="9" font-weight="900" text-anchor="middle" fill="#4e9b32">A</text>'+
+    '<circle cx="7.6" cy="17.2" r="1.05" fill="#2f2418"/><circle cx="14" cy="17.2" r="1.05" fill="#2f2418"/>'+
+    '<path d="M9.2 18.6 Q10.8 20 12.4 18.6" fill="none" stroke="#2f2418" stroke-width="1.3" stroke-linecap="round"/>'+
+    '<circle cx="5.8" cy="17.2" r="1.1" fill="#f4a6b8" opacity=".85"/><circle cx="15.8" cy="17.2" r="1.1" fill="#f4a6b8" opacity=".85"/>'+
+    '</svg>',
+  type:'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<rect x="12" y="2.8" width="8" height="6" rx="2" fill="#f2b53c" stroke="#2f2418" stroke-width="1.6" transform="rotate(8 16 5.8)"/>'+
+    '<rect x="2.6" y="7" width="18.8" height="13.4" rx="3.2" fill="#cfe8c8" stroke="#2f2418" stroke-width="2"/>'+
+    '<path d="M5.6 10.2h2.2M10 10.2h2.2M14.4 10.2h2.2" fill="none" stroke="#2f2418" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>'+
+    '<circle cx="9" cy="13.4" r="1.15" fill="#2f2418"/><circle cx="15" cy="13.4" r="1.15" fill="#2f2418"/>'+
+    '<path d="M9.8 16.2 Q12 18.4 14.2 16.2" fill="none" stroke="#2f2418" stroke-width="1.5" stroke-linecap="round"/>'+
+    '<circle cx="6.3" cy="15.4" r="1.15" fill="#f4a6b8" opacity=".85"/><circle cx="17.7" cy="15.4" r="1.15" fill="#f4a6b8" opacity=".85"/>'+
+    '</svg>',
+  print:'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<rect x="6.4" y="1.4" width="11.2" height="6" rx="1.3" fill="#fffdf6" stroke="#2f2418" stroke-width="2.1"/>'+
+    '<rect x="2.4" y="7.1" width="19.2" height="9.5" rx="3" fill="#b7dda6" stroke="#2f2418" stroke-width="2.4"/>'+
+    '<rect x="5.4" y="9.3" width="8.2" height="2.7" rx="1.3" fill="#f2b53c" stroke="#2f2418" stroke-width="1.9"/>'+
+    '<rect x="7.1" y="12.3" width="9.8" height="7" rx="1.2" fill="#fffdf6" stroke="#2f2418" stroke-width="2"/>'+
+    '</svg>',
+  save:'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<rect x="2.7" y="2.7" width="18.6" height="18.6" rx="2.6" fill="#b7dda6" stroke="#2f2418" stroke-width="2.4"/>'+
+    '<rect x="8.1" y="2.7" width="7.8" height="6.3" rx="1.1" fill="#fffdf6" stroke="#2f2418" stroke-width="1.9"/>'+
+    '<rect x="6" y="11.9" width="12" height="6.9" rx="1.2" fill="#f2b53c" stroke="#2f2418" stroke-width="1.9"/>'+
+    '<path d="M8.3 14.5h7.4M8.3 16.6h5" stroke="#2f2418" stroke-width="1.1" stroke-linecap="round" opacity=".42"/>'+
+    '</svg>',
+  hist:'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<rect x="7.6" y="2.1" width="10.6" height="6.8" rx="1" fill="#fffdf6" stroke="#2f2418" stroke-width="1.9" transform="rotate(-3 12.9 8)"/>'+
+    '<path d="M9.8 4.5h5.8M9.8 6.7h3.6" stroke="#2f2418" stroke-width="1.1" stroke-linecap="round" opacity=".45"/>'+
+    '<path d="M2.6 8.4V5.7Q2.6 4.9 3.4 4.9H6.4L9.2 8.4Z" fill="#f2b53c" stroke="#2f2418" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '<path d="M2.6 8.4H21.4V18.6Q21.4 19.9 20.1 19.9H3.9Q2.6 19.9 2.6 18.6Z" fill="#b7dda6" stroke="#2f2418" stroke-width="2.2" stroke-linejoin="round"/>'+
+    '</svg>',
+  bookOpen:'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<path d="M12 6.6Q7 4.5 2.5 6.6V19.3Q7 17.3 12 19.5Z" fill="#dff0d4" stroke="#2f2418" stroke-width="2.1" stroke-linejoin="round"/>'+
+    '<path d="M12 6.6Q17 4.5 21.5 6.6V19.3Q17 17.3 12 19.5Z" fill="#dff0d4" stroke="#2f2418" stroke-width="2.1" stroke-linejoin="round"/>'+
+    '<path d="M12 6.6V19.5" stroke="#2f2418" stroke-width="2" stroke-linecap="round"/>'+
+    '<path d="M4.4 9.8q2.6-.9 5.4-.1M4.4 12.4q2.6-.9 5.4-.1M4.4 15q2-.7 3.8-.3" stroke="#2f2418" stroke-width="1.1" stroke-linecap="round" opacity=".38"/>'+
+    '<path d="M14.2 9.7q2.8-.8 5.4.1M14.2 12.3q2.8-.8 5.4.1" stroke="#2f2418" stroke-width="1.1" stroke-linecap="round" opacity=".38"/>'+
+    '<path d="M17 3.1h2.4v6.4l-1.2-1.2-1.2 1.2z" fill="#f2b53c" stroke="#2f2418" stroke-width="1.4" stroke-linejoin="round"/>'+
+    '</svg>',
+  book:'<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    '<rect x="4.9" y="3.3" width="14.4" height="17.4" rx="2.2" fill="#b7dda6" stroke="#2f2418" stroke-width="2.2"/>'+
+    '<path d="M16.8 5.5v13" stroke="#2f2418" stroke-width="1" stroke-linecap="round" opacity=".35"/>'+
+    '<path d="M14.6 5.5v13" stroke="#2f2418" stroke-width="1" stroke-linecap="round" opacity=".2"/>'+
+    '<rect x="2.7" y="4.3" width="3.6" height="15.6" rx="1.8" fill="#f2b53c" stroke="#2f2418" stroke-width="2.2"/>'+
+    '<rect x="8.2" y="8.9" width="5.4" height="3.3" rx="1.3" fill="#f2b53c" stroke="#2f2418" stroke-width="1.4"/>'+
+    '<path d="M8.7 15h4.4M8.7 17.1h2.8" stroke="#2f2418" stroke-width="1.1" stroke-linecap="round" opacity=".4"/>'+
+    '</svg>'
+};
+var articles=[], activeArt=null;
+$$("[data-svg]").forEach(function(el){ el.innerHTML=ART_SVG[el.getAttribute("data-svg")]||""; });
+/* 没有 # 标题时：用第一句当标题，硬上限 50 字（超了按词边界收尾加…），再交给标题栏按空间省略 */
+var TITLE_MAX=50;
+function clipTitle(t,max){
+  max=max||TITLE_MAX;
+  if(t.length<=max) return t;
+  var s=t.slice(0,max);
+  var cutNext=t.charAt(max);
+  /* 英文别切半个词：截断点前后都是字母数字时，退回上一个空格 */
+  if(/[A-Za-z0-9'’-]$/.test(s) && /^[A-Za-z0-9'’]/.test(cutNext)){
+    var sp=s.lastIndexOf(" ");
+    if(sp>max*0.6) s=s.slice(0,sp);
+  }
+  s=s.replace(/[\s,;:.!?，、；：。！？'"”’]+$/,"");
+  return s+"…";
+}
+function fallbackArtTitle(result,rawLines){
+  var it=(result.items&&result.items[0])||{};
+  var t=String(it.en||it.zh||"").trim();
+  if(!t) t=String((rawLines||[]).join(" ")).replace(/^#+\s*/,"").trim();
+  t=clipTitle(t);
+  return t||"未命名";
+}
+function splitArticles(raw){
+  var lines=String(raw||"").replace(/\r\n/g,"\n").split("\n");
+  var out=[],cur=null;
+  lines.forEach(function(line){
+    var m=line.match(/^\s*(#{1,6})\s*(.*)$/);
+    if(m && m[1].length===1){
+      cur={title:m[2].trim(),hasTitle:true,rawLines:[line],lines:[]};
+      out.push(cur);
+    }else{
+      if(!cur){ cur={title:"",hasTitle:false,rawLines:[],lines:[]}; out.push(cur); }
+      cur.rawLines.push(line); cur.lines.push(line);
+    }
+  });
+  return out.filter(function(a){return a.rawLines.join("\n").trim();}).map(function(a){
+    var res=parseText(a.lines.join("\n"));
+    var title=a.title||fallbackArtTitle(res,a.rawLines);
+    return {title:title,hasTitle:!!a.hasTitle,raw:a.rawLines.join("\n"),result:res,el:null,
+            current:0,vocabCurrent:0,focus:"sent"};
+  }).filter(function(a){return a.result.items.length||(a.result.vocab&&a.result.vocab.length);});
+}
+function artSentencesHTML(result){
+  var first=firstLangByMode(state.langMode),html="";
+  html+=result.items.map(function(s,i){
+    var mainText,altText,mainLang,altLang;
+    if(first==="zh"){ mainText=s.zh||"";mainLang="zh";altText=s.en||"";altLang="en"; }
+    else{ mainText=s.en||"";mainLang="en";altText=s.zh||"";altLang="zh"; }
+    if(!mainText){ mainText=altText;mainLang=altLang;altText=""; }
+    var segHead=s.head?String(s.head).split("\n").filter(Boolean).map(function(t){return '<div class="seg-head">'+esc(t)+'</div>';}).join(""):"";
+    return segHead+'<button class="sent" data-idx="'+i+'">'+
+      '<span class="line main-line"><span class="num">'+(i+1)+'.</span>'+markVocab(mainText,mainLang)+'</span>'+
+      (altText?'<span class="line alt-line">'+markVocab(altText,altLang)+'</span>':'')+
+    '</button>';
+  }).join("");
+  return html;
+}
+function artHeadHTML(art,i){
+  var tools='<button class="tool" data-tool="save" title="保存本篇到历史">'+ART_SVG.save+'</button>'+
+    '<button class="tool" data-tool="print" title="打印本篇">'+ART_SVG.print+'</button>';
+  return '<div class="article-head"><h2 title="点击选中本篇；已是绿色时再点一下切换折叠/展开">'+
+    '<button class="t-book" type="button" title="折叠本篇" aria-label="折叠本篇" aria-expanded="true">'+
+      '<span class="bi bi-open">'+ART_SVG.bookOpen+'</span>'+
+      '<span class="bi bi-closed">'+ART_SVG.book+'</span>'+
+    '</button>'+
+    '<span class="t-name">'+esc(art.title)+'</span><span class="t-count"> · '+art.result.items.length+' 句</span></h2>'+
+    '<div class="head-icons">'+tools+'</div></div>';
+}
+function renderVocabBlockFor(art,box){
+  var old=currentVocab; currentVocab=art.result.vocab||[];
+  renderVocabBlock(box); currentVocab=old;
+}
+function setActiveArt(i){
+  if(!articles[i]) return;
+  if(activeArt&&activeArt.el) activeArt.el.classList.remove("cur");
+  activeArt=articles[i]; activeArt.el.classList.add("cur");
+  currentSentences=activeArt.result.items; currentVocab=activeArt.result.vocab||[];
+  player.current=activeArt.current||0; player.vocabCurrent=activeArt.vocabCurrent||0;
+  player.focus=activeArt.focus||"sent";
+  updateProgress();
+}
+function setArtFolded(art,folded){
+  var el=art&&art.el; if(!el) return;
+  folded=!!folded;
+  var wasFolded=el.classList.contains("folded");
+  var rb=el.querySelector(".article-body > .reader-body");
+  if(rb&&rb._mt){ clearTimeout(rb._mt); rb._mt=0; }
+  if(rb&&folded!==wasFolded){
+    if(folded){
+      /* 从当前实测高度起跑，再交给 CSS 的折叠高度，保证平滑收起 */
+      rb.style.maxHeight=rb.scrollHeight+"px";
+      void rb.offsetHeight;
+      el.classList.add("folded");
+      rb.style.maxHeight="";
+    }else{
+      el.classList.remove("folded");
+      /* 展开到完整内容高度，过渡结束后交还给 CSS（长文章也不怕被截） */
+      rb.style.maxHeight=(rb.scrollHeight+2)+"px";
+      rb._mt=setTimeout(function(){ rb.style.maxHeight=""; rb._mt=0; },340);
+    }
+  }else{
+    el.classList.toggle("folded",folded);
+  }
+  var btns=el.querySelectorAll(".art-fold,.t-book");
+  btns.forEach(function(btn){
+    btn.setAttribute("aria-expanded",folded?"false":"true");
+    btn.title=folded?"展开本篇":"折叠本篇";
+    btn.setAttribute("aria-label",btn.title);
+  });
+  art.folded=folded; /* 记住每篇状态：重排（换译文/词汇等）时沿用 */
+  if(folded&&activeArt===art) stopPlayback();
+}
+function bindArticleEvents(art,i){
+  var el=art.el;
+  el.querySelector("h2").addEventListener("click",function(){
+    /* 标题绿色 = 本篇已是选中篇：点标题在折叠/展开间切换（展开时点一下就收回去） */
+    if(activeArt===art){ setArtFolded(art,!el.classList.contains("folded")); return; }
+    var prev=activeArt;
+    setActiveArt(i);
+    if(prev&&prev!==activeArt&&player.playing) stopPlayback();
+  });
+  el.querySelector(".art-fold").addEventListener("click",function(){
+    setArtFolded(art,!el.classList.contains("folded"));
+  });
+  /* 标题左边的书本图标：直接折叠/展开，不要冒泡到 h2 的“选中本篇” */
+  el.querySelector(".t-book").addEventListener("click",function(e){
+    e.stopPropagation();
+    setArtFolded(art,!el.classList.contains("folded"));
+  });
+  el.querySelectorAll(".tool").forEach(function(b){
+    b.addEventListener("click",function(e){
+      e.stopPropagation();
+      var t=b.getAttribute("data-tool");
+      if(t==="save"){ histSaveOne(art); return; }
+      if(t==="print"){ doPrintArt(i); return; }
+    });
+  });
+}
+function renderArticles(list){
+  stopPlayback();
+  articles=list||[];
+  var host=$("#articles"); host.innerHTML="";
+  articles.forEach(function(art,i){
+    var oldV=currentVocab,oldS=currentSentences;
+    currentVocab=art.result.vocab||[];
+    var el=document.createElement("div"); el.className="article"; el.dataset.aidx=i;
+    var leadH1=art.hasTitle?'<div class="seg-title">'+esc(art.title)+'</div>':"";
+    el.innerHTML=artHeadHTML(art,i)+'<div class="article-body"><div class="reader-body">'+
+      leadH1+artSentencesHTML(art.result)+'<div class="vocabListBox" hidden></div></div>'+
+      '<button class="art-fold" title="折叠/展开本篇" aria-label="折叠/展开本篇" aria-expanded="true"></button></div>';
+    host.appendChild(el); art.el=el;
+    currentVocab=oldV; currentSentences=oldS;
+    renderVocabBlockFor(art,el.querySelector(".vocabListBox"));
+    bindArticleEvents(art,i);
+    /* 首次识别：只展开第一篇，其余默认折叠（直接加类，不跑收起动画）；
+       重排（换译文/词汇/字体等）沿用各篇上次的展开状态 */
+    var foldNow = (art.folded===undefined) ? i>0 : art.folded===true;
+    if(foldNow){
+      el.classList.add("folded");
+      el.querySelectorAll(".art-fold,.t-book").forEach(function(btn){
+        btn.setAttribute("aria-expanded","false");
+        btn.title="展开本篇";
+        btn.setAttribute("aria-label","展开本篇");
+      });
+    }
+  });
+  $("#reader").hidden=false;
+  if(articles.length) setActiveArt(0); else { currentSentences=[]; currentVocab=[]; activeArt=null; }
+}
+function rerenderArticles(){
+  var idx=activeArt?articles.indexOf(activeArt):0;
+  renderArticles(articles); setActiveArt(idx>=0?idx:0);
+}
+function histSaveOne(art){
+  var list=histGet();
+  list.unshift({ts:Date.now(),raw:art.raw||art.title,title:art.title});
+  if(!histSet(list)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
+  toast("💾 已保存《"+art.title+"》");
+}
+function doPrintArt(idx){
+  if(!articles.length){ toast("先点「识别并断句」，再打印 🖨"); return; }
+  $$(".article.print-target").forEach(function(el){el.classList.remove("print-target");});
+  if(idx>=0&&articles[idx]&&articles[idx].el){
+    document.body.classList.add("article-print");
+    articles[idx].el.classList.add("print-target");
+  }else document.body.classList.remove("article-print");
+  try{ window.print(); }catch(e){ toast("这个浏览器不支持直接打印"); }
+  var done=function(){
+    document.body.classList.remove("article-print");
+    $$(".article.print-target").forEach(function(el){el.classList.remove("print-target");});
+    window.removeEventListener("afterprint",done);
+  };
+  window.addEventListener("afterprint",done); setTimeout(done,3000);
 }
 function renderSentences(result){
   currentSentences=result.items;
@@ -1555,10 +2022,52 @@ function renderSentences(result){
 }
 function updateProgress(){
   $("#progress").textContent=(currentSentences.length?(player.current+1):0)+" / "+currentSentences.length;
+  updateFloatName();
+}
+/* 浮动条中间空白：按剩余宽度动态伸缩，放得下多少显示多少（超出打省略号），窄到没意义就整条隐藏 */
+var FP_MIN_W=56;
+function updateFloatName(){
+  var el=$("#fpName"), bar=$("#floatPlayer");
+  if(!el) return;
+  var t=activeArt?(activeArt.title||""):"";
+  if(el.textContent!==t) el.textContent=t;
+  if(!t){ el.hidden=true; el.style.flex=""; return; }
+  /* ① 记录没标题时这一条的高度，作为“不许撑高换行”的基准 */
+  el.hidden=true; el.style.flex="";
+  var h0=bar?bar.getBoundingClientRect().height:0;
+  /* ② 基数为 0 占满剩余空间：量到的是这行真正剩下的宽度，标题也不会把别的东西挤到下一行 */
+  el.hidden=false; el.style.flex="1 1 0";
+  var avail=Math.floor(el.getBoundingClientRect().width);
+  var fit=avail>=FP_MIN_W;
+  if(fit&&h0>0&&bar&&bar.getBoundingClientRect().height>h0+1) fit=false;
+  if(fit&&h0>70) fit=false;   /* 这一条本身已经换行了，说明太窄，标题就别挤进去 */
+  el.hidden=!fit; el.style.flex=fit?"1 1 0":"";
+  /* 装不下整条时改成左对齐，让省略号落在结尾，而不是从两头裁掉只露中间几个字 */
+  el.classList.toggle("clip", fit && el.scrollWidth>el.clientWidth+1);
+}
+/* 浮动播放条碰到输入设置框（含底部按钮行）时自动收起，别挡住输入区 */
+function syncFloatAvoidInput(){
+  var bar=$("#floatPlayer"), sec=$("#pasteSection");
+  if(!bar||!sec) return;
+  var vh=window.innerHeight||document.documentElement.clientHeight||0;
+  var bh=bar.offsetHeight||60;
+  var r=sec.getBoundingClientRect();
+  var hit=r.bottom>vh-16-bh && r.top<vh; /* 输入区进入浮动条所在的底部横带 */
+  bar.classList.toggle("avoid-hidden",!!hit);
+}
+var fpObserver=null;
+function watchFloatAvoidInput(){
+  if(fpObserver||typeof IntersectionObserver==="undefined") return;
+  var sec=$("#pasteSection"); if(!sec) return;
+  try{
+    fpObserver=new IntersectionObserver(function(){ syncFloatAvoidInput(); });
+    fpObserver.observe(sec);
+  }catch(e){}
 }
 function highlightSentence(idx){
-  $$(".sent").forEach(function(el){el.classList.remove("active");});
-  var el=document.querySelector('.sent[data-idx="'+idx+'"]');
+  var root=(activeArt&&activeArt.el)?activeArt.el:document;
+  Array.prototype.slice.call(root.querySelectorAll(".sent")).forEach(function(el){el.classList.remove("active");});
+  var el=root.querySelector('.sent[data-idx="'+idx+'"]');
   if(el){el.classList.add("active");el.scrollIntoView({behavior:"smooth",block:"center"});}
   updateProgress();
 }
@@ -1570,6 +2079,7 @@ function playSentence(idx, autoNext){
   if(autoNext===undefined) autoNext=true;
   if(idx<0 || idx>=currentSentences.length){ stopPlayback(); return; }
   player.current=idx; player.focus="sent"; player.playing=true;
+  if(activeArt){ activeArt.current=idx; activeArt.focus="sent"; }
   $("#playBtn").textContent="⏸ 暂停"; $("#playBtn").classList.add("on");
   highlightVocab(-1);
   highlightSentence(idx);
@@ -1660,8 +2170,7 @@ function cycleVocab(){
 function applyVocabList(){
   $("#vocabListBtn").textContent = "词汇表：" + (state.vocabList?"显示":"隐藏");
   $("#vocabListBtn").classList.toggle("on", state.vocabList);
-  var box=$("#vocabListBox");
-  if(box) box.hidden=!state.vocabList;
+  $$(".vocabListBox").forEach(function(box){ box.hidden=!state.vocabList; });
 }
 function toggleVocabList(){
   state.vocabList=!state.vocabList;
@@ -1669,8 +2178,6 @@ function toggleVocabList(){
   applyVocabList();
   if(!state.vocabList && player.playing && player.focus==="vocab") stopPlayback(); /* 收起词表时停掉正在读的词 */
 }
-
-
 /* ========================= 历史文章 ========================= */
 var HIST_KEY="history", HIST_QUOTA=5*1024*1024; /* localStorage 通常约 5MB */
 function histGet(){ var a=load(HIST_KEY,null); return (a&&a.length&&Array.isArray(a))?a:[]; }
@@ -1727,11 +2234,11 @@ function histRenderSortUI(){
 }
 function renderHistList(){
   var list=histSortMode&&histDraft?histDraft:histGet(), el=$("#histList");
-  if(!list.length){ el.innerHTML='<div class="hist-empty">还没有保存的文章。<br>点上面「💾 保存到历史」把输入框里的文章存起来。</div>'; return; }
+  if(!list.length){ el.innerHTML='<div class="hist-empty">还没有保存的文章。<br>点上面「保存到历史」把输入框里的文章存起来。</div>'; return; }
   el.innerHTML=list.map(function(it,i){
     var chars=(it.raw||"").length;
     var lineCount=(it.raw||"").split("\n").filter(function(s){return s.trim();}).length;
-    var meta='<div class="meta"><div class="t">'+esc(histTitle(it.raw))+'</div>'+
+    var meta='<div class="meta"><div class="t">'+esc(it.title||histTitle(it.raw))+'</div>'+
       '<div class="d">'+histDate(it.ts)+' · '+chars+' 字 · '+lineCount+' 行</div></div>';
     if(histSortMode){
       return '<div class="hist-item sorting">'+
@@ -1826,43 +2333,90 @@ function loadSample(){
 
 function doPrint(){
   if($("#reader").hidden){ toast("先点「识别并断句」，再打印 🖨"); return; }
-  try{ window.print(); }catch(e){ toast("这个浏览器不支持直接打印"); }
+  doPrintArt(-1); /* 顶栏打印：全部篇 */
+}
+
+/* ===== 导入方式：默认单篇；检测到多个单 # 标题时先问单篇还是多篇 ===== */
+var SINGLE_HASH_RE=/^\s*#(?!#)\s*/;
+function countSingleHash(raw){
+  return String(raw||"").replace(/\r\n/g,"\n").split("\n").filter(function(line){
+    return SINGLE_HASH_RE.test(line);
+  }).length;
+}
+function normalizeSingleArticle(raw){
+  var seen=false;
+  return String(raw||"").replace(/\r\n/g,"\n").split("\n").map(function(line){
+    if(!SINGLE_HASH_RE.test(line)) return line;
+    if(!seen){ seen=true; return line; }
+    return line.replace(/^(\s*)#/,function(m,sp){ return sp+"##"; });
+  }).join("\n");
+}
+var pendingImportRaw=null;
+function closeImportMask(){ $("#importMask").classList.remove("show"); pendingImportRaw=null; }
+function requestParse(){
+  var raw=$("#inputBox").value;
+  if(!raw.trim()){ toast("先把文章粘贴进来吧 📋"); return false; }
+  var n=countSingleHash(raw);
+  if(n<2){ closeImportMask(); return doParse(); }
+  pendingImportRaw=raw;
+  $("#importHashCount").textContent=String(n);
+  $("#importMask").classList.add("show");
+  return false;
+}
+function confirmImport(mode){
+  var raw=pendingImportRaw;
+  if(raw==null) return;
+  pendingImportRaw=null;
+  closeImportMask();
+  if(mode==="single"){
+    var fixed=normalizeSingleArticle(raw);
+    if(fixed!==raw){
+      $("#inputBox").value=fixed;
+      toast("已按单篇文章导入，其余 # 已改成 ##");
+    }
+  }
+  doParse();
 }
 
 function doParse(){
   var raw=$("#inputBox").value;
   if(!raw.trim()){ toast("先把文章粘贴进来吧 📋"); return false; }
-  var result=parseText(raw);
-  if(!result.items.length && !(result.vocab&&result.vocab.length)){ toast("没找到能读的句子"); return false; }
-  currentVocab=result.vocab||[];
-  $("#readerTitle").textContent="📖 阅读 · "+result.items.length+" 句";
-  renderSentences(result);
-  var s=result.stats;
-  var orderTxt=result.order==="zh-first"?"先中文后英文":"先英文后中文";
-  var html="识别结果：<b>"+orderTxt+"</b><br>"+
-    "英文行 <b>"+s.en+"</b> · 中文行 <b>"+s.zh+"</b> · 混排行 <b>"+s.mix+"</b>"+
-    " → 共 <b>"+result.items.length+"</b> 句"+
-    "<br>单词表 <b>"+currentVocab.length+"</b> 词（格式：英文|中文）";
+  var list=splitArticles(raw);
+  if(!list.length){ toast("没找到能读的句子"); return false; }
+  renderArticles(list);
+  var totalItems=0,totalVocab=0;
+  list.forEach(function(a){ totalItems+=a.result.items.length; totalVocab+=(a.result.vocab||[]).length; });
+  var html="识别结果：<b>"+list.length+"</b> 篇 · 共 <b>"+totalItems+"</b> 句"+
+    "<br>单词表合计 <b>"+totalVocab+"</b> 词（格式：英文|中文）";
   var rp=$("#report"); rp.innerHTML=html; rp.classList.add("show");
   window.scrollTo({top:$("#reader").offsetTop-70,behavior:"smooth"});
+  syncFloatAvoidInput();
   return true;
 }
 function histSaveCurrent(){
-  var raw=$("#inputBox").value;
-  if(!raw.trim()){ toast("输入框是空的，没东西可保存 📋"); return; }
-  var list=histGet();
-  list.unshift({ts:Date.now(), raw:raw});
+  if(!articles.length){
+    var raw=$("#inputBox").value;
+    if(!raw.trim()){ toast("输入框是空的，没东西可保存 📋"); return; }
+    var list0=histGet(); list0.unshift({ts:Date.now(),raw:raw});
+    if(!histSet(list0)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
+    toast("已保存到历史："+histTitle(raw)); return;
+  }
+  var list=histGet(),ts=Date.now();
+  articles.forEach(function(a,k){ list.unshift({ts:ts+k,raw:a.raw||a.title,title:a.title}); });
   if(!histSet(list)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
-  toast("已保存到历史："+histTitle(raw));
+  toast("已保存到历史："+articles.length+" 篇（一篇一条）");
 }
 function histOpen(i){
   var list=histGet(), it=list[i];
   if(!it) return;
-  $("#inputBox").value=it.raw||"";
+  /* 老历史里可能有多个单 # 标题：按默认单篇规则规整后再打开，避免被拆成多篇 */
+  var raw=it.raw||"";
+  if(countSingleHash(raw)>=2) raw=normalizeSingleArticle(raw);
+  $("#inputBox").value=raw;
   closeHistDialog();
   click();
   doParse();
-  toast("已打开："+histTitle(it.raw));
+  toast("已打开："+(it.title||histTitle(it.raw)));
 }
 function histDelete(i){
   var list=histGet();
@@ -1883,17 +2437,50 @@ function histClearAll(){
 
 /* ========================= 绑定 ========================= */
 function bind(){
-  /* 阅读区折叠：标题行三角按钮切换，只收句子列表，默认展开、不记忆 */
-  var rFoldBtn=$("#readerFoldBtn"), readerEl=$("#reader");
-  if(rFoldBtn && readerEl){
-    rFoldBtn.addEventListener("click", function(){
-      var folded=readerEl.classList.toggle("folded");
-      rFoldBtn.classList.toggle("is-folded", folded);
-      rFoldBtn.setAttribute("aria-expanded", folded?"false":"true");
-      rFoldBtn.title=folded?"展开句子列表":"收起句子列表";
-      rFoldBtn.setAttribute("aria-label", rFoldBtn.title);
+  window.addEventListener("resize",updateFloatName);
+  /* 浮动播放条随滚动/窗口变化自动避让输入设置框 */
+  window.addEventListener("scroll",syncFloatAvoidInput,{passive:true});
+  document.addEventListener("scroll",syncFloatAvoidInput,true); /* 捕获阶段也接一次，兼容不冒泡的滚动 */
+  window.addEventListener("resize",syncFloatAvoidInput);
+  /* 使用说明：默认展开，展开成手风琴（正文在文档流里长高，下面的按钮跟着下移）；手动收起会记进 localStorage */
+  (function(){
+    var wrap=$("#pasteHelp"), body=$("#pasteHelpBody"), btn=$("#pasteHelpBtn");
+    if(!wrap||!body||!btn) return;
+    var COLLAPSED=57; /* 3 行 × 19px */
+    var KEY="mcr_helpOpen"; /* 1 = 展开，0 = 收起 */
+    function isOpen(){ return wrap.classList.contains("open"); }
+    function applyHeight(){
+      var h=body.scrollHeight;
+      body.style.setProperty("--ph-h", isOpen()? Math.ceil(h)+"px" : COLLAPSED+"px");
+    }
+    function setOpen(open,persist){
+      wrap.classList.toggle("open",open);
+      if(open){ applyHeight(); }
+      else { body.style.setProperty("--ph-h",COLLAPSED+"px"); }
+      btn.setAttribute("aria-expanded",open?"true":"false");
+      btn.setAttribute("aria-label",open?"收起使用说明":"展开使用说明");
+      btn.title=open?"收起使用说明":"展开使用说明";
+      if(persist){ try{ localStorage.setItem(KEY,open?"1":"0"); }catch(e){} }
+    }
+    /* 首次进入：没有记录就默认展开，有记录就按上次的状态 */
+    var saved=null;
+    try{ saved=localStorage.getItem(KEY); }catch(e){}
+    setOpen(saved!=="0",false);
+    btn.addEventListener("click",function(e){
+      e.stopPropagation();
+      setOpen(!isOpen(),true);
     });
-  }
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape"&&isOpen()) setOpen(false,true);
+    });
+    /* 展开状态下窗口变宽窄会改变行数，高度重算 */
+    window.addEventListener("resize",function(){ if(isOpen()) applyHeight(); });
+    /* 字体加载完/页面 load 后行高会变，重算一次，避免展开态被截 */
+    window.addEventListener("load",function(){ if(isOpen()) applyHeight(); });
+    if(document.fonts&&document.fonts.ready){
+      document.fonts.ready.then(function(){ if(isOpen()) applyHeight(); });
+    }
+  })();
   /* 大框折叠：标题栏铅笔按钮切换，默认展开、不记忆 */
   var foldBtn=$("#pasteFoldBtn"), pasteSec=$("#pasteSection");
   if(foldBtn && pasteSec){
@@ -1903,6 +2490,7 @@ function bind(){
       foldBtn.setAttribute("aria-expanded", folded?"false":"true");
       foldBtn.title=folded?"展开输入":"收起输入";
       foldBtn.setAttribute("aria-label", foldBtn.title);
+      syncFloatAvoidInput();
     });
   }
   /* 头像：切换音色 + 试听 */
@@ -1994,14 +2582,21 @@ function bind(){
   window.addEventListener("scroll", vpPosition, true);
 
   $("#parseBtn").addEventListener("click", function(){
-    unlockAudio(); click(); doParse();
+    unlockAudio(); click(); requestParse();
   });
+  /* 导入方式选择 */
+  $("#importSingleBtn").addEventListener("click", function(){ click(); confirmImport("single"); });
+  $("#importMultiBtn").addEventListener("click", function(){ click(); confirmImport("multi"); });
+  $("#importCancelBtn").addEventListener("click", function(){ click(); closeImportMask(); });
+  $("#importMask").addEventListener("click", function(e){ if(e.target===this) closeImportMask(); });
 
   $("#clearBtn").addEventListener("click", function(){
     click(); stopPlayback();
     $("#inputBox").value="";
     $("#reader").hidden=true;
-    currentSentences=[];
+    $("#articles").innerHTML="";
+    articles=[]; activeArt=null; currentSentences=[]; currentVocab=[];
+    updateProgress();
     $("#report").classList.remove("show");
   });
 
@@ -2009,17 +2604,12 @@ function bind(){
     state.langMode=e.target.value;
     save("langMode", state.langMode);
     click();
-    if(currentSentences.length){
-      var keep = currentSentences.map(function(x){return {en:x.en,zh:x.zh,head:x.head};});
-      renderSentences({items:keep});
-      $("#readerTitle").textContent="📖 阅读 · "+keep.length+" 句";
-    }
+    if(articles.length) rerenderArticles();
   });
 
   $("#transBtn").addEventListener("click", function(){
     click(); cycleTrans();
   });
-
 
   $("#vocabListBtn").addEventListener("click", function(){
     click(); toggleVocabList();
@@ -2069,27 +2659,32 @@ function bind(){
   $("#rateInput").addEventListener("input", function(e){
     player.rate=Number(e.target.value);
     $("#rateLabel").textContent=player.rate.toFixed(2)+"x";
+    /* 同步打字测试 / 单词卡里的语速滑块（若存在） */
     save("rate", player.rate);
   });
-
-  $("#readerBody").addEventListener("click", function(e){
+  $("#articles").addEventListener("click", function(e){
+    var artEl=e.target.closest(".article"); if(!artEl) return;
+    var ai=Number(artEl.getAttribute("data-aidx"));
     /* 词表词条：点哪个词就从哪个词读起，连播意图与正文句子完全一致 */
     var vb=e.target.closest(".vb-row");
     if(vb){
       unlockAudio(); click();
       var continuous=player.continuous;
-      stopPlayback();
+      stopPlayback(); setActiveArt(ai);
       playVocabSeq(Number(vb.getAttribute("data-vi")), continuous);
       return;
     }
     var btn=e.target.closest(".sent");
-    if(!btn) return;
+    if(!btn){
+      /* 折叠篇里点到正文小标题也顺手展开，不用专门去够右上角三角 */
+      if(e.target.closest(".seg-title")&&artEl.classList.contains("folded")&&articles[ai]) setArtFolded(articles[ai],false);
+      return;
+    }
     unlockAudio(); click();
-    /* 是否连播取决于播放按钮记录的「连播意图」，不是 player.playing：
-       人工停止后（continuous=false）点单句→播完即停，且未播完再点别的句子仍播完即停；
-       连播中（continuous=true）点单句→从该句继续往下连播。 */
+    /* 折叠中的篇：点露出来的句子先把整篇展开，再照常从这句读起 */
+    if(artEl.classList.contains("folded")&&articles[ai]) setArtFolded(articles[ai],false);
     var cont=player.continuous;
-    stopPlayback();
+    stopPlayback(); setActiveArt(ai);
     playSentence(Number(btn.getAttribute("data-idx")), cont);
   });
 
@@ -2117,6 +2712,7 @@ function bind(){
   document.addEventListener("keydown", function(e){
     if(e.key!=="Escape") return;
     if(vpOpenFlag){ vpClose(false); return; }
+    if($("#importMask").classList.contains("show")){ closeImportMask(); return; }
     closeHistDialog();
   });
   $("#histList").addEventListener("click", function(e){
@@ -2163,13 +2759,18 @@ function init(){
   $("#langMode").value=state.langMode;
 
   state.voicePref=load("voicePref","auto");
-  applyPref(state.voicePref);
+  applyPref(state.voicePref,false); /* 首次进入只回填，不写盘 */
 
   player.rate=load("rate",0.85);
   $("#rateInput").value=player.rate;
   $("#rateLabel").textContent=player.rate.toFixed(2)+"x";
 
   bind();
+
+  /* 「试试」提示框默认显示，到 9 秒自动收起；点「试试」/✕ 会立刻收起 */
+  showHint("👆 点一下开启声音（手机需先点一次才能朗读）",false);
+  syncFloatAvoidInput();
+  watchFloatAvoidInput();
 
   /* 微信里 TTS 能力可能随 JSBridge 就绪后才挂上，再探测一次 */
   document.addEventListener("WeixinJSBridgeReady", function(){ primeTTS(); }, false);
@@ -2199,5 +2800,6 @@ function init(){
 
 init();
 </script>
+
 </body>
 </html>
