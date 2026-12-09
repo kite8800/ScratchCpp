@@ -58,17 +58,20 @@ main{padding-top:20px}
 .paste-body{padding-bottom:4px}
 .paste-section.folded .paste-box{display:none}
 /* 标题栏铅笔按钮：无框，仅保留按下缩放反馈。
-   top 值按 SVG 墨迹实际底边校准，使图标底边正好贴在草地条上沿（两者视觉同线）。 */
+   量法：4 倍截图逐像素扫墨迹（元素包围盒不含 2.2px 描边尖端，会量偏 2px 以上）。
+   原生墨迹 23.38px 见方，scale(1.0370) 后约 24.25；墨迹底边落在 y=87，
+   即笔尖压进草地条上沿（y=86）1px、与奖杯底座同一水平线。 */
 .pencil-toggle{
   width:40px;height:40px;flex:none;display:grid;place-items:center;
   background:transparent;border:0;padding:4px;cursor:pointer;
-  position:relative;top:32.82px;left:-12px;
+  position:relative;top:32.39px;left:-12px;
 }
 .pencil-toggle svg{
   width:100%;height:100%;display:block;
+  transform:scale(1.0370);
   transition:transform .08s;
 }
-.pencil-toggle:active svg{transform:scale(.94)}
+.pencil-toggle:active svg{transform:scale(.9748)}
 /* 标题栏小奖杯按钮：控制荣誉框显隐，风格与铅笔一致。
    奖杯墨迹原生宽 27.5px、铅笔 24.54px，用 scaleX 收窄到同宽，视觉体积一致；底边贴草地条上沿。 */
 .honor-toggle{
@@ -532,7 +535,7 @@ body{padding-bottom:120px}
   <div class="hero-inner">
     <button class="creeper" id="creeper" aria-label="切换音色" title="点击切换：自动 / 男声(Steve) / 女声(Alex)&#10;右键或长按：语音与音调详细设置&#10;Author: Hayden KWOK, Version 0.9"></button>
     <div class="hero-text">
-      <h1>MC MINI STORY READER<span class="h1-sub">MC小作文阅读器 | Kite, Ver0.9</span></h1>
+      <h1>MC MINI STORY READER<span class="h1-sub" id="h1Sub">MC小作文阅读器 | Kite, Ver0.9</span></h1>
     </div>
     <button class="pencil-toggle" id="pasteFoldBtn" type="button" aria-expanded="true" aria-controls="pasteBody" title="收起输入" aria-label="收起输入">
       <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
@@ -591,7 +594,7 @@ body{padding-bottom:120px}
       <button class="sw primary" id="parseBtn">✂️ 识别并断句</button>
       <button class="sw" id="sampleBtn" title="载入内置范文：我的世界第一天">范文</button>
       <button class="sw" id="clearBtn">清空</button>
-      <div class="row-break"></div>
+      <div class="row-break" id="rbToolRow"></div>
       <button class="sw on" id="transBtn" title="译文显示模式">译文：当前</button>
       <button class="sw on" id="vocabListBtn" title="单词表列表 显示/隐藏">词汇表：显示</button>
       <button class="sw on" id="vocabBtn" title="词汇标注模式：仅原文 / 仅译文 / 全部 / 不标注">词汇：全部</button>
@@ -698,6 +701,7 @@ body{padding-bottom:120px}
 </div>
 
 <div id="toast"></div>
+
 
 <script>
 /* ========================= 工具 ========================= */
