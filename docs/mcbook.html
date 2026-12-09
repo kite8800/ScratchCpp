@@ -46,7 +46,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .creeper i{display:block;width:100%;height:100%}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .hero-text{flex:1;min-width:0}
-h1{margin:0 0 3px;font-family:var(--pixel);font-weight:900;font-size:clamp(17px,3.2vw,25px);line-height:1.05;letter-spacing:.01em;color:#fff;text-shadow:2px 2px 0 var(--grass-d),4px 4px 0 rgba(47,36,24,.16)}
+h1{margin:0 0 3px;font-family:var(--pixel);font-weight:900;font-size:clamp(17px,3.2vw,25px);line-height:1.05;letter-spacing:.01em;color:#fff;text-shadow:2px 2px 0 var(--grass-d),4px 4px 0 rgba(47,36,24,.16);padding-right:52px}
 h1 .h1-sub{display:block;font-size:.56em;margin-top:5px;text-shadow:1.5px 1.5px 0 var(--grass-d),3px 3px 0 rgba(47,36,24,.14)}
 .grass-strip{height:14px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 10px,transparent 10px 20px),linear-gradient(#7cc94f,#5aa93a);border-top:3px solid #3f8a2a;border-bottom:3px solid var(--ink)}
 
@@ -58,13 +58,15 @@ main{padding-top:20px}
 .paste-body{padding-bottom:4px}
 .paste-section.folded .paste-box{display:none}
 /* 标题栏铅笔按钮：无框，仅保留按下缩放反馈。
+   浮动贴片：absolute 挂在 hero-inner 右下，不参与 flex 排版，所以不占标题宽度。
+   right/bottom 与草条对齐（hero-inner 底边 = 草地条上沿），标题折几行都不漂。
    量法：4 倍截图逐像素扫墨迹（元素包围盒不含 2.2px 描边尖端，会量偏 2px 以上）。
    原生墨迹 23.38px 见方，scale(1.0370) 后约 24.25；墨迹底边落在 y=87，
    即笔尖压进草地条上沿（y=86）1px、与奖杯底座同一水平线。 */
 .pencil-toggle{
-  width:40px;height:40px;flex:none;display:grid;place-items:center;
+  width:40px;height:40px;display:grid;place-items:center;
   background:transparent;border:0;padding:4px;cursor:pointer;
-  position:relative;top:32.39px;left:-12px;
+  position:absolute;right:26px;bottom:-10.38px;z-index:3;
 }
 .pencil-toggle svg{
   width:100%;height:100%;display:block;
@@ -72,12 +74,12 @@ main{padding-top:20px}
   transition:transform .08s;
 }
 .pencil-toggle:active svg{transform:scale(.9748)}
-/* 标题栏小奖杯按钮：控制荣誉框显隐，风格与铅笔一致。
+/* 标题栏小奖杯按钮：控制荣誉框显隐，风格与铅笔一致（同样是浮动贴片，不占位）。
    奖杯墨迹原生宽 27.5px、铅笔 24.54px，用 scaleX 收窄到同宽，视觉体积一致；底边贴草地条上沿。 */
 .honor-toggle{
-  width:40px;height:40px;flex:none;display:grid;place-items:center;
+  width:40px;height:40px;display:grid;place-items:center;
   background:transparent;border:0;padding:4px;cursor:pointer;
-  position:relative;top:29px;left:-4px;
+  position:absolute;right:72px;bottom:-7px;z-index:3;
 }
 .honor-toggle svg{
   width:100%;height:100%;display:block;
@@ -85,6 +87,12 @@ main{padding-top:20px}
   transition:transform .08s;
 }
 .honor-toggle:active svg{transform:scaleX(.892) scale(.94)}
+/* 窄屏标题栏：图标已浮起来不占位，这里只收窄内边距与 creeper 的间距，
+   并让主标题在手机宽度上略缩，保证「MC MINI STORY READER」始终一行、不压到图标。 */
+@media (max-width:430px){
+  .hero .hero-inner{padding:12px 8px;gap:6px}
+  .hero h1{font-size:clamp(15px,4.3vw,17px)}
+}
 .paste-box textarea{
   width:100%; min-height:172px; resize:vertical;
   border:2.5px solid var(--ink); border-radius:10px; padding:10px 12px;
