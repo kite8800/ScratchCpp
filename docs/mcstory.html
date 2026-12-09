@@ -46,7 +46,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .creeper i{display:block;width:100%;height:100%}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .hero-text{flex:1;min-width:0}
-h1{margin:0 0 3px;font-family:var(--pixel);font-weight:900;font-size:clamp(17px,3.2vw,25px);line-height:1.05;letter-spacing:.01em;color:#fff;text-shadow:2px 2px 0 var(--grass-d),4px 4px 0 rgba(47,36,24,.16)}
+h1{margin:0 0 3px;font-family:var(--pixel);font-weight:900;font-size:clamp(17px,3.2vw,25px);line-height:1.05;letter-spacing:.01em;color:#fff;text-shadow:2px 2px 0 var(--grass-d),4px 4px 0 rgba(47,36,24,.16);padding-right:52px}
 h1 .h1-sub{display:block;font-size:.56em;margin-top:5px;text-shadow:1.5px 1.5px 0 var(--grass-d),3px 3px 0 rgba(47,36,24,.14)}
 .grass-strip{height:14px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 10px,transparent 10px 20px),linear-gradient(#7cc94f,#5aa93a);border-top:3px solid #3f8a2a;border-bottom:3px solid var(--ink)}
 
@@ -58,13 +58,15 @@ main{padding-top:20px}
 .paste-body{padding-bottom:4px}
 .paste-section.folded .paste-box{display:none}
 /* 标题栏铅笔按钮：无框，仅保留按下缩放反馈。
+   浮动贴片：absolute 挂在 hero-inner 右下，不参与 flex 排版，所以不占标题宽度。
+   right/bottom 与草条对齐（hero-inner 底边 = 草地条上沿），标题折几行都不漂。
    量法：4 倍截图逐像素扫墨迹（元素包围盒不含 2.2px 描边尖端，会量偏 2px 以上）。
    原生墨迹 23.38px 见方，scale(1.0370) 后约 24.25；墨迹底边落在 y=87，
    即笔尖压进草地条上沿（y=86）1px、与奖杯底座同一水平线。 */
 .pencil-toggle{
-  width:40px;height:40px;flex:none;display:grid;place-items:center;
+  width:40px;height:40px;display:grid;place-items:center;
   background:transparent;border:0;padding:4px;cursor:pointer;
-  position:relative;top:32.39px;left:-12px;
+  position:absolute;right:26px;bottom:-10.38px;z-index:3;
 }
 .pencil-toggle svg{
   width:100%;height:100%;display:block;
@@ -72,12 +74,12 @@ main{padding-top:20px}
   transition:transform .08s;
 }
 .pencil-toggle:active svg{transform:scale(.9748)}
-/* 标题栏小奖杯按钮：控制荣誉框显隐，风格与铅笔一致。
+/* 标题栏小奖杯按钮：控制荣誉框显隐，风格与铅笔一致（同样是浮动贴片，不占位）。
    奖杯墨迹原生宽 27.5px、铅笔 24.54px，用 scaleX 收窄到同宽，视觉体积一致；底边贴草地条上沿。 */
 .honor-toggle{
-  width:40px;height:40px;flex:none;display:grid;place-items:center;
+  width:40px;height:40px;display:grid;place-items:center;
   background:transparent;border:0;padding:4px;cursor:pointer;
-  position:relative;top:29px;left:-4px;
+  position:absolute;right:72px;bottom:-7px;z-index:3;
 }
 .honor-toggle svg{
   width:100%;height:100%;display:block;
@@ -85,6 +87,12 @@ main{padding-top:20px}
   transition:transform .08s;
 }
 .honor-toggle:active svg{transform:scaleX(.892) scale(.94)}
+/* 窄屏标题栏：图标已浮起来不占位，这里只收窄内边距与 creeper 的间距，
+   并让主标题在手机宽度上略缩，保证「MC MINI STORY READER」始终一行、不压到图标。 */
+@media (max-width:430px){
+  .hero .hero-inner{padding:12px 8px;gap:6px}
+  .hero h1{font-size:clamp(15px,4.3vw,17px)}
+}
 .paste-box textarea{
   width:100%; min-height:172px; resize:vertical;
   border:2.5px solid var(--ink); border-radius:10px; padding:10px 12px;
@@ -1304,6 +1312,7 @@ function applyPref(pref,persist){
 /* ---------- 头像右键 / 长按：语音面板（预览 → 确认，不写盘直到点确认） ---------- */
 var vpOpenFlag=false, vpSrc="local", vpDraft=null, vpSavedPref="auto";
 var vpPitchTimer=null, vpLongTimer=null, vpLongFired=false;
+var vpAnchor=null; /* 面板贴着哪个图标弹出：头像 / 打单词标题 / 单词卡标题 */
 
 function vpSampleLine(lang){
   var p=state.voicePref;
@@ -1326,8 +1335,8 @@ function vpBasePitch(pref){
   return c.pitch!=null ? clampPitch(c.pitch) : (pref==="female" ? 1.5 : 1);
 }
 function vpPosition(){
-  var panel=$("#voicePanel"), av=$("#creeper");
-  if(!panel || panel.hidden || !av) return;
+  var panel=$("#voicePanel"), av=vpAnchor && !vpAnchor.closest("[hidden]") ? vpAnchor : $("#creeper");
+  if(!panel || panel.hidden || !av || !av.isConnected) return;
   var r=av.getBoundingClientRect();
   var w=panel.offsetWidth||340, h=panel.offsetHeight||320;
   var left=Math.max(10,Math.min(r.left+16, window.innerWidth-w-10)); /* 相对头像右移一点，像从头像旁边冒出的对话气泡 */
@@ -1384,7 +1393,8 @@ function vpSetSrc(s){
   $("#vpSrcOnline").classList.toggle("on",s==="online");
   vpRenderList();
 }
-function vpOpen(){
+function vpOpen(anchor){
+  vpAnchor=anchor||null;
   unlockAudio(); primeTTS(); loadVoices();
   vpSavedPref=state.voicePref;
   vpDraft={ voiceURI: vpSavedVoiceURI(vpSavedPref), pitch: vpBasePitch(vpSavedPref) };
@@ -1469,6 +1479,9 @@ function cjkRatio(s){
   return total?cjk/total:0;
 }
 function enWordCount(s){ var m=s.match(/[A-Za-z][A-Za-z'’-]*/g); return m?m.length:0; }
+/* 正文不再 strip 任何序号：1. / 2、/（3）/ 一、/ ① 和 1.3 这种算式全部原样留给 TTS。
+   只有词表两侧继续去序号，避免把 "1. work" 收成词条。
+   断句时只把「数字或中文序号后面的 . 、 ．」暂存成控制字符，防止误断，分完句再还原。 */
 function stripBullet(line){
   var t=line.trim();
   t=t.replace(/^[\(\[（【]?\s*\d+\s*[\)\]）】\.、．]\s*/,"");
@@ -1478,16 +1491,24 @@ function stripBullet(line){
   return t.trim();
 }
 var ABBR=/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|U\.S|U\.K|No|Fig|al)\./gi;
+function holdDots(text){
+  return text.replace(/([\d一二三四五六七八九十百①-⑳])([.、．])/g,function(m,a,b){
+    return a+(b==="."?"\u0003":b==="、"?"\u0004":"\u0005");
+  });
+}
+function freeDots(s){
+  return s.replace(/\u0003/g,".").replace(/\u0004/g,"、").replace(/\u0005/g,"．");
+}
 function splitEnglish(text){
   var t=text.replace(ABBR,function(m){return m.replace(/\./g,"\u0001");});
-  t=t.replace(/(\d)\.(\d)/g,"$1\u0002$2");
+  t=holdDots(t);
   var parts=t.match(/[^.!?…]+[.!?…]+["'”’)\]]*/g)||[t];
-  parts=parts.map(function(s){return s.replace(/\u0001/g,".").replace(/\u0002/g,".").trim();}).filter(function(s){return s.length>0;});
+  parts=parts.map(function(s){return freeDots(s.replace(/\u0001/g,".")).trim();}).filter(function(s){return s.length>0;});
   return parts;
 }
 function splitChinese(text){
-  var parts=text.match(/[^。！？；…]+[。！？；…]+["'”’）】」』]*/g)||[text];
-  return parts.map(function(s){return s.trim();}).filter(function(s){return s.length>0;});
+  var parts=(holdDots(text).match(/[^。！？；…]+[。！？；…]+["'”’）】」』]*/g))||[text];
+  return parts.map(function(s){return freeDots(s.trim());}).filter(function(s){return s.length>0;});
 }
 
 function parseText(raw){
@@ -1507,16 +1528,19 @@ function parseText(raw){
   });
   var stats={en:0,zh:0,mix:0,other:0};
   var classified=lines.map(function(line){
-    var t=stripBullet(line);
+    var t=line.trim(); /* 正文一个字符都不删，序号原样进入朗读文本 */
     if(!t) return {type:"blank",text:""};
     /* 行首 # 作为分段符：切断 chunk，文字挂到紧随其后的句子上做小标题 */
     if(/^#{1,6}\s*/.test(line.trim())){
       return {type:"sep",text:line.trim().replace(/^#+\s*/,"")};
     }
-    var r=cjkRatio(t),w=enWordCount(t);
+    /* 只用临时副本判语言，不改最终文本；1.3 这类小数点后无空格，不会被误当序号 */
+    var core=t.replace(/^(?:[\(\[（【]\s*)?[\d一二三四五六七八九十百①-⑳]+\s*(?:[\)\]）】]\s*|[.、．](?=\s|$)[\s]*|[、．][\s]*)/,"");
+    var r=cjkRatio(core),w=enWordCount(core);
     if(r>=0.5){stats.zh++;return{type:"zh",text:t};}
     if(r>0&&w>=1){stats.mix++;return{type:"mix",text:t};}
-    if(w>=1){stats.en++;return{type:"en",text:t};}
+    /* 纯数字/算式没有英文字母，按英文念，不能当 other 丢掉 */
+    if(w>=1||/[\d\+\-\*×÷=<>]/.test(core)){stats.en++;return{type:"en",text:t};}
     stats.other++;return{type:"other",text:t};
   });
 
@@ -2629,19 +2653,22 @@ function bind(){
     });
   });
 
-  /* 头像右键 / 长按：语音与音调面板 */
-  var creeperEl=$("#creeper");
-  creeperEl.addEventListener("contextmenu", function(e){
-    e.preventDefault(); vpOpen();
-  });
-  creeperEl.addEventListener("pointerdown", function(e){
-    if(e.pointerType==="mouse") return; /* 鼠标只走右键 */
-    vpLongFired=false;
-    clearTimeout(vpLongTimer);
-    vpLongTimer=setTimeout(function(){ vpLongFired=true; vpOpen(); },500);
-  });
-  ["pointerup","pointercancel","pointerleave"].forEach(function(t){
-    creeperEl.addEventListener(t,function(){ clearTimeout(vpLongTimer); });
+  /* 语音与音调面板：头像 + 打单词/单词卡标题图标，右键与长按都触发（和头像原逻辑一致）。
+     桌面用右键、手机用长按；全屏专注层盖住主头像，所以借用那两页的标题弹同一个面板，不改界面。 */
+  var voiceAvatars=[].slice.call(document.querySelectorAll("#creeper,#ttTitle,#wcTitle"));
+  voiceAvatars.forEach(function(el){
+    el.addEventListener("contextmenu", function(e){
+      e.preventDefault(); vpOpen(el);
+    });
+    el.addEventListener("pointerdown", function(e){
+      if(e.pointerType==="mouse") return; /* 鼠标只走右键，避免左键误触 */
+      vpLongFired=false;
+      clearTimeout(vpLongTimer);
+      vpLongTimer=setTimeout(function(){ vpLongFired=true; vpOpen(el); },500);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(t){
+      el.addEventListener(t,function(){ clearTimeout(vpLongTimer); });
+    });
   });
 
   $("#vpCloseBtn").addEventListener("click", function(){ click(); vpClose(false); });
@@ -2670,7 +2697,7 @@ function bind(){
   document.addEventListener("pointerdown", function(e){
     if(!vpOpenFlag) return;
     var p=$("#voicePanel");
-    if(p.contains(e.target) || creeperEl.contains(e.target)) return;
+    if(p.contains(e.target) || voiceAvatars.some(function(el){ return el.contains(e.target); })) return;
     vpClose(false);
   }, true);
   window.addEventListener("resize", vpPosition);

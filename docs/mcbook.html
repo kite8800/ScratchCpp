@@ -925,7 +925,7 @@ body{padding-bottom:120px}
 <div id="typeTest" class="type-mask" hidden>
   <div class="type-panel">
     <div class="tt-head">
-      <span class="tt-title" id="ttTitle">⌨️ 打单词测试</span>
+      <span class="tt-title" id="ttTitle" title="长按或右键：语音与音调设置">⌨️ 打单词测试</span>
       <span class="tt-progress" id="ttProgress">0 / 0</span>
       <span class="tt-right" id="ttScore">已对 0</span>
       <button class="tt-submit" id="ttSubmitBtn" type="button" title="全部作答完成后统一交卷">✓ 全部提交</button>
@@ -945,7 +945,7 @@ body{padding-bottom:120px}
 <div id="wordCards" class="type-mask" hidden>
   <div class="type-panel wc-panel">
     <div class="tt-head">
-      <span class="tt-title" id="wcTitle">🃏 单词卡</span>
+      <span class="tt-title" id="wcTitle" title="长按或右键：语音与音调设置">🃏 单词卡</span>
       <span class="tt-progress" id="wcProgress">1 / 1</span>
       <span class="tt-right" id="wcCarrotsTop" title="你的胡萝卜战利品"></span>
       <button class="tt-exit" id="wcExitBtn" title="退出单词卡">退出 ✕</button>
@@ -1703,6 +1703,7 @@ function applyPref(pref,persist){
 /* ---------- 头像右键 / 长按：语音面板（预览 → 确认，不写盘直到点确认） ---------- */
 var vpOpenFlag=false, vpSrc="local", vpDraft=null, vpSavedPref="auto";
 var vpPitchTimer=null, vpLongTimer=null, vpLongFired=false;
+var vpAnchor=null; /* 面板贴着哪个图标弹出：头像 / 打单词标题 / 单词卡标题 */
 
 function vpSampleLine(lang){
   var p=state.voicePref;
@@ -1725,8 +1726,8 @@ function vpBasePitch(pref){
   return c.pitch!=null ? clampPitch(c.pitch) : (pref==="female" ? 1.5 : 1);
 }
 function vpPosition(){
-  var panel=$("#voicePanel"), av=$("#creeper");
-  if(!panel || panel.hidden || !av) return;
+  var panel=$("#voicePanel"), av=vpAnchor && !vpAnchor.closest("[hidden]") ? vpAnchor : $("#creeper");
+  if(!panel || panel.hidden || !av || !av.isConnected) return;
   var r=av.getBoundingClientRect();
   var w=panel.offsetWidth||340, h=panel.offsetHeight||320;
   var left=Math.max(10,Math.min(r.left+16, window.innerWidth-w-10)); /* 相对头像右移一点，像从头像旁边冒出的对话气泡 */
@@ -1783,7 +1784,8 @@ function vpSetSrc(s){
   $("#vpSrcOnline").classList.toggle("on",s==="online");
   vpRenderList();
 }
-function vpOpen(){
+function vpOpen(anchor){
+  vpAnchor=anchor||null;
   unlockAudio(); primeTTS(); loadVoices();
   vpSavedPref=state.voicePref;
   vpDraft={ voiceURI: vpSavedVoiceURI(vpSavedPref), pitch: vpBasePitch(vpSavedPref) };
@@ -1872,6 +1874,9 @@ function cjkRatio(s){
   return total?cjk/total:0;
 }
 function enWordCount(s){ var m=s.match(/[A-Za-z][A-Za-z'’-]*/g); return m?m.length:0; }
+/* 正文不再 strip 任何序号：1. / 2、/（3）/ 一、/ ① 和 1.3 这种算式全部原样留给 TTS。
+   只有词表两侧继续去序号，避免把 "1. work" 收成词条。
+   断句时只把「数字或中文序号后面的 . 、 ．」暂存成控制字符，防止误断，分完句再还原。 */
 function stripBullet(line){
   var t=line.trim();
   t=t.replace(/^[\(\[（【]?\s*\d+\s*[\)\]）】\.、．]\s*/,"");
@@ -1881,16 +1886,24 @@ function stripBullet(line){
   return t.trim();
 }
 var ABBR=/\b(Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|U\.S|U\.K|No|Fig|al)\./gi;
+function holdDots(text){
+  return text.replace(/([\d一二三四五六七八九十百①-⑳])([.、．])/g,function(m,a,b){
+    return a+(b==="."?"\u0003":b==="、"?"\u0004":"\u0005");
+  });
+}
+function freeDots(s){
+  return s.replace(/\u0003/g,".").replace(/\u0004/g,"、").replace(/\u0005/g,"．");
+}
 function splitEnglish(text){
   var t=text.replace(ABBR,function(m){return m.replace(/\./g,"\u0001");});
-  t=t.replace(/(\d)\.(\d)/g,"$1\u0002$2");
+  t=holdDots(t);
   var parts=t.match(/[^.!?…]+[.!?…]+["'”’)\]]*/g)||[t];
-  parts=parts.map(function(s){return s.replace(/\u0001/g,".").replace(/\u0002/g,".").trim();}).filter(function(s){return s.length>0;});
+  parts=parts.map(function(s){return freeDots(s.replace(/\u0001/g,".")).trim();}).filter(function(s){return s.length>0;});
   return parts;
 }
 function splitChinese(text){
-  var parts=text.match(/[^。！？；…]+[。！？；…]+["'”’）】」』]*/g)||[text];
-  return parts.map(function(s){return s.trim();}).filter(function(s){return s.length>0;});
+  var parts=(holdDots(text).match(/[^。！？；…]+[。！？；…]+["'”’）】」』]*/g))||[text];
+  return parts.map(function(s){return freeDots(s.trim());}).filter(function(s){return s.length>0;});
 }
 
 function parseText(raw){
@@ -1910,16 +1923,19 @@ function parseText(raw){
   });
   var stats={en:0,zh:0,mix:0,other:0};
   var classified=lines.map(function(line){
-    var t=stripBullet(line);
+    var t=line.trim(); /* 正文一个字符都不删，序号原样进入朗读文本 */
     if(!t) return {type:"blank",text:""};
     /* 行首 # 作为分段符：切断 chunk，文字挂到紧随其后的句子上做小标题 */
     if(/^#{1,6}\s*/.test(line.trim())){
       return {type:"sep",text:line.trim().replace(/^#+\s*/,"")};
     }
-    var r=cjkRatio(t),w=enWordCount(t);
+    /* 只用临时副本判语言，不改最终文本；1.3 这类小数点后无空格，不会被误当序号 */
+    var core=t.replace(/^(?:[\(\[（【]\s*)?[\d一二三四五六七八九十百①-⑳]+\s*(?:[\)\]）】]\s*|[.、．](?=\s|$)[\s]*|[、．][\s]*)/,"");
+    var r=cjkRatio(core),w=enWordCount(core);
     if(r>=0.5){stats.zh++;return{type:"zh",text:t};}
     if(r>0&&w>=1){stats.mix++;return{type:"mix",text:t};}
-    if(w>=1){stats.en++;return{type:"en",text:t};}
+    /* 纯数字/算式没有英文字母，按英文念，不能当 other 丢掉 */
+    if(w>=1||/[\d\+\-\*×÷=<>]/.test(core)){stats.en++;return{type:"en",text:t};}
     stats.other++;return{type:"other",text:t};
   });
 
@@ -3958,19 +3974,22 @@ function bind(){
     });
   });
 
-  /* 头像右键 / 长按：语音与音调面板 */
-  var creeperEl=$("#creeper");
-  creeperEl.addEventListener("contextmenu", function(e){
-    e.preventDefault(); vpOpen();
-  });
-  creeperEl.addEventListener("pointerdown", function(e){
-    if(e.pointerType==="mouse") return; /* 鼠标只走右键 */
-    vpLongFired=false;
-    clearTimeout(vpLongTimer);
-    vpLongTimer=setTimeout(function(){ vpLongFired=true; vpOpen(); },500);
-  });
-  ["pointerup","pointercancel","pointerleave"].forEach(function(t){
-    creeperEl.addEventListener(t,function(){ clearTimeout(vpLongTimer); });
+  /* 语音与音调面板：头像 + 打单词/单词卡标题图标，右键与长按都触发（和头像原逻辑一致）。
+     桌面用右键、手机用长按；全屏专注层盖住主头像，所以借用那两页的标题弹同一个面板，不改界面。 */
+  var voiceAvatars=[].slice.call(document.querySelectorAll("#creeper,#ttTitle,#wcTitle"));
+  voiceAvatars.forEach(function(el){
+    el.addEventListener("contextmenu", function(e){
+      e.preventDefault(); vpOpen(el);
+    });
+    el.addEventListener("pointerdown", function(e){
+      if(e.pointerType==="mouse") return; /* 鼠标只走右键，避免左键误触 */
+      vpLongFired=false;
+      clearTimeout(vpLongTimer);
+      vpLongTimer=setTimeout(function(){ vpLongFired=true; vpOpen(el); },500);
+    });
+    ["pointerup","pointercancel","pointerleave"].forEach(function(t){
+      el.addEventListener(t,function(){ clearTimeout(vpLongTimer); });
+    });
   });
 
   $("#vpCloseBtn").addEventListener("click", function(){ click(); vpClose(false); });
@@ -3999,7 +4018,7 @@ function bind(){
   document.addEventListener("pointerdown", function(e){
     if(!vpOpenFlag) return;
     var p=$("#voicePanel");
-    if(p.contains(e.target) || creeperEl.contains(e.target)) return;
+    if(p.contains(e.target) || voiceAvatars.some(function(el){ return el.contains(e.target); })) return;
     vpClose(false);
   }, true);
   window.addEventListener("resize", vpPosition);
