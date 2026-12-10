@@ -2961,25 +2961,30 @@ function ttExit(){
   $("#typeTest").hidden=true;
   document.body.classList.remove("tt-on");
 }
-/* 拼读改成两次念完：先把字母按逗号分隔一次读完（W, O, R, K,），再读整词。
-   逗号是明确的短停顿，每个字母名都念得清楚；空格串容易被连成一团含糊的长音。
-   旧版每个字母各发一次 TTS、前后各等 90ms，4 字母词要 ~3 秒；现在固定开销只付两次。
-   再点一次（或退出/跳题）旧链立即失效，不与新链交错。 */
+/* 逐字母拼读再读整词：W → O → R → K → work
+   再点一次（或退出/跳题）时旧链立即失效，从头重新开始，不与新链交错。
+   语速跟随 🐢 调速（player.rate），不在拼读里写死，否则调速按钮对拼读失效。 */
 function ttSpell(word){
   if(!word) return;
   ttCancelSpell();
   var myGen=ttSpellGen;
   try{ var s=getSynth(); if(s) s.cancel(); }catch(e){}
   var letters=Array.from(word).filter(function(c){return /[A-Za-z]/.test(c);});
-  if(!letters.length) return;
-  var spellText=letters.map(function(c){return c.toUpperCase()+",";}).join(" ");
-  /* 语速跟随 🐢 调速（player.rate），不在拼读里写死，否则调速按钮对拼读失效 */
-  speakOne(spellText,"en",player.rate,function(){
+  var i=0;
+  function next(){
     if(myGen!==ttSpellGen) return;
-    ttSpellTimer=setTimeout(function(){
-      if(myGen===ttSpellGen) speakOne(word,"en",player.rate,function(){});
-    },120);
-  });
+    if(i<letters.length){
+      var ch=letters[i++];
+      speakOne(ch.toUpperCase(), "en", player.rate, function(){
+        if(myGen===ttSpellGen) ttSpellTimer=setTimeout(next, 90);
+      });
+    } else {
+      ttSpellTimer=setTimeout(function(){
+        if(myGen===ttSpellGen) speakOne(word, "en", player.rate, function(){});
+      }, 160);
+    }
+  }
+  next();
 }
 /* 跳到第 i 题（可回退），恢复当时填的草稿。答题阶段一律不判分、不锁定。 */
 function ttGo(i){
