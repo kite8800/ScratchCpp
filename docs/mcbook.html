@@ -3178,6 +3178,7 @@ var wc={
   roundStart:0,     /* 本轮开始时间，汇总页显示用时 */
   speakGen:0,       /* 朗读令牌：切词/退出时让旧朗读链失效 */
   missTimer:null,   /* 「没记住」念完后 200ms 翻卡计时器；取消/退出时清掉，防泄露 */
+  missReading:false,/* 「没记住」整套朗读是否正在进行：念的过程中再点「没记住」= 立即跳下一词并念新词 */
   picBusy:false,    /* 单次生成进行中：同一时刻最多 1 个请求，也防连点刷额度 */
   picCoolUntil:0,   /* 冷却截止时间，防连点 */
   timer:null
@@ -3414,13 +3415,17 @@ function wcNextAndSpeak(){
   wcSpeak("word");
 }
 /* 「没记住」：先翻到背面看词/义/例句，再依次念 单词→词义→例句，
-   全部念完才切下一张并念新词。中途切词/退出会让 gen 失效，旧链不会串到新词上。 */
+   全部念完才切下一张并念新词。念的过程中再点一次「没记住」= 立即停掉当前朗读/计时、
+   直接跳下一词并念新词（等同右箭头），不重复念当前卡。中途切词/退出会让 gen 失效，旧链不会串到新词上。 */
 function wcMissAndSpeak(){
   if(!currentVocab.length) return;
   var v=currentVocab[wc.idx]; if(!v) return;
+  /* 这套还在念（四句链或 200ms 等待中）时再点：立刻跳下一词念新词，等同右箭头 */
+  if(wc.missReading){ wcNextAndSpeak(); return; }
   if(!wc.flipped) wcFlip(); /* 翻到背面：词义和例句都在背面 */
   unlockAudio();
   wcCancelSpeak();
+  wc.missReading=true; /* 标记本套开始；由 wcCancelSpeak / 念完跳走时复位 */
   var gen=wc.speakGen;
   var ex=wcExample(v.en);
   var seq=[];
@@ -3441,6 +3446,7 @@ function wcMissAndSpeak(){
       wc.missTimer=setTimeout(function(){
         wc.missTimer=null;
         if(gen!==wc.speakGen) return;
+        wc.missReading=false; /* 念完整套，标记结束，再跳下一词 */
         wcNextAndSpeak();
       },200);
     }
@@ -3490,9 +3496,10 @@ function wcKnow(){
   if(wcMemoCount()>=currentVocab.length){ wcFinishRound(); return; }
   wcNextAndSpeak();
 }
-/* 取消卡片朗读：切词/退出/右箭头时让「英文→中文」链和 200ms 翻卡计时一起失效 */
+/* 取消卡片朗读：切词/退出/右箭头/再点没记住时让「英文→中文」链和 200ms 翻卡计时一起失效 */
 function wcCancelSpeak(){
   wc.speakGen++; speakToken++;
+  wc.missReading=false; /* 「没记住」朗读链作废，下一次点「没记住」从当前卡重新念 */
   clearTimeout(wc.missTimer); wc.missTimer=null; /* 关键：取消挂起的翻卡，避免泄露/重复跳词 */
   try{ var s=getSynth(); if(s) s.cancel(); }catch(e){}
 }
