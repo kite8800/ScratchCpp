@@ -747,7 +747,7 @@ body{padding-bottom:120px}
       <div class="ph-body" id="pasteHelpBody">
         <p><b>怎么用</b>：粘贴 → 选「朗读」语言 → 点「识别并断句」→ 点播放。没素材就点「范文」载入示例，「清空」清掉输入。点任意句子从该句朗读；拖动 🐢 调语速；「译文」切换三态（不显示 / 当前句 / 全文）；「词汇表」显示/隐藏词条列表（默认显示）；「词汇」切换记忆模式（仅原文 / 仅译文 / 全部 / 不标注，默认全部）；「卡片」切换单词卡正面显示（仅原文 / 仅译文 / 全部 / 不标注，默认仅原文）；点头像切换音色。</p>
         <p><b>单词表</b>：在正文里按 <b>英文|中文</b> 写一行一个词（如 work|工作），这些行不计入句子；命中词在原文加下划线、译文加高亮，「词汇」按钮可把某一侧命中词挖空做填空记忆。词表里的词点一下就读；连播念完整篇后会先提示「Keywords」再顺读整张表（词表隐藏则不读）。</p>
-        <p><b>单词卡</b>：断句后点「🃏 单词卡」翻卡背诵；点卡片/按空格翻面；「🖼 生图」配图、「🔄 翻卡」、「🔊 读词 / 读词义 / 例句」听发音；点「✓ 记住了」标记该词、「✗ 没记住」跳过，两者都会切到下一张；「🖨」只打印当前卡的正反面。全部记住奖 1 个胡萝卜。</p>
+        <p><b>单词卡</b>：断句后点「🃏 单词卡」翻卡背诵；点卡片/按空格翻到背面才念单词和词义、翻回正面不念；「🔊 读词义」会翻到背面并念单词和词义，「🔊 读词」只读单词，「🔊 例句」翻到背面念例句，「🖼 生图」配图；点「✓ 记住了」标记该词并跳下一张；「✗ 没记住」会翻到背面依次念单词、词义、例句，念完停 0.2 秒再翻下一张并念新词；右边「→」立即停掉当前朗读、翻下一张并念新词；「🖨」只打印当前卡的正反面。全部记住奖 1 个胡萝卜。</p>
       </div>
       <button class="ph-tri" id="pasteHelpBtn" type="button" aria-expanded="true"
               aria-controls="pasteHelpPanel" title="收起使用说明" aria-label="收起使用说明"><i></i></button>
@@ -833,9 +833,9 @@ body{padding-bottom:120px}
     </div>
     <div class="wc-actions">
       <button class="sw icon-only" id="wcPrevBtn" title="上一张（跳过已记住）">←</button>
-      <button class="sw" id="wcFlipBtn" title="翻卡">🔄 翻卡</button>
       <button class="sw primary" id="wcKnowBtn" title="记住了这个词，跳到下一个没记住的">✓ 记住了</button>
-      <button class="sw miss" id="wcNextBtn" title="没记住，跳到下一个没记住的词">✗ 没记住</button>
+      <button class="sw miss" id="wcNextBtn" title="没记住：先翻卡念单词、词义和例句，念完再跳到下一个并念新词">✗ 没记住</button>
+      <button class="sw icon-only" id="wcSkipBtn" title="没记住，直接跳到下一个并念新词">→</button>
       <div class="row-break"></div>
       <button class="sw" id="wcChangePicBtn" title="为这个单词生成一张配图（免费图源，有额度限制）">🖼 生图</button>
       <button class="sw on" id="wcTogglePicBtn" title="隐藏这张卡的配图（只隐藏，不再请求图片）">图片：开</button>
@@ -2694,6 +2694,7 @@ var wc={
   remembered:{},    /* 本轮已点「记住了」的词下标，全部点完才算一轮 */
   roundStart:0,     /* 本轮开始时间，汇总页显示用时 */
   speakGen:0,       /* 朗读令牌：切词/退出时让旧朗读链失效 */
+  missTimer:null,   /* 「没记住」念完后 200ms 翻卡计时器；取消/退出时清掉，防泄露 */
   picBusy:false,    /* 单次生成进行中：同一时刻最多 1 个请求，也防连点刷额度 */
   picCoolUntil:0,   /* 冷却截止时间，防连点 */
   timer:null
@@ -2818,7 +2819,7 @@ function wcStart(){
   carrotRender();
   applyCardTheme();
   wcRender();
-  var fb=$("#wcFlipBtn"); if(fb) fb.focus(); /* 让方向键/空格导航生效 */
+  var fb=$("#wcSkipBtn"); if(fb) fb.focus(); /* 让方向键/空格导航生效 */
 }
 function wcExit(){
   clearTimeout(wc.timer);
@@ -2893,6 +2894,12 @@ function wcFlip(){
   wc.flipped=!wc.flipped;
   $("#wcCard").classList.toggle("flipped", wc.flipped);
 }
+/* 点卡片/空格翻面：只有翻到背面才念单词+词义；翻回正面停掉在念的、不再念 */
+function wcFlipAndSpeak(){
+  wcFlip();
+  if(wc.flipped) wcSpeak("wordZh");
+  else wcCancelSpeak();
+}
 function wcMemoCount(){
   var n=0,i;
   for(i=0;i<currentVocab.length;i++) if(wc.remembered[i]) n++;
@@ -2922,6 +2929,40 @@ function wcStep(dir){
 function wcNextAndSpeak(){
   wcStep(1);
   wcSpeak("word");
+}
+/* 「没记住」：先翻到背面看词/义/例句，再依次念 单词→词义→例句，
+   全部念完才切下一张并念新词。中途切词/退出会让 gen 失效，旧链不会串到新词上。 */
+function wcMissAndSpeak(){
+  if(!currentVocab.length) return;
+  var v=currentVocab[wc.idx]; if(!v) return;
+  if(!wc.flipped) wcFlip(); /* 翻到背面：词义和例句都在背面 */
+  unlockAudio();
+  wcCancelSpeak();
+  var gen=wc.speakGen;
+  var ex=wcExample(v.en);
+  var seq=[];
+  if(v.en) seq.push([v.en,"en"]);
+  if(v.zh) seq.push([v.zh,"zh"]);
+  if(ex && ex.en) seq.push([ex.en,"en"]);
+  if(ex && ex.zh) seq.push([ex.zh,"zh"]);
+  var i=0;
+  function next(){
+    if(gen!==wc.speakGen) return;
+    if(i<seq.length){
+      var it=seq[i++];
+      speakOne(it[0],it[1],player.rate,next);
+    }else{
+      /* 念完当前词全部内容后停 200ms 再翻卡+念新词；计时器句柄存 wc.missTimer，
+         由 wcCancelSpeak 统一清掉（切词/退出/再点没记住/右箭头），不泄露也不重复触发。 */
+      clearTimeout(wc.missTimer);
+      wc.missTimer=setTimeout(function(){
+        wc.missTimer=null;
+        if(gen!==wc.speakGen) return;
+        wcNextAndSpeak();
+      },200);
+    }
+  }
+  next();
 }
 /* 一轮完成后的鼓励语（按胡萝卜数轮播，{n} 替换本轮词数） */
 var WC_CHEERS=[
@@ -2966,9 +3007,10 @@ function wcKnow(){
   if(wcMemoCount()>=currentVocab.length){ wcFinishRound(); return; }
   wcNextAndSpeak();
 }
-/* 取消卡片朗读：切词/退出时让正在进行的「英文→中文」链失效 */
+/* 取消卡片朗读：切词/退出/右箭头时让「英文→中文」链和 200ms 翻卡计时一起失效 */
 function wcCancelSpeak(){
   wc.speakGen++; speakToken++;
+  clearTimeout(wc.missTimer); wc.missTimer=null; /* 关键：取消挂起的翻卡，避免泄露/重复跳词 */
   try{ var s=getSynth(); if(s) s.cancel(); }catch(e){}
 }
 /* 点读：英文 → 中文 连读；不调 click()，避免朗读前先「滴」一声。
@@ -3440,12 +3482,12 @@ function bind(){
     if(e.target.closest("#wcAgainBtn")){ click(); wcStart(); return; }
     if(e.target.closest("#wcDoneExitBtn")){ click(); wcExit(); return; }
     if(e.target.closest("#wcPrevBtn")){ click(); wcStep(-1); return; }
-    if(e.target.closest("#wcNextBtn")){ click(); wcNextAndSpeak(); return; }
+    if(e.target.closest("#wcNextBtn")){ click(); wcMissAndSpeak(); return; } /* 没记住：念完整套再跳下一词 */
+    if(e.target.closest("#wcSkipBtn")){ click(); wcNextAndSpeak(); return; } /* 右箭头：直接跳下一词并念新词 */
     if(e.target.closest("#wcKnowBtn")){ wcKnow(); return; }
-    if(e.target.closest("#wcFlipBtn")){ click(); wcFlip(); return; }
-    if(e.target.closest("#wcCard")){ unlockAudio(); click(); wcFlip(); return; } /* 点卡片翻面 */
+    if(e.target.closest("#wcCard")){ unlockAudio(); click(); wcFlipAndSpeak(); return; } /* 翻到背面才念单词+词义，翻回正面不念 */
     if(e.target.closest("#wcReadWordBtn")){ wcSpeak("word"); return; }
-    if(e.target.closest("#wcReadZhBtn")){ wcSpeak("wordZh"); return; }
+    if(e.target.closest("#wcReadZhBtn")){ if(!wc.flipped) wcFlip(); wcSpeak("wordZh"); return; } /* 读词义：翻到背面并念单词+词义 */
     if(e.target.closest("#wcReadExBtn")){ if(!wc.flipped) wcFlip(); wcSpeak("ex"); return; } /* 例句在背面，先翻过去 */
     if(e.target.closest("#wcChangePicBtn")){ wcGenerate(); return; }
     if(e.target.closest("#wcTogglePicBtn")){ click(); toggleCardPic(); return; }
@@ -3461,7 +3503,7 @@ function bind(){
     }
     if(e.key==="ArrowLeft"){ e.preventDefault(); click(); wcStep(-1); }
     else if(e.key==="ArrowRight"){ e.preventDefault(); click(); wcNextAndSpeak(); }
-    else if(e.key===" " || e.key==="Enter"){ e.preventDefault(); click(); wcFlip(); }
+    else if(e.key===" " || e.key==="Enter"){ e.preventDefault(); click(); wcFlipAndSpeak(); } /* 同点卡片：翻到背面才念 */
   });
   /* 跳词滑块：松手才跳，避免拖动被状态刷新打断 */
   $("#wordCards").addEventListener("input", function(e){
