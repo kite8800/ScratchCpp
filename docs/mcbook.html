@@ -370,6 +370,8 @@ body[data-vocab="none"] .vocab .v-blank{display:none}
 footer{max-width:820px;margin:22px auto 0;padding:14px;text-align:center;font-size:12px;color:var(--ink2);line-height:1.7}
 footer b{color:var(--ink)}
 footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);letter-spacing:.04em;font-size:12.5px}
+footer .foot-title .foot-ico{width:14px;height:14px;display:inline-grid;place-items:center;vertical-align:-2px;margin-right:3px}
+footer .foot-title .foot-ico svg{width:14px;height:14px;display:block;overflow:visible}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:9px 16px;border-radius:11px;opacity:0;pointer-events:none;transition:.25s;z-index:9999}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -1005,7 +1007,7 @@ body{padding-bottom:120px}
 </div>
 
 <footer>
-  <div class="foot-title">MC MINI STORY READER · MC小作文阅读器</div>
+  <div class="foot-title">MC MINI STORY READER · <span class="foot-ico" data-svg="book"></span>MC小作文阅读器</div>
   <div>粘贴即读的英语小作文朗读器</div>
 </footer>
 
@@ -3909,13 +3911,13 @@ function histSaveCurrent(){
   $("#savePartCount").textContent=String(n);
   $("#saveMask").classList.add("show");
 }
-/* 整段输入框文本存成一条（单篇走这里；多篇选「一起保存」也走这里，带 whole:true 标记以便重开时不规整） */
+/* 整段输入框文本存成一条（单篇走这里；多篇选「一起保存」也走这里，带 multi:true 标记以便重开时不规整） */
 function histSaveWhole(raw){
-  var list=histGet(); list.unshift({ts:Date.now(),raw:raw,whole:true});
+  var list=histGet(); list.unshift({ts:Date.now(),raw:raw,multi:true});
   if(!histSet(list)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
   toast("已保存到历史："+histTitle(raw));
 }
-/* 「多篇一起保存」：全文一条，保留多篇结构（histOpen 见 whole 标记跳过规整） */
+/* 「多篇一起保存」：全文一条，保留多篇结构（histOpen 见 multi 标记跳过规整） */
 function histSaveWholeChoice(){
   var raw=$("#inputBox").value;
   closeSaveMask();
@@ -3937,9 +3939,9 @@ function histOpen(i){
   var list=histGet(), it=list[i];
   if(!it) return;
   /* 老历史里可能有多个单 # 标题：按默认单篇规则规整后再打开，避免被拆成多篇；
-     whole:true 的条目是用户主动「整段存」的，保留多篇结构不再规整 */
+     multi:true 的条目是用户主动「整段存」的，保留多篇结构不再规整 */
   var raw=it.raw||"";
-  if(!it.whole && countSingleHash(raw)>=2) raw=normalizeSingleArticle(raw);
+  if(!it.multi && countSingleHash(raw)>=2) raw=normalizeSingleArticle(raw);
   $("#inputBox").value=raw;
   closeHistDialog();
   click();
