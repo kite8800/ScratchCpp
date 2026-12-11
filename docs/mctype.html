@@ -348,6 +348,52 @@ footer b{color:var(--ink)}
 footer .foot-title{font-family:var(--pixel);font-weight:900;color:var(--ink);letter-spacing:.04em;font-size:12.5px}
 footer .foot-title .foot-ico{width:14px;height:14px;display:inline-grid;place-items:center;vertical-align:-2px;margin-right:3px}
 footer .foot-title .foot-ico svg{width:14px;height:14px;display:block;overflow:visible}
+/* ===== 隐藏管理面板（页脚书本图标右键/长按 → 密码 → 改成绩/改密码）=====
+   全部 adm- 前缀，避免与母版 .sw / .hist-* / #toast 冲突；CSS 放这里在导出裁剪区之外，五版都保留 */
+footer .foot-title .adm-ico{cursor:pointer;border-radius:4px;transition:background .15s,transform .15s;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+footer .foot-title .adm-ico:hover{background:rgba(108,191,74,.18);transform:scale(1.08)}
+footer .foot-title .adm-ico.holding{background:rgba(242,181,60,.35);transform:scale(.94)}
+.adm-mask{position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(47,36,24,.5)}
+.adm-mask.show{display:flex}
+.adm-panel{width:100%;max-width:400px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.adm-panel.adm-compact{max-width:300px}
+.adm-panel.adm-score-panel,.adm-panel.adm-chg-panel{max-width:280px}
+.adm-head{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:2px dashed rgba(47,36,24,.15);background:#fffdf3}
+.adm-panel.adm-compact .adm-head{padding:9px 12px}
+.adm-head h3{margin:0;flex:1;font-family:var(--pixel);font-weight:900;font-size:15px;display:flex;align-items:center;gap:6px}
+.adm-panel.adm-compact .adm-head h3{font-size:14px}
+.adm-title-ico{width:17px;height:17px;flex:none;display:block}
+.adm-big-lock{width:60px;height:60px;display:block;margin:0 auto 10px}
+.adm-x{flex:none;width:24px;height:24px;padding:0;border:2px solid var(--ink);border-radius:8px;background:var(--cream);font-weight:900;font-size:13px;line-height:1;cursor:pointer}
+.adm-body{padding:16px 14px}
+.adm-panel.adm-compact .adm-body{padding:12px 14px 14px;text-align:center}
+.adm-fld{margin-bottom:13px}
+.adm-panel.adm-compact .adm-fld{margin-bottom:8px}
+.adm-fld input{width:100%;padding:9px 11px;border:2.5px solid var(--ink);border-radius:10px;font-family:inherit;font-size:14px;font-weight:800;color:var(--ink);background:#fff;outline:none}
+.adm-panel.adm-compact .adm-fld input{padding:7px 10px;text-align:center}
+.adm-fld input:focus{border-color:var(--grass-d);box-shadow:0 0 0 3px rgba(108,191,74,.2)}
+.adm-tip{padding:9px 10px;margin:0 0 12px;border:1px dashed rgba(47,36,24,.35);border-radius:9px;background:#fffefa;font-size:12px;color:var(--ink2);line-height:1.6}
+.adm-tip b{color:var(--ink)}
+.adm-score-line,.adm-chg-line{display:flex;align-items:center;gap:8px;margin-bottom:11px;font-size:13px;font-weight:800;color:var(--ink)}
+.adm-score-line .ico,.adm-chg-line .ico{flex:none;width:22px;text-align:center;font-size:19px;line-height:1}
+.adm-score-line label{flex:0 0 80px;white-space:nowrap}
+.adm-chg-line label{flex:0 0 60px;white-space:nowrap}
+.adm-score-line input{width:120px;flex:none;padding:6px 8px;border:2.5px solid var(--ink);border-radius:9px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);background:#fff;outline:none;text-align:right}
+.adm-chg-line input{width:140px;flex:none;padding:6px 8px;border:2.5px solid var(--ink);border-radius:9px;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);background:#fff;outline:none}
+.adm-score-line:last-of-type,.adm-chg-line:last-of-type{margin-bottom:0}
+.adm-err{min-height:18px;margin-bottom:8px;font-size:12px;font-weight:800;color:#c0392b}
+.adm-err:empty{display:none}
+.adm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.adm-actions.spread{justify-content:space-between}
+.adm-actions.split{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap}
+.adm-actions.split .hgroup{display:flex;gap:8px;flex:1 1 auto;min-width:0}
+.adm-sw{flex:0 0 auto;padding:6px 12px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 rgba(47,36,24,.18)}
+.adm-sw:active{transform:translateY(2px);box-shadow:none}
+.adm-sw.primary{background:var(--grass);color:#fff;border-color:var(--grass-d);box-shadow:0 3px 0 var(--grass-d)}
+.adm-sw.warn{background:var(--gold);border-color:#b4801f;box-shadow:0 3px 0 #b4801f}
+.adm-sw.ghost{background:var(--cream);color:var(--ink2)}
+.adm-actions.split .adm-sw{padding:6px 11px;font-size:12.5px;white-space:nowrap}
+.adm-actions.split>.adm-sw{flex:0 0 auto}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,18px);background:var(--ink);color:#fff;font-weight:700;font-size:13px;padding:9px 16px;border-radius:11px;opacity:0;pointer-events:none;transition:.25s;z-index:9999}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -844,7 +890,7 @@ body{padding-bottom:120px}
 </div>
 
 <footer>
-  <div class="foot-title">MC MINI STORY READER · <span class="foot-ico" data-svg="book"></span>MC小作文阅读器</div>
+  <div class="foot-title">MC MINI STORY READER · <span class="foot-ico adm-ico" id="adminIco" data-svg="book" title="右键或长按" tabindex="0"></span>MC小作文阅读器</div>
   <div>粘贴即读的英语小作文朗读器</div>
 </footer>
 
@@ -928,6 +974,71 @@ body{padding-bottom:120px}
     <button type="button" class="sw" id="vpResetCurBtn">复位此音色</button>
     <button type="button" class="sw" id="vpResetBtn">全部复位</button>
     <button type="button" class="sw primary" id="vpOkBtn">确认</button>
+  </div>
+</div>
+
+<!-- 隐藏管理面板：仅页脚书本图标右键/长按触发，五版都有（分数行按版本动态显隐） -->
+<div class="adm-mask" id="admPwdMask" role="dialog" aria-modal="true" aria-label="输入密码">
+  <div class="adm-panel adm-compact">
+    <div class="adm-head"><h3><svg class="adm-title-ico" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4.4" y="10.2" width="15.2" height="11.2" rx="2.4" fill="#f2b53c" stroke="#2f2418" stroke-width="2.2"/><path d="M8.2 10.2V7.4a3.8 3.8 0 0 1 7.6 0v2.8" fill="none" stroke="#2f2418" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#2f2418"/></svg>请输入密码</h3><button class="adm-x" data-adm-close>✕</button></div>
+    <div class="adm-body">
+      <svg class="adm-big-lock" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="4.4" y="10.2" width="15.2" height="11.2" rx="2.4" fill="#f2b53c" stroke="#2f2418" stroke-width="2.2"/>
+        <path d="M8.2 10.2V7.4a3.8 3.8 0 0 1 7.6 0v2.8" fill="none" stroke="#2f2418" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="12" cy="15.2" r="1.5" fill="#2f2418"/><path d="M12 16.4v2.4" stroke="#2f2418" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <div class="adm-fld"><input id="admPwdInput" type="password" autocomplete="off" placeholder="输入密码" maxlength="32"></div>
+      <div class="adm-actions" style="justify-content:center">
+        <button class="adm-sw primary" id="admPwdOk">确认</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-mask" id="admScoreMask" role="dialog" aria-modal="true" aria-label="设置分数">
+  <div class="adm-panel adm-score-panel">
+    <div class="adm-head"><h3>🏆 设置分数</h3><button class="adm-x" data-adm-close>✕</button></div>
+    <div class="adm-body">
+      <div class="adm-tip">直接填写数量，保存后覆盖当前值。</div>
+      <div class="adm-score-line" id="admCarrotLine">
+        <span class="ico">🥕</span><label for="admCarrotInput">胡萝卜数量：</label>
+        <input id="admCarrotInput" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="adm-score-line" id="admAppleLine">
+        <span class="ico">🍎</span><label for="admAppleInput">苹果数量：</label>
+        <input id="admAppleInput" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="adm-err" id="admScoreErr"></div>
+      <div class="adm-actions split">
+        <div class="hgroup">
+          <button class="adm-sw ghost" data-adm-close>取消</button>
+          <button class="adm-sw primary" id="admScoreOk">保存</button>
+        </div>
+        <button class="adm-sw warn" id="admChgPwdBtn">修改密码</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="adm-mask" id="admChgMask" role="dialog" aria-modal="true" aria-label="修改密码">
+  <div class="adm-panel adm-chg-panel">
+    <div class="adm-head"><h3><svg class="adm-title-ico" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="4.4" y="10.2" width="15.2" height="11.2" rx="2.4" fill="#f2b53c" stroke="#2f2418" stroke-width="2.2"/><path d="M8.2 10.2V7.4a3.8 3.8 0 0 1 7.6 0v2.8" fill="none" stroke="#2f2418" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#2f2418"/></svg>修改密码</h3><button class="adm-x" data-adm-close>✕</button></div>
+    <div class="adm-body">
+      <div class="adm-tip">无需输入旧密码。<b>两个框输入同样的新密码</b>才会生效。</div>
+      <div class="adm-chg-line">
+        <span class="ico">🔑</span><label for="admNp1">新密码</label>
+        <input id="admNp1" type="password" autocomplete="new-password" placeholder="输入新密码" maxlength="32">
+      </div>
+      <div class="adm-chg-line">
+        <span class="ico">🔑</span><label for="admNp2">再输一遍</label>
+        <input id="admNp2" type="password" autocomplete="new-password" placeholder="重复新密码" maxlength="32">
+      </div>
+      <div class="adm-err" id="admChgErr"></div>
+      <div class="adm-actions spread">
+        <button class="adm-sw ghost" data-adm-close>取消</button>
+        <button class="adm-sw primary" id="admChgOk">保存新密码</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -3694,6 +3805,89 @@ function init(){
     }, 1200);
   }
 }
+
+/* ========================= 隐藏管理面板（页脚书本图标）=========================
+   仅页脚书本图标右键/长按触发：密码验证 → 设置分数（真改 carrotSet/appleSet）→ 修改密码。
+   默认密码见 ADM_DEFAULT_PWD，改一次存 localStorage(mcr_adminPwd)；派生版缺哪套奖励就隐藏哪行。
+   独立 IIFE，放在 init() 前，不碰母版任何变量；CSS/HTML 全 adm- 前缀，导出裁剪区之外。 */
+(function(){
+  var ADM_DEFAULT_PWD="123456";
+  var PWD_KEY="adminPwd";
+  var $=function(s){ return document.querySelector(s); };
+  function admGetPwd(){ var v=load(PWD_KEY,ADM_DEFAULT_PWD); return (typeof v==="string"&&v)?v:ADM_DEFAULT_PWD; }
+  function admSetPwd(v){ save(PWD_KEY,v); }
+  function admOpen(id){ admClose(); $(id).classList.add("show"); }
+  function admClose(){
+    ["#admPwdMask","#admScoreMask","#admChgMask"].forEach(function(id){ $(id).classList.remove("show"); });
+    $("#admScoreErr").textContent=""; $("#admChgErr").textContent="";
+  }
+  function admOpenMaskOpen(){ return ["#admPwdMask","#admScoreMask","#admChgMask"].some(function(id){ return $(id).classList.contains("show"); }); }
+  /* 分数面板：按版本动态显隐——哪个奖励函数存在就显示哪行 */
+  var hasCarrot=typeof carrotSet==="function"&&typeof carrotGet==="function";
+  var hasApple=typeof appleSet==="function"&&typeof appleGet==="function";
+  $("#admCarrotLine").hidden=!hasCarrot;
+  $("#admAppleLine").hidden=!hasApple;
+  function admAskPwd(){
+    admOpen("#admPwdMask"); $("#admPwdInput").value="";
+    setTimeout(function(){ $("#admPwdInput").focus(); },40);
+  }
+  function admTryPwd(){
+    if($("#admPwdInput").value!==admGetPwd()){ admClose(); return; } /* 输错直接关闭，不提示 */
+    admOpen("#admScoreMask");
+    $("#admCarrotInput").value=hasCarrot?carrotGet():0;
+    $("#admAppleInput").value=hasApple?appleGet():0;
+  }
+  function admSaveScore(){
+    var c=parseInt($("#admCarrotInput").value,10), a=parseInt($("#admAppleInput").value,10);
+    if(hasCarrot&&(!isFinite(c)||c<0)){ $("#admScoreErr").textContent="请输入不小于 0 的整数"; return; }
+    if(hasApple&&(!isFinite(a)||a<0)){ $("#admScoreErr").textContent="请输入不小于 0 的整数"; return; }
+    if(hasCarrot) carrotSet(c);
+    if(hasApple) appleSet(a);
+    admClose(); toast("分数已保存");
+  }
+  function admOpenChg(){
+    admOpen("#admChgMask"); $("#admNp1").value=""; $("#admNp2").value=""; $("#admChgErr").textContent="";
+    setTimeout(function(){ $("#admNp1").focus(); },40);
+  }
+  function admSavePwd(){
+    var a=$("#admNp1").value, b=$("#admNp2").value;
+    if(!a){ $("#admChgErr").textContent="新密码不能为空"; return; }
+    if(a!==b){ $("#admChgErr").textContent="两次输入不一致，请重新输入"; return; }
+    admSetPwd(a); admClose(); toast("密码已修改");
+  }
+  /* 触发：只绑页脚书本图标，右键（桌面）+ 长按 500ms（手机/左键） */
+  var ico=$("#adminIco");
+  if(ico){
+    ico.addEventListener("contextmenu",function(e){ e.preventDefault(); admAskPwd(); });
+    var admHold=null;
+    ico.addEventListener("pointerdown",function(e){
+      if(e.pointerType==="mouse"&&e.button!==0) return; /* 桌面右键走 contextmenu，左键可长按 */
+      ico.classList.add("holding");
+      clearTimeout(admHold);
+      admHold=setTimeout(function(){ ico.classList.remove("holding"); admAskPwd(); },500);
+    });
+    ["pointerup","pointerleave","pointercancel"].forEach(function(t){
+      ico.addEventListener(t,function(){ ico.classList.remove("holding"); clearTimeout(admHold); });
+    });
+  }
+  $("#admPwdOk").addEventListener("click",admTryPwd);
+  $("#admScoreOk").addEventListener("click",admSaveScore);
+  $("#admChgPwdBtn").addEventListener("click",admOpenChg);
+  $("#admChgOk").addEventListener("click",admSavePwd);
+  document.addEventListener("click",function(e){
+    if(e.target.hasAttribute&&e.target.hasAttribute("data-adm-close")) admClose();
+    else if(e.target.classList&&e.target.classList.contains("adm-mask")) admClose();
+  });
+  document.addEventListener("keydown",function(e){
+    if(!admOpenMaskOpen()) return;
+    if(e.key==="Escape"){ admClose(); return; }
+    if(e.key==="Enter"){
+      if($("#admPwdMask").classList.contains("show")) admTryPwd();
+      else if($("#admScoreMask").classList.contains("show")) admSaveScore();
+      else if($("#admChgMask").classList.contains("show")) admSavePwd();
+    }
+  });
+})();
 
 init();
 </script>
