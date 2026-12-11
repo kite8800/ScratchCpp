@@ -307,9 +307,8 @@ footer .foot-title .foot-ico{width:14px;height:14px;display:inline-grid;place-it
 footer .foot-title .foot-ico svg{width:14px;height:14px;display:block;overflow:visible}
 /* ===== 隐藏管理面板（页脚书本图标右键/长按 → 密码 → 改成绩/改密码）=====
    全部 adm- 前缀，避免与母版 .sw / .hist-* / #toast 冲突；CSS 放这里在导出裁剪区之外，五版都保留 */
-footer .foot-title .adm-ico{cursor:pointer;border-radius:4px;transition:background .15s,transform .15s;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
-footer .foot-title .adm-ico:hover{background:rgba(108,191,74,.18);transform:scale(1.08)}
-footer .foot-title .adm-ico.holding{background:rgba(242,181,60,.35);transform:scale(.94)}
+/* 隐藏入口：外观与普通图标完全一致，不加光标/悬停/按压任何视觉提示；只留触屏长按必需的抑制 */
+footer .foot-title .adm-ico{touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
 .adm-mask{position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(47,36,24,.5)}
 .adm-mask.show{display:flex}
 .adm-panel{width:100%;max-width:400px;background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
@@ -686,7 +685,7 @@ body{padding-bottom:120px}
 </main>
 
 <footer>
-  <div class="foot-title">MC MINI STORY READER · <span class="foot-ico adm-ico" id="adminIco" data-svg="book" title="右键或长按" tabindex="0"></span>MC小作文阅读器</div>
+  <div class="foot-title">MC MINI STORY READER · <span class="foot-ico adm-ico" id="adminIco" data-svg="book"></span>MC小作文阅读器</div>
   <div>粘贴即读的英语小作文朗读器</div>
 </footer>
 
@@ -3136,12 +3135,11 @@ function init(){
     var admHold=null;
     ico.addEventListener("pointerdown",function(e){
       if(e.pointerType==="mouse"&&e.button!==0) return; /* 桌面右键走 contextmenu，左键可长按 */
-      ico.classList.add("holding");
       clearTimeout(admHold);
-      admHold=setTimeout(function(){ ico.classList.remove("holding"); admAskPwd(); },500);
+      admHold=setTimeout(admAskPwd,500); /* 隐藏入口：按下时不加任何 class，不产生视觉反馈 */
     });
     ["pointerup","pointerleave","pointercancel"].forEach(function(t){
-      ico.addEventListener(t,function(){ ico.classList.remove("holding"); clearTimeout(admHold); });
+      ico.addEventListener(t,function(){ clearTimeout(admHold); });
     });
   }
   $("#admPwdOk").addEventListener("click",admTryPwd);
