@@ -1027,6 +1027,23 @@ body{padding-bottom:120px}
   </div>
 </div>
 
+<div id="saveMask" class="hist-mask" role="dialog" aria-modal="true" aria-label="选择保存方式">
+  <div class="hist-panel pick-panel">
+    <div class="hist-head">
+      <h3>💾 保存到历史</h3>
+      <button class="hist-x" id="saveCancelBtn" title="取消保存" aria-label="取消保存">✕</button>
+    </div>
+    <div class="pick-body">
+      <p>输入框里有 <b id="savePartCount">0</b> 篇文章。要怎么保存？</p>
+      <div class="pick-tip">「分开保存」每篇存一条（现在的方式）；「完整保存」把输入框全文存成一条，下次打开仍是多篇。</div>
+      <div class="pick-actions">
+        <button class="sw primary" id="saveSplitBtn">单篇分开保存（每篇一条）</button>
+        <button class="sw" id="saveWholeBtn">多篇一起保存（完整文本）</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="voicePanel" class="voice-panel" role="dialog" aria-label="语音与音调设置" hidden>
   <div class="vp-head">
     <div class="t"><b>🎤 语音与音调</b><small id="vpCurPref">当前音色：自动 · 不指定语音</small></div>
@@ -3746,24 +3763,45 @@ function doParse(){
   return true;
 }
 function histSaveCurrent(){
-  if(!articles.length){
-    var raw=$("#inputBox").value;
-    if(!raw.trim()){ toast("输入框是空的，没东西可保存 📋"); return; }
-    var list0=histGet(); list0.unshift({ts:Date.now(),raw:raw});
-    if(!histSet(list0)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
-    toast("已保存到历史："+histTitle(raw)); return;
-  }
-  var list=histGet(),ts=Date.now();
-  articles.forEach(function(a,k){ list.unshift({ts:ts+k,raw:a.raw||a.title,title:a.title}); });
-  if(!histSet(list)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
-  toast("已保存到历史："+articles.length+" 篇（一篇一条）");
+  var raw=$("#inputBox").value;
+  if(!raw.trim()){ toast("输入框是空的，没东西可保存 📋"); return; }
+  /* 按单 # 标题数判断：单篇直接存（原样一条）；多篇先弹窗让用户选分开存还是全文存一条 */
+  var n=countSingleHash(raw);
+  if(n<2){ histSaveWhole(raw); return; }
+  $("#savePartCount").textContent=String(n);
+  $("#saveMask").classList.add("show");
 }
+/* 整段输入框文本存成一条（单篇走这里；多篇选「一起保存」也走这里，带 whole:true 标记以便重开时不规整） */
+function histSaveWhole(raw){
+  var list=histGet(); list.unshift({ts:Date.now(),raw:raw,whole:true});
+  if(!histSet(list)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
+  toast("已保存到历史："+histTitle(raw));
+}
+/* 「多篇一起保存」：全文一条，保留多篇结构（histOpen 见 whole 标记跳过规整） */
+function histSaveWholeChoice(){
+  var raw=$("#inputBox").value;
+  closeSaveMask();
+  histSaveWhole(raw);
+  toast("已保存到历史：完整文本 1 条（"+countSingleHash(raw)+" 篇）");
+}
+/* 「单篇分开保存」：现在的实现——每篇单独一条 */
+function histSaveSplitChoice(){
+  var raw=$("#inputBox").value;
+  closeSaveMask();
+  var parts=splitArticles(raw), list=histGet(), ts=Date.now();
+  if(!parts.length){ toast("没找到能保存的文章"); return; }
+  parts.forEach(function(a,k){ list.unshift({ts:ts+k,raw:a.raw||a.title,title:a.title}); });
+  if(!histSet(list)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
+  toast("已保存到历史："+parts.length+" 篇（一篇一条）");
+}
+function closeSaveMask(){ $("#saveMask").classList.remove("show"); }
 function histOpen(i){
   var list=histGet(), it=list[i];
   if(!it) return;
-  /* 老历史里可能有多个单 # 标题：按默认单篇规则规整后再打开，避免被拆成多篇 */
+  /* 老历史里可能有多个单 # 标题：按默认单篇规则规整后再打开，避免被拆成多篇；
+     whole:true 的条目是用户主动「整段存」的，保留多篇结构不再规整 */
   var raw=it.raw||"";
-  if(countSingleHash(raw)>=2) raw=normalizeSingleArticle(raw);
+  if(!it.whole && countSingleHash(raw)>=2) raw=normalizeSingleArticle(raw);
   $("#inputBox").value=raw;
   closeHistDialog();
   click();
@@ -4179,6 +4217,10 @@ function bind(){
 
   /* 历史文章 */
   $("#histSaveBtn").addEventListener("click", function(){ click(); histSaveCurrent(); });
+  $("#saveSplitBtn").addEventListener("click", function(){ click(); histSaveSplitChoice(); });
+  $("#saveWholeBtn").addEventListener("click", function(){ click(); histSaveWholeChoice(); });
+  $("#saveCancelBtn").addEventListener("click", function(){ click(); closeSaveMask(); });
+  $("#saveMask").addEventListener("click", function(e){ if(e.target===this) closeSaveMask(); });
   $("#histOpenBtn").addEventListener("click", function(){ click(); openHistDialog(); });
   $("#sampleBtn").addEventListener("click", function(){ click(); loadSample(); });
   $("#printBtn").addEventListener("click", function(){ click(); doPrint(); });
@@ -4195,6 +4237,7 @@ function bind(){
     if(!$("#wordCards").hidden){ wcExit(); return; }
     if(!$("#typeTest").hidden){ ttExit(); return; }
     if($("#importMask").classList.contains("show")){ closeImportMask(); return; }
+    if($("#saveMask").classList.contains("show")){ closeSaveMask(); return; }
     closeHistDialog();
   });
   $("#histList").addEventListener("click", function(e){
