@@ -2541,17 +2541,21 @@ function histSaveCurrent(){
   $("#saveMask").classList.add("show");
 }
 /* 整段输入框文本存成一条（单篇走这里；多篇选「一起保存」也走这里，带 multi:true 标记以便重开时不规整） */
-function histSaveWhole(raw){
-  var list=histGet(); list.unshift({ts:Date.now(),raw:raw,multi:true});
+function histSaveWhole(raw, title){
+  var it={ts:Date.now(),raw:raw,multi:true};
+  if(title) it.title=title; /* 多篇一起保存时显式存第一篇文章的标题 */
+  var list=histGet(); list.unshift(it);
   if(!histSet(list)){ toast("保存失败：空间不足，请先删除几篇旧文章"); return; }
-  toast("已保存到历史："+histTitle(raw));
+  toast("已保存到历史："+(it.title||histTitle(raw)));
 }
-/* 「多篇一起保存」：全文一条，保留多篇结构（histOpen 见 multi 标记跳过规整） */
+/* 「多篇一起保存」：全文一条，保留多篇结构（histOpen 见 multi 标记跳过规整）；标题取第一篇文章的标题 */
 function histSaveWholeChoice(){
   var raw=$("#inputBox").value;
   closeSaveMask();
-  histSaveWhole(raw);
-  toast("已保存到历史：完整文本 1 条（"+countSingleHash(raw)+" 篇）");
+  var parts=splitArticles(raw);
+  var title=parts.length?parts[0].title:histTitle(raw);
+  histSaveWhole(raw, title);
+  toast("已保存到历史："+title+"（完整文本 1 条，"+countSingleHash(raw)+" 篇）");
 }
 /* 「单篇分开保存」：现在的实现——每篇单独一条 */
 function histSaveSplitChoice(){
