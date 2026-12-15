@@ -2234,6 +2234,9 @@ if (__bootError) {
             max-height: 80vh;
             max-height: 80dvh;
         }
+        /* 底部按钮分两行：立即快照单独占一行，其余按钮（清空 / 设置 / 取消）在下一行 */
+        .modal.modal-snapshot .modal-actions { flex-wrap: wrap; row-gap: 8px; }
+        .modal.modal-snapshot .modal-actions #snapshotNowBtn { flex: 0 0 100%; justify-content: center; }
         .snapshot-list {
             max-height: 50vh;
             max-height: 50dvh;
@@ -3157,9 +3160,9 @@ if (__bootError) {
             <div class="snapshot-list" id="snapshotList"></div>
             <div class="modal-actions">
                 <button id="snapshotNowBtn" data-i18n="btnSnapshotNow"><svg class="icon"><use href="#icon-plus"/></svg> 立即快照</button>
-                <button id="snapshotClearBtn" class="danger" data-i18n="btnSnapshotClear"><svg class="icon"><use href="#icon-trash"/></svg> 清空</button>
-                <span style="flex:1"></span>
                 <button id="snapshotSettingsBtn" data-i18n="btnSettings"><svg class="icon"><use href="#icon-settings"/></svg> 设置</button>
+                <span style="flex:1"></span>
+                <button id="snapshotClearBtn" class="danger" data-i18n="btnSnapshotClear"><svg class="icon"><use href="#icon-trash"/></svg> 全部清空</button>
                 <button id="snapshotCloseBtn" data-i18n="btnCancel">取消</button>
             </div>
         </div>
@@ -4019,7 +4022,7 @@ if (__bootError) {
                 btnSnapshotSettings: '快照设置',
                 btnSnapRestoreLast: '恢复最近一条',
                 btnSnapViewAll: '查看全部快照',
-                btnSnapshotClear: '清空',
+                btnSnapshotClear: '全部清空',
                 snapEmpty: '还没有快照',
                 snapRestore: '恢复',
                 snapDelete: '删除',
@@ -4337,7 +4340,7 @@ if (__bootError) {
                 btnSnapshotSettings: 'Snapshot settings',
                 btnSnapRestoreLast: 'Restore latest',
                 btnSnapViewAll: 'View all snapshots',
-                btnSnapshotClear: 'Clear',
+                btnSnapshotClear: 'Clear All',
                 snapEmpty: 'No snapshots yet',
                 snapRestore: 'Restore',
                 snapDelete: 'Delete',
