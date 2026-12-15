@@ -1365,6 +1365,32 @@ if (__bootError) {
             font-size: 0.72rem;
         }
 
+        /* 积木功能说明浮层：挂在 body 下（fixed 定位），避免被积木面板的 overflow 裁剪 */
+        .block-tooltip {
+            position: fixed;
+            z-index: 3000;
+            max-width: 280px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: var(--bg-modal);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-md);
+            font-size: 0.78rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.12s ease;
+        }
+
+        .block-tooltip.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
         .block .block-mode {
             display: flex;
             align-items: center;
@@ -2871,6 +2897,8 @@ if (__bootError) {
             <span class="ls-pct"> 0%</span>
         </span>
     </div>
+    <!-- 积木功能说明浮层（悬停提示，由 JS 定位/显隐） -->
+    <div id="blockTooltip" class="block-tooltip" role="tooltip"></div>
     <!-- 积木编辑弹窗 -->
     <div class="modal-overlay" id="blockConfigModal">
         <div class="modal modal-edit-block">
@@ -2883,6 +2911,10 @@ if (__bootError) {
             <div class="field">
                 <label data-i18n="fieldLabel">简短描述（可选，默认取代码第一行）</label>
                 <input type="text" id="configLabel" data-i18n-placeholder="addBlockLabelPlaceholder" placeholder="例如: 打印问候">
+            </div>
+            <div class="field">
+                <label data-i18n="fieldDesc">功能说明（可选，悬停积木时显示）</label>
+                <textarea id="configDesc" rows="2" data-i18n-placeholder="addBlockDescPlaceholder" placeholder="例如: 用 a 与 b 做按位与，结果驱动线网 y"></textarea>
             </div>
             <div class="field">
                 <label data-i18n="fieldIcon">图标</label>
@@ -2939,6 +2971,10 @@ if (__bootError) {
             <div class="field">
                 <label data-i18n="fieldLabel">简短描述（可选，默认取代码第一行）</label>
                 <input type="text" id="addBlockLabel" data-i18n-placeholder="addBlockLabelPlaceholder" placeholder="例如: 打印问候">
+            </div>
+            <div class="field">
+                <label data-i18n="fieldDesc">功能说明（可选，悬停积木时显示）</label>
+                <textarea id="addBlockDesc" rows="2" data-i18n-placeholder="addBlockDescPlaceholder" placeholder="例如: 用 a 与 b 做按位与，结果驱动线网 y"></textarea>
             </div>
             <div class="field">
                 <label data-i18n="fieldIcon">图标</label>
@@ -3007,6 +3043,10 @@ if (__bootError) {
             <div class="field">
                 <label data-i18n="fieldLabel">简短描述（可选，默认取代码第一行）</label>
                 <input type="text" id="quickAddLabel" data-i18n-placeholder="addBlockLabelPlaceholder" placeholder="例如: 与门赋值">
+            </div>
+            <div class="field">
+                <label data-i18n="fieldDesc">功能说明（可选，悬停积木时显示）</label>
+                <textarea id="quickAddDesc" rows="2" data-i18n-placeholder="addBlockDescPlaceholder" placeholder="例如: 用 a 与 b 做按位与，结果驱动线网 y"></textarea>
             </div>
             <div class="field">
                 <label data-i18n="fieldIcon">图标</label>
@@ -3937,8 +3977,9 @@ if (__bootError) {
         })();
 
         // ==================== 应用标识 ====================
-        // 本文件是 Verilog 版（唯一源）。index_cpp.html / index_python.html 由 build.py 生成，
-        // 差异只有这几处：<title>、APP_TITLE、DEFAULT_EDITOR_LANG，以及标题栏的默认文件名。
+        // 本文件是母板（唯一源，默认 C++ 版）。index_cpp.html / index_python.html / index_verilog.html
+        // 以及 Scratch*.html 都由 build.pyx 从本文件派生，别直接改产物；
+        // 各版本差异只有这几处：<title>、APP_TITLE、DEFAULT_EDITOR_LANG，以及标题栏的默认文件名。
         const APP_TITLE = 'Scratch Verilog';
         const DEFAULT_EDITOR_LANG = 'verilog';
 
@@ -4152,6 +4193,8 @@ if (__bootError) {
                 addBlockCodePlaceholder: '例如: assign y = a & b;',
                 fieldLabel: '简短描述（可选，默认取代码第一行）',
                 addBlockLabelPlaceholder: '例如: 与门赋值',
+                fieldDesc: '功能说明（可选，悬停积木时显示）',
+                addBlockDescPlaceholder: '例如: 用 a 与 b 做按位与，结果驱动线网 y',
                 fieldIcon: '图标',
                 iconInputPlaceholder: '或直接输入图标名，如 star',
                 fieldSubcategory: '子类别归属',
@@ -4468,6 +4511,8 @@ if (__bootError) {
                 addBlockCodePlaceholder: 'e.g. assign y = a & b;',
                 fieldLabel: 'Short label (optional; defaults to the first line)',
                 addBlockLabelPlaceholder: 'e.g. AND gate assign',
+                fieldDesc: 'Description (optional; shown on hover)',
+                addBlockDescPlaceholder: 'e.g. Bitwise AND of a and b, driving net y',
                 fieldIcon: 'Icon',
                 iconInputPlaceholder: 'Or type an icon name, e.g. star',
                 fieldSubcategory: 'Subcategory',
@@ -4849,16 +4894,16 @@ if (__bootError) {
                 collapsed: true,
                 subgroups: {
                     none: [
-                        { id: 'v-comment-line', icon: 'comment', label: '// comment', code: '// ', mode: 'line' },
-                        { id: 'v-comment-block', icon: 'comment', label: '/* comment */', code: '/*  */', mode: 'line' },
-                        { id: 'v-timescale', icon: 'hashtag', label: '`timescale 1ns/1ps', code: '`timescale 1ns/1ps', mode: 'line' },
-                        { id: 'v-timescale-ps-ps', icon: 'hashtag', label: '`timescale 1ps/1ps', code: '`timescale 1ps/1ps', mode: 'line' },
-                        { id: 'v-timescale-ps-fs', icon: 'hashtag', label: '`timescale 1ps/1fs', code: '`timescale 1ps/1fs', mode: 'line' },
-                        { id: 'v-define', icon: 'hashtag', label: '`define MAX 100', code: '`define MAX 100', mode: 'line' },
-                        { id: 'v-include', icon: 'hashtag', label: '`include "disciplines.vams"', code: '`include "disciplines.vams"', mode: 'line' },
-                        { id: 'v-ifdef', icon: 'code-branch', label: '`ifdef DEBUG', code: '`ifdef DEBUG\n   \n`endif', mode: 'line' },
-                        { id: 'v-ifndef', icon: 'code-branch', label: '`ifndef HEADER_VH', code: '`ifndef HEADER_VH\n`define HEADER_VH\n\n`endif', mode: 'line' },
-                        { id: 'v-default-discipline', icon: 'bolt', label: '`default_discipline electrical', code: '`default_discipline electrical', mode: 'line' }
+                        { id: 'v-comment-line', icon: 'comment', label: '// comment', code: '// ', mode: 'line', desc: 'Write a single-line Verilog comment.', desc_i18n: { zh: '写一行 Verilog 单行注释。' } },
+                        { id: 'v-comment-block', icon: 'comment', label: '/* comment */', code: '/*  */', mode: 'line', desc: 'Write a block comment spanning multiple lines.', desc_i18n: { zh: '写一段可跨多行的块注释。' } },
+                        { id: 'v-timescale', icon: 'hashtag', label: '`timescale 1ns/1ps', code: '`timescale 1ns/1ps', mode: 'line', desc: 'Set simulation time unit to 1ns and precision to 1ps.', desc_i18n: { zh: '设置仿真时间单位为 1ns、精度为 1ps。' } },
+                        { id: 'v-timescale-ps-ps', icon: 'hashtag', label: '`timescale 1ps/1ps', code: '`timescale 1ps/1ps', mode: 'line', desc: 'Set simulation time unit and precision both to 1ps.', desc_i18n: { zh: '把仿真时间单位与精度都设为 1ps。' } },
+                        { id: 'v-timescale-ps-fs', icon: 'hashtag', label: '`timescale 1ps/1fs', code: '`timescale 1ps/1fs', mode: 'line', desc: 'Set simulation time unit to 1ps and precision to 1fs.', desc_i18n: { zh: '设置仿真时间单位为 1ps、精度为 1fs。' } },
+                        { id: 'v-define', icon: 'hashtag', label: '`define MAX 100', code: '`define MAX 100', mode: 'line', desc: 'Define a text macro MAX with value 100.', desc_i18n: { zh: '定义文本宏 MAX，值为 100。' } },
+                        { id: 'v-include', icon: 'hashtag', label: '`include "disciplines.vams"', code: '`include "disciplines.vams"', mode: 'line', desc: 'Include the Verilog-AMS disciplines definitions file.', desc_i18n: { zh: '包含 Verilog-AMS 的 disciplines 定义文件。' } },
+                        { id: 'v-ifdef', icon: 'code-branch', label: '`ifdef DEBUG', code: '`ifdef DEBUG\n   \n`endif', mode: 'line', desc: 'Compile the enclosed code only when DEBUG is defined.', desc_i18n: { zh: '仅当定义了 DEBUG 宏时才编译其中代码。' } },
+                        { id: 'v-ifndef', icon: 'code-branch', label: '`ifndef HEADER_VH', code: '`ifndef HEADER_VH\n`define HEADER_VH\n\n`endif', mode: 'line', desc: 'Header guard: skip the enclosed code if HEADER_VH is already defined, otherwise define it.', desc_i18n: { zh: '头文件保护：若已定义 HEADER_VH 则跳过，否则定义它。' } },
+                        { id: 'v-default-discipline', icon: 'bolt', label: '`default_discipline electrical', code: '`default_discipline electrical', mode: 'line', desc: 'Set electrical as the default discipline for nets and ports.', desc_i18n: { zh: '把 electrical 设为线网与端口的默认 discipline。' } }
                     ],
                     v: [],
                     va: []
@@ -4872,24 +4917,24 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'v-module-empty', icon: 'cube', label: 'module foo; ... endmodule', code: 'module foo;\n   \nendmodule', mode: 'line' },
-                        { id: 'v-module-ports', icon: 'cube', label: 'module foo (ANSI)', code: 'module foo (\n   input  wire a,\n   input  wire b,\n   output wire y\n);\n   \nendmodule', mode: 'line' },
-                        { id: 'v-module-95', icon: 'cube', label: 'module foo (Verilog-95)', code: 'module foo (a, b, y);\n   input  a;\n   input  b;\n   output y;\n   \nendmodule', mode: 'line' }
+                        { id: 'v-module-empty', icon: 'cube', label: 'module foo; ... endmodule', code: 'module foo;\n   \nendmodule', mode: 'line', desc: 'Declare an empty module foo ... endmodule skeleton.', desc_i18n: { zh: '声明一个空的 module foo ... endmodule 骨架。' } },
+                        { id: 'v-module-ports', icon: 'cube', label: 'module foo (ANSI)', code: 'module foo (\n   input  wire a,\n   input  wire b,\n   output wire y\n);\n   \nendmodule', mode: 'line', desc: 'Declare a module with ANSI-style wire ports a, b and y.', desc_i18n: { zh: '声明带 ANSI 风格 wire 端口 a、b、y 的模块。' } },
+                        { id: 'v-module-95', icon: 'cube', label: 'module foo (Verilog-95)', code: 'module foo (a, b, y);\n   input  a;\n   input  b;\n   output y;\n   \nendmodule', mode: 'line', desc: 'Declare a module using Verilog-95 style port list and separate direction declarations.', desc_i18n: { zh: '用 Verilog-95 风格端口列表与独立方向声明定义模块。' } }
                     ],
                     v: [
-                        { id: 'v-port-input', icon: 'arrow-right', label: 'input  wire a;', code: 'input  wire a;', mode: 'line' },
-                        { id: 'v-port-output', icon: 'sign-out-alt', label: 'output wire y;', code: 'output wire y;', mode: 'line' },
-                        { id: 'v-port-inout', icon: 'location-arrow', label: 'inout  wire io;', code: 'inout  wire io;', mode: 'line' },
-                        { id: 'v-decl-reg', icon: 'database', label: 'reg [7:0] r;', code: 'reg [7:0] r;', mode: 'line' },
-                        { id: 'v-decl-wire', icon: 'link', label: 'wire [7:0] w;', code: 'wire [7:0] w;', mode: 'line' },
-                        { id: 'v-parameter', icon: 'equals', label: 'parameter WIDTH = 8;', code: 'parameter WIDTH = 8;', mode: 'line' },
-                        { id: 'v-localparam', icon: 'equals', label: 'localparam N = 4;', code: 'localparam N = 4;', mode: 'line' }
+                        { id: 'v-port-input', icon: 'arrow-right', label: 'input  wire a;', code: 'input  wire a;', mode: 'line', desc: 'Declare an input wire port named a.', desc_i18n: { zh: '声明一个名为 a 的输入 wire 端口。' } },
+                        { id: 'v-port-output', icon: 'sign-out-alt', label: 'output wire y;', code: 'output wire y;', mode: 'line', desc: 'Declare an output wire port named y.', desc_i18n: { zh: '声明一个名为 y 的输出 wire 端口。' } },
+                        { id: 'v-port-inout', icon: 'location-arrow', label: 'inout  wire io;', code: 'inout  wire io;', mode: 'line', desc: 'Declare a bidirectional inout wire port named io.', desc_i18n: { zh: '声明一个名为 io 的双向 inout wire 端口。' } },
+                        { id: 'v-decl-reg', icon: 'database', label: 'reg [7:0] r;', code: 'reg [7:0] r;', mode: 'line', desc: 'Declare an 8-bit register r that can hold values in procedural blocks.', desc_i18n: { zh: '声明 8 位 reg 变量 r，可在过程块中赋值。' } },
+                        { id: 'v-decl-wire', icon: 'link', label: 'wire [7:0] w;', code: 'wire [7:0] w;', mode: 'line', desc: 'Declare an 8-bit wire w driven by continuous assignment or ports.', desc_i18n: { zh: '声明 8 位 wire 线网 w，由连续赋值或端口驱动。' } },
+                        { id: 'v-parameter', icon: 'equals', label: 'parameter WIDTH = 8;', code: 'parameter WIDTH = 8;', mode: 'line', desc: 'Declare a module parameter WIDTH with default value 8.', desc_i18n: { zh: '声明模块参数 WIDTH，默认值为 8。' } },
+                        { id: 'v-localparam', icon: 'equals', label: 'localparam N = 4;', code: 'localparam N = 4;', mode: 'line', desc: 'Declare a local constant N = 4 that cannot be overridden.', desc_i18n: { zh: '声明不可被覆盖的局部常量 N = 4。' } }
                     ],
                     va: [
-                        { id: 'va-electrical', icon: 'bolt', label: 'electrical n1;', code: 'electrical n1;', mode: 'line' },
-                        { id: 'va-wreal', icon: 'wave-square', label: 'wreal v1;', code: 'wreal v1;', mode: 'line' },
-                        { id: 'va-ground', icon: 'arrow-down', label: 'ground gnd;', code: 'ground gnd;', mode: 'line' },
-                        { id: 'va-branch', icon: 'code-branch', label: 'branch (p, n) br;', code: 'branch (p, n) br;', mode: 'line' }
+                        { id: 'va-electrical', icon: 'bolt', label: 'electrical n1;', code: 'electrical n1;', mode: 'line', desc: 'Declare an electrical net n1 for analog nodes.', desc_i18n: { zh: '声明模拟节点用的 electrical 线网 n1。' } },
+                        { id: 'va-wreal', icon: 'wave-square', label: 'wreal v1;', code: 'wreal v1;', mode: 'line', desc: 'Declare a wreal net v1 that carries real-valued signals.', desc_i18n: { zh: '声明可承载实数值信号的 wreal 线网 v1。' } },
+                        { id: 'va-ground', icon: 'arrow-down', label: 'ground gnd;', code: 'ground gnd;', mode: 'line', desc: 'Declare a ground node gnd as the analog reference.', desc_i18n: { zh: '声明模拟参考地节点 gnd。' } },
+                        { id: 'va-branch', icon: 'code-branch', label: 'branch (p, n) br;', code: 'branch (p, n) br;', mode: 'line', desc: 'Declare a branch between nodes p and n for analog flow access.', desc_i18n: { zh: '声明节点 p 与 n 之间的支路，用于模拟电流访问。' } }
                     ]
                 }
             },
@@ -4902,16 +4947,16 @@ if (__bootError) {
                 subgroups: {
                     none: [],
                     v: [
-                        { id: 'v-always-posedge', icon: 'bolt', label: 'always @(posedge clk) begin ... end', code: 'always @(posedge clk) begin\n   \nend', mode: 'line' },
-                        { id: 'v-always-negedge', icon: 'bolt', label: 'always @(negedge clk) begin ... end', code: 'always @(negedge clk) begin\n   \nend', mode: 'line' },
-                        { id: 'v-always-star', icon: 'bolt', label: 'always @(*) begin ... end', code: 'always @(*) begin\n   \nend', mode: 'line' },
-                        { id: 'v-always-sens', icon: 'bolt', label: 'always @(a or b) begin ... end', code: 'always @(a or b) begin\n   \nend', mode: 'line' },
-                        { id: 'v-initial', icon: 'play', label: 'initial begin ... end', code: 'initial begin\n   \nend', mode: 'line' },
-                        { id: 'v-forever', icon: 'rotate-left', label: 'forever begin ... end', code: 'forever begin\n   \nend', mode: 'line' },
-                        { id: 'v-repeat', icon: 'rotate-left', label: 'repeat (10) begin ... end', code: 'repeat (10) begin\n   \nend', mode: 'line' },
-                        { id: 'v-delay', icon: 'circle', label: '#10;', code: '#10;', mode: 'line' },
-                        { id: 'v-nonblocking', icon: 'equals', label: 'q <= d;', code: 'q <= d;', mode: 'line' },
-                        { id: 'v-blocking', icon: 'equals', label: 'q = d;', code: 'q = d;', mode: 'line' }
+                        { id: 'v-always-posedge', icon: 'bolt', label: 'always @(posedge clk) begin ... end', code: 'always @(posedge clk) begin\n   \nend', mode: 'line', desc: 'Run the block on every rising edge of clk.', desc_i18n: { zh: '在每个 clk 上升沿执行该块（时序逻辑）。' } },
+                        { id: 'v-always-negedge', icon: 'bolt', label: 'always @(negedge clk) begin ... end', code: 'always @(negedge clk) begin\n   \nend', mode: 'line', desc: 'Run the block on every falling edge of clk.', desc_i18n: { zh: '在每个 clk 下降沿执行该块。' } },
+                        { id: 'v-always-star', icon: 'bolt', label: 'always @(*) begin ... end', code: 'always @(*) begin\n   \nend', mode: 'line', desc: 'Run the block whenever any signal read inside it changes (combinational).', desc_i18n: { zh: '当块内读取的任意信号变化时执行（组合逻辑）。' } },
+                        { id: 'v-always-sens', icon: 'bolt', label: 'always @(a or b) begin ... end', code: 'always @(a or b) begin\n   \nend', mode: 'line', desc: 'Run the block whenever a or b changes.', desc_i18n: { zh: '当 a 或 b 变化时执行该块。' } },
+                        { id: 'v-initial', icon: 'play', label: 'initial begin ... end', code: 'initial begin\n   \nend', mode: 'line', desc: 'Run the block once at simulation time zero.', desc_i18n: { zh: '在仿真时刻 0 执行一次该块。' } },
+                        { id: 'v-forever', icon: 'rotate-left', label: 'forever begin ... end', code: 'forever begin\n   \nend', mode: 'line', desc: 'Repeat the block endlessly.', desc_i18n: { zh: '无限循环执行该块。' } },
+                        { id: 'v-repeat', icon: 'rotate-left', label: 'repeat (10) begin ... end', code: 'repeat (10) begin\n   \nend', mode: 'line', desc: 'Repeat the block 10 times.', desc_i18n: { zh: '重复执行该块 10 次。' } },
+                        { id: 'v-delay', icon: 'circle', label: '#10;', code: '#10;', mode: 'line', desc: 'Wait 10 simulation time units before continuing.', desc_i18n: { zh: '等待 10 个仿真时间单位后继续。' } },
+                        { id: 'v-nonblocking', icon: 'equals', label: 'q <= d;', code: 'q <= d;', mode: 'line', desc: 'Nonblocking assignment: schedule q to take d at the end of the time step.', desc_i18n: { zh: '非阻塞赋值：在当前时间步结束时把 d 赋给 q。' } },
+                        { id: 'v-blocking', icon: 'equals', label: 'q = d;', code: 'q = d;', mode: 'line', desc: 'Blocking assignment: immediately assign d to q.', desc_i18n: { zh: '阻塞赋值：立即把 d 赋给 q。' } }
                     ],
                     va: []
                 }
@@ -4926,13 +4971,13 @@ if (__bootError) {
                     none: [],
                     v: [],
                     va: [
-                        { id: 'va-analog-begin', icon: 'wave-square', label: 'analog begin ... end', code: 'analog begin\n   \nend', mode: 'line' },
-                        { id: 'va-analog-single', icon: 'wave-square', label: 'analog V(out) <+ V(in);', code: 'analog V(out) <+ V(in);', mode: 'line' },
-                        { id: 'va-initial-step', icon: 'play', label: '@(initial_step) begin ... end', code: '@(initial_step) begin\n   \nend', mode: 'line' },
-                        { id: 'va-cross', icon: 'arrow-right', label: '@(cross(...)) begin ... end', code: '@(cross(V(in) - 0.5, +1)) begin\n   \nend', mode: 'line' },
-                        { id: 'va-timer', icon: 'circle', label: '@(timer(0, 1n)) begin ... end', code: '@(timer(0, 1n)) begin\n   \nend', mode: 'line' },
-                        { id: 'va-final-step', icon: 'stop', label: '@(final_step) begin ... end', code: '@(final_step) begin\n   \nend', mode: 'line' },
-                        { id: 'va-analysis', icon: 'chart-line', label: '@(analysis("dc")) begin ... end', code: '@(analysis("dc")) begin\n   \nend', mode: 'line' }
+                        { id: 'va-analog-begin', icon: 'wave-square', label: 'analog begin ... end', code: 'analog begin\n   \nend', mode: 'line', desc: 'Start an analog procedural block for continuous-time behavior.', desc_i18n: { zh: '开始模拟过程块，用于描述连续时间行为。' } },
+                        { id: 'va-analog-single', icon: 'wave-square', label: 'analog V(out) <+ V(in);', code: 'analog V(out) <+ V(in);', mode: 'line', desc: 'Contribution statement: drive V(out) with V(in) in one line.', desc_i18n: { zh: '单行贡献语句：用 V(in) 驱动 V(out)。' } },
+                        { id: 'va-initial-step', icon: 'play', label: '@(initial_step) begin ... end', code: '@(initial_step) begin\n   \nend', mode: 'line', desc: 'Run the block only at the initial step of an analysis.', desc_i18n: { zh: '仅在分析开始时执行一次该块。' } },
+                        { id: 'va-cross', icon: 'arrow-right', label: '@(cross(...)) begin ... end', code: '@(cross(V(in) - 0.5, +1)) begin\n   \nend', mode: 'line', desc: 'Trigger when V(in) crosses 0.5 with rising direction.', desc_i18n: { zh: '当 V(in) 上升穿越 0.5 时触发该块。' } },
+                        { id: 'va-timer', icon: 'circle', label: '@(timer(0, 1n)) begin ... end', code: '@(timer(0, 1n)) begin\n   \nend', mode: 'line', desc: 'Trigger the block periodically from 0 with period 1ns.', desc_i18n: { zh: '从 0 开始以 1ns 为周期定时触发该块。' } },
+                        { id: 'va-final-step', icon: 'stop', label: '@(final_step) begin ... end', code: '@(final_step) begin\n   \nend', mode: 'line', desc: 'Run the block at the final step of the simulation.', desc_i18n: { zh: '在仿真最后一步执行该块。' } },
+                        { id: 'va-analysis', icon: 'chart-line', label: '@(analysis("dc")) begin ... end', code: '@(analysis("dc")) begin\n   \nend', mode: 'line', desc: 'Run the block during the named analysis (e.g. dc).', desc_i18n: { zh: '在指定分析（如 dc）期间执行该块。' } }
                     ]
                 }
             },
@@ -4944,19 +4989,19 @@ if (__bootError) {
                 collapsed: true,
                 subgroups: {
                     none: [
-                        { id: 'v-if', icon: 'code-branch', label: 'if (cond) begin ... end', code: 'if (cond) begin\n   \nend', mode: 'line' },
-                        { id: 'v-if-else', icon: 'code-branch', label: 'if (cond) begin ... end else begin ... end', code: 'if (cond) begin\n   \nend else begin\n   \nend', mode: 'line' },
-                        { id: 'v-if-else-if', icon: 'code-branch', label: 'if (c1) ... else if (c2) ... else ...', code: 'if (c1) begin\n   \nend else if (c2) begin\n   \nend else begin\n   \nend', mode: 'line' },
-                        { id: 'v-case', icon: 'code-branch', label: 'case (sel) ... endcase', code: "case (sel)\n   2'b00: ;\n   default: ;\nendcase", mode: 'line' },
-                        { id: 'v-casez', icon: 'code-branch', label: 'casez (sel) ... endcase', code: "casez (sel)\n   2'b?0: ;\n   default: ;\nendcase", mode: 'line' },
-                        { id: 'v-casex', icon: 'code-branch', label: 'casex (sel) ... endcase', code: "casex (sel)\n   2'bx0: ;\n   default: ;\nendcase", mode: 'line' },
-                        { id: 'v-for', icon: 'rotate-left', label: 'for (i = 0; i < n; i = i + 1) begin ... end', code: 'for (i = 0; i < n; i = i + 1) begin\n   \nend', mode: 'line' },
-                        { id: 'v-while', icon: 'rotate-left', label: 'while (cond) begin ... end', code: 'while (cond) begin\n   \nend', mode: 'line' },
-                        { id: 'v-repeat-n', icon: 'rotate-left', label: 'repeat (n) begin ... end', code: 'repeat (n) begin\n   \nend', mode: 'line' },
-                        { id: 'v-fork-join', icon: 'code-branch', label: 'fork ... join', code: 'fork\n   \njoin', mode: 'line' },
-                        { id: 'v-fork-join-any', icon: 'code-branch', label: 'fork ... join_any', code: 'fork\n   \njoin_any', mode: 'line' },
-                        { id: 'v-fork-join-none', icon: 'code-branch', label: 'fork ... join_none', code: 'fork\n   \njoin_none', mode: 'line' },
-                        { id: 'v-disable', icon: 'stop', label: 'disable block_name;', code: 'disable block_name;', mode: 'line' }
+                        { id: 'v-if', icon: 'code-branch', label: 'if (cond) begin ... end', code: 'if (cond) begin\n   \nend', mode: 'line', desc: 'Execute the block only when cond is true.', desc_i18n: { zh: '仅当 cond 为真时执行该块。' } },
+                        { id: 'v-if-else', icon: 'code-branch', label: 'if (cond) begin ... end else begin ... end', code: 'if (cond) begin\n   \nend else begin\n   \nend', mode: 'line', desc: 'Execute one of two blocks depending on cond.', desc_i18n: { zh: '根据 cond 的真假在两个块中选择其一执行。' } },
+                        { id: 'v-if-else-if', icon: 'code-branch', label: 'if (c1) ... else if (c2) ... else ...', code: 'if (c1) begin\n   \nend else if (c2) begin\n   \nend else begin\n   \nend', mode: 'line', desc: 'Choose among multiple branches by testing c1 then c2.', desc_i18n: { zh: '依次判断 c1、c2，在多个分支中选择执行。' } },
+                        { id: 'v-case', icon: 'code-branch', label: 'case (sel) ... endcase', code: "case (sel)\n   2'b00: ;\n   default: ;\nendcase", mode: 'line', desc: 'Multi-way branch matching sel against constant cases.', desc_i18n: { zh: '把 sel 与各常量分支比较，多路选择执行。' } },
+                        { id: 'v-casez', icon: 'code-branch', label: 'casez (sel) ... endcase', code: "casez (sel)\n   2'b?0: ;\n   default: ;\nendcase", mode: 'line', desc: 'Case statement where ? in case items matches 0/1/z bits.', desc_i18n: { zh: 'casez 多路选择，分支中的 ? 可匹配 0/1/z 位。' } },
+                        { id: 'v-casex', icon: 'code-branch', label: 'casex (sel) ... endcase', code: "casex (sel)\n   2'bx0: ;\n   default: ;\nendcase", mode: 'line', desc: 'Case statement where x in case items matches any bit.', desc_i18n: { zh: 'casex 多路选择，分支中的 x 可匹配任意位。' } },
+                        { id: 'v-for', icon: 'rotate-left', label: 'for (i = 0; i < n; i = i + 1) begin ... end', code: 'for (i = 0; i < n; i = i + 1) begin\n   \nend', mode: 'line', desc: 'Loop i from 0 to n-1, executing the block each iteration.', desc_i18n: { zh: '让 i 从 0 递增到 n-1，每轮执行一次该块。' } },
+                        { id: 'v-while', icon: 'rotate-left', label: 'while (cond) begin ... end', code: 'while (cond) begin\n   \nend', mode: 'line', desc: 'Loop while cond is true.', desc_i18n: { zh: '当 cond 为真时反复执行该块。' } },
+                        { id: 'v-repeat-n', icon: 'rotate-left', label: 'repeat (n) begin ... end', code: 'repeat (n) begin\n   \nend', mode: 'line', desc: 'Repeat the block n times.', desc_i18n: { zh: '重复执行该块 n 次。' } },
+                        { id: 'v-fork-join', icon: 'code-branch', label: 'fork ... join', code: 'fork\n   \njoin', mode: 'line', desc: 'Run parallel threads and wait for all of them to finish.', desc_i18n: { zh: '并行启动多个线程，并等待全部完成后继续。' } },
+                        { id: 'v-fork-join-any', icon: 'code-branch', label: 'fork ... join_any', code: 'fork\n   \njoin_any', mode: 'line', desc: 'Run parallel threads and continue when any one finishes.', desc_i18n: { zh: '并行启动多个线程，任一完成即继续。' } },
+                        { id: 'v-fork-join-none', icon: 'code-branch', label: 'fork ... join_none', code: 'fork\n   \njoin_none', mode: 'line', desc: 'Spawn parallel threads and continue immediately without waiting.', desc_i18n: { zh: '并行启动多个线程后立即继续，不等待。' } },
+                        { id: 'v-disable', icon: 'stop', label: 'disable block_name;', code: 'disable block_name;', mode: 'line', desc: 'Terminate the named block or task early.', desc_i18n: { zh: '提前终止指定名称的块或任务。' } }
                     ],
                     v: [],
                     va: []
@@ -4971,19 +5016,19 @@ if (__bootError) {
                 subgroups: {
                     none: [],
                     v: [
-                        { id: 'v-assign', icon: 'equals', label: 'assign y = a & b;', code: 'assign y = a & b;', mode: 'line' }
+                        { id: 'v-assign', icon: 'equals', label: 'assign y = a & b;', code: 'assign y = a & b;', mode: 'line', desc: 'Continuous assignment: drive wire y with a & b.', desc_i18n: { zh: '连续赋值：用 a & b 驱动线网 y。' } }
                     ],
                     va: [
-                        { id: 'va-cont-v', icon: 'arrow-right', label: 'V(out) <+ V(in);', code: 'V(out) <+ V(in);', mode: 'line' },
-                        { id: 'va-cont-i', icon: 'arrow-right', label: 'I(out) <+ I(in);', code: 'I(out) <+ I(in);', mode: 'line' },
-                        { id: 'va-cont-ddt', icon: 'wave-square', label: 'V(out) <+ ddt(V(in));', code: 'V(out) <+ ddt(V(in));', mode: 'line' },
-                        { id: 'va-cont-idt', icon: 'chart-line', label: 'V(out) <+ idt(V(in));', code: 'V(out) <+ idt(V(in));', mode: 'line' },
-                        { id: 'va-cont-transition', icon: 'exchange-alt', label: 'V(out) <+ transition(...);', code: 'V(out) <+ transition(V(in), 0, 1n, 1n);', mode: 'line' },
-                        { id: 'va-cont-slew', icon: 'arrow-up', label: 'V(out) <+ slew(...);', code: 'V(out) <+ slew(V(in), 1e9);', mode: 'line' },
-                        { id: 'va-cont-laplace', icon: 'chart-line', label: 'V(out) <+ laplace_nd(...);', code: 'V(out) <+ laplace_nd(V(in), {1}, {1, 1e-6});', mode: 'line' },
-                        { id: 'va-cont-absdelay', icon: 'circle', label: 'V(out) <+ absdelay(...);', code: 'V(out) <+ absdelay(V(in), 1n);', mode: 'line' },
-                        { id: 'va-cont-wnoise', icon: 'wave-square', label: 'V(out) <+ white_noise(...);', code: 'V(out) <+ white_noise(1e-6);', mode: 'line' },
-                        { id: 'va-cont-fnoise', icon: 'wave-square', label: 'V(out) <+ flicker_noise(...);', code: 'V(out) <+ flicker_noise(1e-6, 1);', mode: 'line' }
+                        { id: 'va-cont-v', icon: 'arrow-right', label: 'V(out) <+ V(in);', code: 'V(out) <+ V(in);', mode: 'line', desc: 'Analog contribution: make V(out) follow V(in).', desc_i18n: { zh: '模拟贡献：令 V(out) 跟随 V(in)。' } },
+                        { id: 'va-cont-i', icon: 'arrow-right', label: 'I(out) <+ I(in);', code: 'I(out) <+ I(in);', mode: 'line', desc: 'Analog contribution: make I(out) follow I(in).', desc_i18n: { zh: '模拟贡献：令 I(out) 跟随 I(in)。' } },
+                        { id: 'va-cont-ddt', icon: 'wave-square', label: 'V(out) <+ ddt(V(in));', code: 'V(out) <+ ddt(V(in));', mode: 'line', desc: 'Contribute the time derivative of V(in) to V(out).', desc_i18n: { zh: '把 V(in) 的时间导数贡献到 V(out)。' } },
+                        { id: 'va-cont-idt', icon: 'chart-line', label: 'V(out) <+ idt(V(in));', code: 'V(out) <+ idt(V(in));', mode: 'line', desc: 'Contribute the time integral of V(in) to V(out).', desc_i18n: { zh: '把 V(in) 的时间积分贡献到 V(out)。' } },
+                        { id: 'va-cont-transition', icon: 'exchange-alt', label: 'V(out) <+ transition(...);', code: 'V(out) <+ transition(V(in), 0, 1n, 1n);', mode: 'line', desc: 'Drive V(out) with V(in) shaped by a transition filter (delay 0, rise/fall 1ns).', desc_i18n: { zh: '用 transition 滤波器把 V(in) 整形后驱动 V(out)（延迟 0，上升/下降 1ns）。' } },
+                        { id: 'va-cont-slew', icon: 'arrow-up', label: 'V(out) <+ slew(...);', code: 'V(out) <+ slew(V(in), 1e9);', mode: 'line', desc: 'Drive V(out) with V(in) while limiting its slew rate to 1e9.', desc_i18n: { zh: '把 V(in) 驱动到 V(out)，并把压摆率限制在 1e9。' } },
+                        { id: 'va-cont-laplace', icon: 'chart-line', label: 'V(out) <+ laplace_nd(...);', code: 'V(out) <+ laplace_nd(V(in), {1}, {1, 1e-6});', mode: 'line', desc: 'Drive V(out) with V(in) through the Laplace transfer function num/den.', desc_i18n: { zh: '通过拉普拉斯传递函数 num/den 把 V(in) 驱动到 V(out)。' } },
+                        { id: 'va-cont-absdelay', icon: 'circle', label: 'V(out) <+ absdelay(...);', code: 'V(out) <+ absdelay(V(in), 1n);', mode: 'line', desc: 'Drive V(out) with V(in) delayed by 1ns.', desc_i18n: { zh: '把 V(in) 延迟 1ns 后驱动 V(out)。' } },
+                        { id: 'va-cont-wnoise', icon: 'wave-square', label: 'V(out) <+ white_noise(...);', code: 'V(out) <+ white_noise(1e-6);', mode: 'line', desc: 'Contribute white noise with power 1e-6 to V(out).', desc_i18n: { zh: '把功率为 1e-6 的白噪声贡献到 V(out)。' } },
+                        { id: 'va-cont-fnoise', icon: 'wave-square', label: 'V(out) <+ flicker_noise(...);', code: 'V(out) <+ flicker_noise(1e-6, 1);', mode: 'line', desc: 'Contribute flicker noise with power 1e-6 and exponent 1 to V(out).', desc_i18n: { zh: '把功率 1e-6、指数 1 的闪烁噪声贡献到 V(out)。' } }
                     ]
                 }
             },
@@ -4995,33 +5040,33 @@ if (__bootError) {
                 collapsed: true,
                 subgroups: {
                     none: [
-                        { id: 'v-op-add', icon: 'plus', label: 'a + b', code: 'a + b', mode: 'exp' },
-                        { id: 'v-op-sub', icon: 'minus', label: 'a - b', code: 'a - b', mode: 'exp' },
-                        { id: 'v-op-mul', icon: 'times', label: 'a * b', code: 'a * b', mode: 'exp' },
-                        { id: 'v-op-div', icon: 'divide', label: 'a / b', code: 'a / b', mode: 'exp' },
-                        { id: 'v-op-mod', icon: 'percent', label: 'a % b', code: 'a % b', mode: 'exp' },
-                        { id: 'v-op-and', icon: 'equals', label: 'a & b', code: 'a & b', mode: 'exp' },
-                        { id: 'v-op-or', icon: 'equals', label: 'a | b', code: 'a | b', mode: 'exp' },
-                        { id: 'v-op-xor', icon: 'equals', label: 'a ^ b', code: 'a ^ b', mode: 'exp' },
-                        { id: 'v-op-not', icon: 'minus', label: '~a', code: '~a', mode: 'exp' },
-                        { id: 'v-op-land', icon: 'code-branch', label: 'a && b', code: 'a && b', mode: 'exp' },
-                        { id: 'v-op-lor', icon: 'code-branch', label: 'a || b', code: 'a || b', mode: 'exp' },
-                        { id: 'v-op-lnot', icon: 'exclamation-triangle', label: '!a', code: '!a', mode: 'exp' },
-                        { id: 'v-op-eq', icon: 'equals', label: 'a == b', code: 'a == b', mode: 'exp' },
-                        { id: 'v-op-neq', icon: 'equals', label: 'a != b', code: 'a != b', mode: 'exp' },
-                        { id: 'v-op-lt', icon: 'arrow-down', label: 'a < b', code: 'a < b', mode: 'exp' },
-                        { id: 'v-op-gt', icon: 'arrow-up', label: 'a > b', code: 'a > b', mode: 'exp' },
-                        { id: 'v-op-le', icon: 'arrow-down', label: 'a <= b', code: 'a <= b', mode: 'exp' },
-                        { id: 'v-op-ge', icon: 'arrow-up', label: 'a >= b', code: 'a >= b', mode: 'exp' },
-                        { id: 'v-op-shl', icon: 'indent', label: 'a << n', code: 'a << n', mode: 'exp' },
-                        { id: 'v-op-shr', icon: 'outdent', label: 'a >> n', code: 'a >> n', mode: 'exp' },
-                        { id: 'v-op-concat', icon: 'cubes', label: '{a, b}', code: '{a, b}', mode: 'exp' },
-                        { id: 'v-op-repl', icon: 'cubes', label: '{n{a}}', code: '{n{a}}', mode: 'exp' },
-                        { id: 'v-op-ternary', icon: 'code-branch', label: 'cond ? a : b', code: 'cond ? a : b', mode: 'exp' }
+                        { id: 'v-op-add', icon: 'plus', label: 'a + b', code: 'a + b', mode: 'exp', desc: 'Add a and b.', desc_i18n: { zh: '求 a 与 b 的和。' } },
+                        { id: 'v-op-sub', icon: 'minus', label: 'a - b', code: 'a - b', mode: 'exp', desc: 'Subtract b from a.', desc_i18n: { zh: '求 a 减 b 的差。' } },
+                        { id: 'v-op-mul', icon: 'times', label: 'a * b', code: 'a * b', mode: 'exp', desc: 'Multiply a by b.', desc_i18n: { zh: '求 a 与 b 的积。' } },
+                        { id: 'v-op-div', icon: 'divide', label: 'a / b', code: 'a / b', mode: 'exp', desc: 'Divide a by b.', desc_i18n: { zh: '求 a 除以 b 的商。' } },
+                        { id: 'v-op-mod', icon: 'percent', label: 'a % b', code: 'a % b', mode: 'exp', desc: 'Remainder of a divided by b.', desc_i18n: { zh: '求 a 除以 b 的余数。' } },
+                        { id: 'v-op-and', icon: 'equals', label: 'a & b', code: 'a & b', mode: 'exp', desc: 'Bitwise AND of a and b.', desc_i18n: { zh: '对 a 与 b 做按位与。' } },
+                        { id: 'v-op-or', icon: 'equals', label: 'a | b', code: 'a | b', mode: 'exp', desc: 'Bitwise OR of a and b.', desc_i18n: { zh: '对 a 与 b 做按位或。' } },
+                        { id: 'v-op-xor', icon: 'equals', label: 'a ^ b', code: 'a ^ b', mode: 'exp', desc: 'Bitwise XOR of a and b.', desc_i18n: { zh: '对 a 与 b 做按位异或。' } },
+                        { id: 'v-op-not', icon: 'minus', label: '~a', code: '~a', mode: 'exp', desc: 'Bitwise NOT of a.', desc_i18n: { zh: '对 a 按位取反。' } },
+                        { id: 'v-op-land', icon: 'code-branch', label: 'a && b', code: 'a && b', mode: 'exp', desc: 'Logical AND: true only when both a and b are true.', desc_i18n: { zh: '逻辑与：a 与 b 都为真时结果为真。' } },
+                        { id: 'v-op-lor', icon: 'code-branch', label: 'a || b', code: 'a || b', mode: 'exp', desc: 'Logical OR: true when either a or b is true.', desc_i18n: { zh: '逻辑或：a 或 b 任一为真时结果为真。' } },
+                        { id: 'v-op-lnot', icon: 'exclamation-triangle', label: '!a', code: '!a', mode: 'exp', desc: 'Logical NOT of a.', desc_i18n: { zh: '对 a 做逻辑取反。' } },
+                        { id: 'v-op-eq', icon: 'equals', label: 'a == b', code: 'a == b', mode: 'exp', desc: 'Compare a and b for equality.', desc_i18n: { zh: '判断 a 与 b 是否相等。' } },
+                        { id: 'v-op-neq', icon: 'equals', label: 'a != b', code: 'a != b', mode: 'exp', desc: 'Compare a and b for inequality.', desc_i18n: { zh: '判断 a 与 b 是否不相等。' } },
+                        { id: 'v-op-lt', icon: 'arrow-down', label: 'a < b', code: 'a < b', mode: 'exp', desc: 'True when a is less than b.', desc_i18n: { zh: 'a 小于 b 时为真。' } },
+                        { id: 'v-op-gt', icon: 'arrow-up', label: 'a > b', code: 'a > b', mode: 'exp', desc: 'True when a is greater than b.', desc_i18n: { zh: 'a 大于 b 时为真。' } },
+                        { id: 'v-op-le', icon: 'arrow-down', label: 'a <= b', code: 'a <= b', mode: 'exp', desc: 'True when a is less than or equal to b.', desc_i18n: { zh: 'a 小于等于 b 时为真。' } },
+                        { id: 'v-op-ge', icon: 'arrow-up', label: 'a >= b', code: 'a >= b', mode: 'exp', desc: 'True when a is greater than or equal to b.', desc_i18n: { zh: 'a 大于等于 b 时为真。' } },
+                        { id: 'v-op-shl', icon: 'indent', label: 'a << n', code: 'a << n', mode: 'exp', desc: 'Shift a left by n bits.', desc_i18n: { zh: '把 a 左移 n 位。' } },
+                        { id: 'v-op-shr', icon: 'outdent', label: 'a >> n', code: 'a >> n', mode: 'exp', desc: 'Shift a right by n bits.', desc_i18n: { zh: '把 a 右移 n 位。' } },
+                        { id: 'v-op-concat', icon: 'cubes', label: '{a, b}', code: '{a, b}', mode: 'exp', desc: 'Concatenate bits of a and b into one vector.', desc_i18n: { zh: '把 a 与 b 的位拼接成一个向量。' } },
+                        { id: 'v-op-repl', icon: 'cubes', label: '{n{a}}', code: '{n{a}}', mode: 'exp', desc: 'Repeat a n times to form a wider vector.', desc_i18n: { zh: '把 a 重复 n 次组成更宽的向量。' } },
+                        { id: 'v-op-ternary', icon: 'code-branch', label: 'cond ? a : b', code: 'cond ? a : b', mode: 'exp', desc: 'Select a when cond is true, otherwise b.', desc_i18n: { zh: 'cond 为真时取 a，否则取 b。' } }
                     ],
                     v: [],
                     va: [
-                        { id: 'va-op-cont', icon: 'arrow-right', label: 'V(x) <+ expr', code: 'V(x) <+ expr', mode: 'exp' }
+                        { id: 'va-op-cont', icon: 'arrow-right', label: 'V(x) <+ expr', code: 'V(x) <+ expr', mode: 'exp', desc: 'Analog contribution expression: contribute expr to node x.', desc_i18n: { zh: '模拟贡献表达式：把 expr 贡献到节点 x。' } }
                     ]
                 }
             },
@@ -5033,33 +5078,33 @@ if (__bootError) {
                 collapsed: true,
                 subgroups: {
                     none: [
-                        { id: 'v-fn-abs', icon: 'absolute', label: 'abs(x)', code: 'abs(x)', mode: 'exp' },
-                        { id: 'v-fn-min', icon: 'arrow-down', label: 'min(a, b)', code: 'min(a, b)', mode: 'exp' },
-                        { id: 'v-fn-max', icon: 'arrow-up', label: 'max(a, b)', code: 'max(a, b)', mode: 'exp' },
-                        { id: 'v-fn-pow', icon: 'superscript', label: 'pow(x, y)', code: 'pow(x, y)', mode: 'exp' },
-                        { id: 'v-fn-sqrt', icon: 'square-root-alt', label: 'sqrt(x)', code: 'sqrt(x)', mode: 'exp' },
-                        { id: 'v-fn-exp', icon: 'chart-line', label: 'exp(x)', code: 'exp(x)', mode: 'exp' },
-                        { id: 'v-fn-ln', icon: 'chart-line', label: 'ln(x)', code: 'ln(x)', mode: 'exp' },
-                        { id: 'v-fn-log', icon: 'chart-line', label: 'log(x)', code: 'log(x)', mode: 'exp' },
-                        { id: 'v-fn-floor', icon: 'arrow-down', label: 'floor(x)', code: 'floor(x)', mode: 'exp' },
-                        { id: 'v-fn-ceil', icon: 'arrow-up', label: 'ceil(x)', code: 'ceil(x)', mode: 'exp' }
+                        { id: 'v-fn-abs', icon: 'absolute', label: 'abs(x)', code: 'abs(x)', mode: 'exp', desc: 'Absolute value of x.', desc_i18n: { zh: '求 x 的绝对值。' } },
+                        { id: 'v-fn-min', icon: 'arrow-down', label: 'min(a, b)', code: 'min(a, b)', mode: 'exp', desc: 'Smaller of a and b.', desc_i18n: { zh: '取 a 与 b 中较小者。' } },
+                        { id: 'v-fn-max', icon: 'arrow-up', label: 'max(a, b)', code: 'max(a, b)', mode: 'exp', desc: 'Larger of a and b.', desc_i18n: { zh: '取 a 与 b 中较大者。' } },
+                        { id: 'v-fn-pow', icon: 'superscript', label: 'pow(x, y)', code: 'pow(x, y)', mode: 'exp', desc: 'x raised to the power y.', desc_i18n: { zh: '求 x 的 y 次幂。' } },
+                        { id: 'v-fn-sqrt', icon: 'square-root-alt', label: 'sqrt(x)', code: 'sqrt(x)', mode: 'exp', desc: 'Square root of x.', desc_i18n: { zh: '求 x 的平方根。' } },
+                        { id: 'v-fn-exp', icon: 'chart-line', label: 'exp(x)', code: 'exp(x)', mode: 'exp', desc: 'e raised to the power x.', desc_i18n: { zh: '求 e 的 x 次幂。' } },
+                        { id: 'v-fn-ln', icon: 'chart-line', label: 'ln(x)', code: 'ln(x)', mode: 'exp', desc: 'Natural logarithm of x.', desc_i18n: { zh: '求 x 的自然对数。' } },
+                        { id: 'v-fn-log', icon: 'chart-line', label: 'log(x)', code: 'log(x)', mode: 'exp', desc: 'Base-10 logarithm of x.', desc_i18n: { zh: '求 x 的以 10 为底对数。' } },
+                        { id: 'v-fn-floor', icon: 'arrow-down', label: 'floor(x)', code: 'floor(x)', mode: 'exp', desc: 'Largest integer not greater than x.', desc_i18n: { zh: '求不大于 x 的最大整数（向下取整）。' } },
+                        { id: 'v-fn-ceil', icon: 'arrow-up', label: 'ceil(x)', code: 'ceil(x)', mode: 'exp', desc: 'Smallest integer not less than x.', desc_i18n: { zh: '求不小于 x 的最小整数（向上取整）。' } }
                     ],
                     v: [],
                     va: [
-                        { id: 'va-fn-sin', icon: 'wave-square', label: 'sin(x)', code: 'sin(x)', mode: 'exp' },
-                        { id: 'va-fn-cos', icon: 'wave-square', label: 'cos(x)', code: 'cos(x)', mode: 'exp' },
-                        { id: 'va-fn-tan', icon: 'wave-square', label: 'tan(x)', code: 'tan(x)', mode: 'exp' },
-                        { id: 'va-fn-atan2', icon: 'wave-square', label: 'atan2(y, x)', code: 'atan2(y, x)', mode: 'exp' },
-                        { id: 'va-fn-ddt', icon: 'wave-square', label: 'ddt(x)', code: 'ddt(x)', mode: 'exp' },
-                        { id: 'va-fn-idt', icon: 'chart-line', label: 'idt(x)', code: 'idt(x)', mode: 'exp' },
-                        { id: 'va-fn-ddx', icon: 'chart-line', label: 'ddx(x)', code: 'ddx(x)', mode: 'exp' },
-                        { id: 'va-fn-laplace-nd', icon: 'chart-line', label: 'laplace_nd(x, num, den)', code: 'laplace_nd(x, num, den)', mode: 'exp' },
-                        { id: 'va-fn-laplace-np', icon: 'chart-line', label: 'laplace_np(x, num, den)', code: 'laplace_np(x, num, den)', mode: 'exp' },
-                        { id: 'va-fn-transition', icon: 'exchange-alt', label: 'transition(x, td, tr, tf)', code: 'transition(x, td, tr, tf)', mode: 'exp' },
-                        { id: 'va-fn-slew', icon: 'arrow-up', label: 'slew(x, max_pos, max_neg)', code: 'slew(x, max_pos, max_neg)', mode: 'exp' },
-                        { id: 'va-fn-absdelay', icon: 'circle', label: 'absdelay(x, td)', code: 'absdelay(x, td)', mode: 'exp' },
-                        { id: 'va-fn-wnoise', icon: 'wave-square', label: 'white_noise(pwr)', code: 'white_noise(pwr)', mode: 'exp' },
-                        { id: 'va-fn-fnoise', icon: 'wave-square', label: 'flicker_noise(pwr, exp)', code: 'flicker_noise(pwr, exp)', mode: 'exp' }
+                        { id: 'va-fn-sin', icon: 'wave-square', label: 'sin(x)', code: 'sin(x)', mode: 'exp', desc: 'Sine of x (radians).', desc_i18n: { zh: '求 x（弧度）的正弦值。' } },
+                        { id: 'va-fn-cos', icon: 'wave-square', label: 'cos(x)', code: 'cos(x)', mode: 'exp', desc: 'Cosine of x (radians).', desc_i18n: { zh: '求 x（弧度）的余弦值。' } },
+                        { id: 'va-fn-tan', icon: 'wave-square', label: 'tan(x)', code: 'tan(x)', mode: 'exp', desc: 'Tangent of x (radians).', desc_i18n: { zh: '求 x（弧度）的正切值。' } },
+                        { id: 'va-fn-atan2', icon: 'wave-square', label: 'atan2(y, x)', code: 'atan2(y, x)', mode: 'exp', desc: 'Four-quadrant arctangent of y/x.', desc_i18n: { zh: '求 y/x 的四象限反正切值。' } },
+                        { id: 'va-fn-ddt', icon: 'wave-square', label: 'ddt(x)', code: 'ddt(x)', mode: 'exp', desc: 'Time derivative of x.', desc_i18n: { zh: '求 x 对时间的导数。' } },
+                        { id: 'va-fn-idt', icon: 'chart-line', label: 'idt(x)', code: 'idt(x)', mode: 'exp', desc: 'Time integral of x.', desc_i18n: { zh: '求 x 对时间的积分。' } },
+                        { id: 'va-fn-ddx', icon: 'chart-line', label: 'ddx(x)', code: 'ddx(x)', mode: 'exp', desc: 'Partial derivative of x with respect to the swept variable (ddx).', desc_i18n: { zh: '求 x 对扫描变量的偏导数（ddx）。' } },
+                        { id: 'va-fn-laplace-nd', icon: 'chart-line', label: 'laplace_nd(x, num, den)', code: 'laplace_nd(x, num, den)', mode: 'exp', desc: 'Apply a Laplace transfer function with numerator and denominator polynomials in nd form.', desc_i18n: { zh: '用 nd 形式的分子/分母多项式实现拉普拉斯传递函数。' } },
+                        { id: 'va-fn-laplace-np', icon: 'chart-line', label: 'laplace_np(x, num, den)', code: 'laplace_np(x, num, den)', mode: 'exp', desc: 'Apply a Laplace transfer function given by zero/pole pairs (np form).', desc_i18n: { zh: '用 np 形式的零极点对实现拉普拉斯传递函数。' } },
+                        { id: 'va-fn-transition', icon: 'exchange-alt', label: 'transition(x, td, tr, tf)', code: 'transition(x, td, tr, tf)', mode: 'exp', desc: 'Digital-to-analog transition filter with delay td and rise/fall times tr/tf.', desc_i18n: { zh: '数模转换过渡滤波器：延迟 td、上升/下降时间 tr/tf。' } },
+                        { id: 'va-fn-slew', icon: 'arrow-up', label: 'slew(x, max_pos, max_neg)', code: 'slew(x, max_pos, max_neg)', mode: 'exp', desc: 'Limit the rate of change of x to max_pos / max_neg.', desc_i18n: { zh: '把 x 的变化速率限制在 max_pos / max_neg 以内。' } },
+                        { id: 'va-fn-absdelay', icon: 'circle', label: 'absdelay(x, td)', code: 'absdelay(x, td)', mode: 'exp', desc: 'Delay x by the time td.', desc_i18n: { zh: '把 x 延迟 td 时间。' } },
+                        { id: 'va-fn-wnoise', icon: 'wave-square', label: 'white_noise(pwr)', code: 'white_noise(pwr)', mode: 'exp', desc: 'White noise source with power pwr.', desc_i18n: { zh: '生成功率为 pwr 的白噪声源。' } },
+                        { id: 'va-fn-fnoise', icon: 'wave-square', label: 'flicker_noise(pwr, exp)', code: 'flicker_noise(pwr, exp)', mode: 'exp', desc: 'Flicker noise source with power pwr and exponent exp.', desc_i18n: { zh: '生成功率 pwr、指数 exp 的闪烁噪声源。' } }
                     ]
                 }
             },
@@ -5071,18 +5116,18 @@ if (__bootError) {
                 collapsed: true,
                 subgroups: {
                     none: [
-                        { id: 'v-sys-display', icon: 'print', label: '$display("x = %d", x);', code: '$display("x = %d", x);', mode: 'line' },
-                        { id: 'v-sys-write', icon: 'print', label: '$write("...");', code: '$write("...");', mode: 'line' },
-                        { id: 'v-sys-monitor', icon: 'terminal', label: '$monitor("x = %d", x);', code: '$monitor("x = %d", x);', mode: 'line' },
-                        { id: 'v-sys-finish', icon: 'stop', label: '$finish;', code: '$finish;', mode: 'line' },
-                        { id: 'v-sys-stop', icon: 'stop', label: '$stop;', code: '$stop;', mode: 'line' },
-                        { id: 'v-sys-time', icon: 'circle', label: '$time', code: '$time', mode: 'exp' },
-                        { id: 'v-sys-stime', icon: 'circle', label: '$stime', code: '$stime', mode: 'exp' },
-                        { id: 'v-sys-random', icon: 'star', label: '$random', code: '$random', mode: 'exp' },
-                        { id: 'v-sys-fopen', icon: 'file-import', label: '$fopen("file.txt", "w");', code: '$fopen("file.txt", "w");', mode: 'line' },
-                        { id: 'v-sys-fclose', icon: 'x', label: '$fclose(fd);', code: '$fclose(fd);', mode: 'line' },
-                        { id: 'v-sys-fwrite', icon: 'print', label: '$fwrite(fd, "x = %d", x);', code: '$fwrite(fd, "x = %d", x);', mode: 'line' },
-                        { id: 'v-sys-readmemh', icon: 'list', label: '$readmemh("mem.hex", mem);', code: '$readmemh("mem.hex", mem);', mode: 'line' }
+                        { id: 'v-sys-display', icon: 'print', label: '$display("x = %d", x);', code: '$display("x = %d", x);', mode: 'line', desc: 'Print formatted values to the simulator console with a newline.', desc_i18n: { zh: '向仿真控制台格式化打印并换行。' } },
+                        { id: 'v-sys-write', icon: 'print', label: '$write("...");', code: '$write("...");', mode: 'line', desc: 'Print formatted text to the console without a newline.', desc_i18n: { zh: '向控制台打印文本但不换行。' } },
+                        { id: 'v-sys-monitor', icon: 'terminal', label: '$monitor("x = %d", x);', code: '$monitor("x = %d", x);', mode: 'line', desc: 'Print the listed values whenever any of them changes.', desc_i18n: { zh: '所列变量任一变化时自动打印其值。' } },
+                        { id: 'v-sys-finish', icon: 'stop', label: '$finish;', code: '$finish;', mode: 'line', desc: 'End the simulation immediately.', desc_i18n: { zh: '立即结束仿真。' } },
+                        { id: 'v-sys-stop', icon: 'stop', label: '$stop;', code: '$stop;', mode: 'line', desc: 'Pause the simulation and enter the interactive prompt.', desc_i18n: { zh: '暂停仿真并进入交互提示。' } },
+                        { id: 'v-sys-time', icon: 'circle', label: '$time', code: '$time', mode: 'exp', desc: 'Current simulation time as a 64-bit integer.', desc_i18n: { zh: '以 64 位整数返回当前仿真时间。' } },
+                        { id: 'v-sys-stime', icon: 'circle', label: '$stime', code: '$stime', mode: 'exp', desc: 'Current simulation time as a 32-bit integer.', desc_i18n: { zh: '以 32 位整数返回当前仿真时间。' } },
+                        { id: 'v-sys-random', icon: 'star', label: '$random', code: '$random', mode: 'exp', desc: 'Return a 32-bit pseudo-random integer.', desc_i18n: { zh: '返回一个 32 位伪随机整数。' } },
+                        { id: 'v-sys-fopen', icon: 'file-import', label: '$fopen("file.txt", "w");', code: '$fopen("file.txt", "w");', mode: 'line', desc: 'Open file.txt for writing and return its file descriptor.', desc_i18n: { zh: '以写方式打开 file.txt 并返回文件描述符。' } },
+                        { id: 'v-sys-fclose', icon: 'x', label: '$fclose(fd);', code: '$fclose(fd);', mode: 'line', desc: 'Close the file descriptor fd.', desc_i18n: { zh: '关闭文件描述符 fd。' } },
+                        { id: 'v-sys-fwrite', icon: 'print', label: '$fwrite(fd, "x = %d", x);', code: '$fwrite(fd, "x = %d", x);', mode: 'line', desc: 'Write formatted text to the open file descriptor fd.', desc_i18n: { zh: '向已打开的文件描述符 fd 格式化写入文本。' } },
+                        { id: 'v-sys-readmemh', icon: 'list', label: '$readmemh("mem.hex", mem);', code: '$readmemh("mem.hex", mem);', mode: 'line', desc: 'Load hexadecimal memory contents from mem.hex into mem.', desc_i18n: { zh: '从 mem.hex 读取十六进制内容装入存储器 mem。' } }
                     ],
                     v: [],
                     va: []
@@ -5097,10 +5142,10 @@ if (__bootError) {
                 subgroups: {
                     none: [],
                     v: [
-                        { id: 'v-tb-clock', icon: 'circle', label: 'always #5 clk = ~clk;', code: 'always #5 clk = ~clk;', mode: 'line' },
-                        { id: 'v-tb-reset', icon: 'rotate-left', label: 'initial begin ... rst ... end', code: 'initial begin\n   rst = 1;\n   #10 rst = 0;\nend', mode: 'line' },
-                        { id: 'v-tb-stimulus', icon: 'play', label: 'initial begin ... stimulus ... end', code: 'initial begin\n   a = 0; b = 0;\n   #10 a = 1;\n   #10 b = 1;\nend', mode: 'line' },
-                        { id: 'v-tb-dump', icon: 'list', label: '$dumpfile / $dumpvars', code: '$dumpfile("wave.vcd");\n$dumpvars(0, tb);', mode: 'line' }
+                        { id: 'v-tb-clock', icon: 'circle', label: 'always #5 clk = ~clk;', code: 'always #5 clk = ~clk;', mode: 'line', desc: 'Generate a clock toggling every 5 time units.', desc_i18n: { zh: '生成每 5 个时间单位翻转一次的时钟。' } },
+                        { id: 'v-tb-reset', icon: 'rotate-left', label: 'initial begin ... rst ... end', code: 'initial begin\n   rst = 1;\n   #10 rst = 0;\nend', mode: 'line', desc: 'Initial reset sequence: assert rst, wait 10 units, then release.', desc_i18n: { zh: '初始复位序列：拉高 rst，等待 10 个单位后释放。' } },
+                        { id: 'v-tb-stimulus', icon: 'play', label: 'initial begin ... stimulus ... end', code: 'initial begin\n   a = 0; b = 0;\n   #10 a = 1;\n   #10 b = 1;\nend', mode: 'line', desc: 'Initial stimulus: apply inputs and toggle a and b over time.', desc_i18n: { zh: '初始激励：施加输入并随时间翻转 a、b。' } },
+                        { id: 'v-tb-dump', icon: 'list', label: '$dumpfile / $dumpvars', code: '$dumpfile("wave.vcd");\n$dumpvars(0, tb);', mode: 'line', desc: 'Dump VCD waveforms of the testbench to wave.vcd.', desc_i18n: { zh: '把测试平台的波形以 VCD 格式导出到 wave.vcd。' } }
                     ],
                     va: []
                 }
@@ -5118,35 +5163,35 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'c-comment-line', icon: 'comment', label: '// comment', code: '// ', mode: 'line' },
-                        { id: 'c-comment-block', icon: 'comment', label: '/* comment */', code: '/*  */', mode: 'line' }
+                        { id: 'c-comment-line', icon: 'comment', label: '// comment', code: '// ', mode: 'line', desc: 'Write a single-line C comment.', desc_i18n: { zh: '写一行 C 风格单行注释。' } },
+                        { id: 'c-comment-block', icon: 'comment', label: '/* comment */', code: '/*  */', mode: 'line', desc: 'Write a block comment spanning multiple lines.', desc_i18n: { zh: '写一段可跨多行的块注释。' } }
                     ],
                     c: [
-                        { id: 'c-inc-stdio', icon: 'hashtag', label: '#include <stdio.h>', code: '#include <stdio.h>', mode: 'line' },
-                        { id: 'c-inc-stdlib', icon: 'hashtag', label: '#include <stdlib.h>', code: '#include <stdlib.h>', mode: 'line' },
-                        { id: 'c-inc-string', icon: 'hashtag', label: '#include <string.h>', code: '#include <string.h>', mode: 'line' },
-                        { id: 'c-inc-math', icon: 'hashtag', label: '#include <math.h>', code: '#include <math.h>', mode: 'line' },
-                        { id: 'c-inc-stdbool', icon: 'hashtag', label: '#include <stdbool.h>', code: '#include <stdbool.h>', mode: 'line' },
-                        { id: 'c-inc-ctype', icon: 'hashtag', label: '#include <ctype.h>', code: '#include <ctype.h>', mode: 'line' },
-                        { id: 'c-inc-time', icon: 'hashtag', label: '#include <time.h>', code: '#include <time.h>', mode: 'line' },
-                        { id: 'c-define', icon: 'hashtag', label: '#define MAX 100', code: '#define MAX 100', mode: 'line' },
-                        { id: 'c-ifdef', icon: 'code-branch', label: '#ifdef DEBUG', code: '#ifdef DEBUG\n    \n#endif', mode: 'line' },
-                        { id: 'c-ifndef', icon: 'code-branch', label: '#ifndef HEADER_H', code: '#ifndef HEADER_H\n#define HEADER_H\n\n#endif', mode: 'line' },
-                        { id: 'c-if', icon: 'code-branch', label: '#if 0', code: '#if 0\n    \n#endif', mode: 'line' }
+                        { id: 'c-inc-stdio', icon: 'hashtag', label: '#include <stdio.h>', code: '#include <stdio.h>', mode: 'line', desc: 'Include standard I/O declarations such as printf and scanf.', desc_i18n: { zh: '包含标准输入输出声明（printf、scanf 等）。' } },
+                        { id: 'c-inc-stdlib', icon: 'hashtag', label: '#include <stdlib.h>', code: '#include <stdlib.h>', mode: 'line', desc: 'Include general utilities such as malloc, atoi and rand.', desc_i18n: { zh: '包含通用工具函数声明（malloc、atoi、rand 等）。' } },
+                        { id: 'c-inc-string', icon: 'hashtag', label: '#include <string.h>', code: '#include <string.h>', mode: 'line', desc: 'Include C string functions such as strlen and strcpy.', desc_i18n: { zh: '包含 C 字符串函数声明（strlen、strcpy 等）。' } },
+                        { id: 'c-inc-math', icon: 'hashtag', label: '#include <math.h>', code: '#include <math.h>', mode: 'line', desc: 'Include math functions such as sqrt, pow and sin.', desc_i18n: { zh: '包含数学函数声明（sqrt、pow、sin 等）。' } },
+                        { id: 'c-inc-stdbool', icon: 'hashtag', label: '#include <stdbool.h>', code: '#include <stdbool.h>', mode: 'line', desc: 'Include the bool, true and false definitions.', desc_i18n: { zh: '包含 bool、true、false 的定义。' } },
+                        { id: 'c-inc-ctype', icon: 'hashtag', label: '#include <ctype.h>', code: '#include <ctype.h>', mode: 'line', desc: 'Include character classification functions such as isdigit.', desc_i18n: { zh: '包含字符分类函数声明（isdigit 等）。' } },
+                        { id: 'c-inc-time', icon: 'hashtag', label: '#include <time.h>', code: '#include <time.h>', mode: 'line', desc: 'Include date and time functions such as time and clock.', desc_i18n: { zh: '包含日期时间函数声明（time、clock 等）。' } },
+                        { id: 'c-define', icon: 'hashtag', label: '#define MAX 100', code: '#define MAX 100', mode: 'line', desc: 'Define a macro MAX with value 100.', desc_i18n: { zh: '定义宏 MAX，值为 100。' } },
+                        { id: 'c-ifdef', icon: 'code-branch', label: '#ifdef DEBUG', code: '#ifdef DEBUG\n    \n#endif', mode: 'line', desc: 'Compile the enclosed code only when DEBUG is defined.', desc_i18n: { zh: '仅当定义了 DEBUG 宏时才编译其中代码。' } },
+                        { id: 'c-ifndef', icon: 'code-branch', label: '#ifndef HEADER_H', code: '#ifndef HEADER_H\n#define HEADER_H\n\n#endif', mode: 'line', desc: 'Header guard: skip the file body if HEADER_H is already defined.', desc_i18n: { zh: '头文件保护：若已定义 HEADER_H 则跳过文件内容。' } },
+                        { id: 'c-if', icon: 'code-branch', label: '#if 0', code: '#if 0\n    \n#endif', mode: 'line', desc: 'Conditional compilation: include the enclosed code only when the constant expression is true.', desc_i18n: { zh: '条件编译：仅当常量表达式为真时才编译其中代码。' } }
                     ],
                     cpp: [
-                        { id: 'cpp-inc-io', icon: 'hashtag', label: '#include <iostream>', code: '#include <iostream>', mode: 'line' },
-                        { id: 'cpp-inc-string', icon: 'hashtag', label: '#include <string>', code: '#include <string>', mode: 'line' },
-                        { id: 'cpp-inc-cmath', icon: 'hashtag', label: '#include <cmath>', code: '#include <cmath>', mode: 'line' },
-                        { id: 'cpp-inc-cstdlib', icon: 'hashtag', label: '#include <cstdlib>', code: '#include <cstdlib>', mode: 'line' },
-                        { id: 'cpp-inc-cstring', icon: 'hashtag', label: '#include <cstring>', code: '#include <cstring>', mode: 'line' },
-                        { id: 'cpp-inc-vector', icon: 'hashtag', label: '#include <vector>', code: '#include <vector>', mode: 'line' },
-                        { id: 'cpp-inc-algorithm', icon: 'hashtag', label: '#include <algorithm>', code: '#include <algorithm>', mode: 'line' },
-                        { id: 'cpp-inc-iomanip', icon: 'hashtag', label: '#include <iomanip>', code: '#include <iomanip>', mode: 'line' },
-                        { id: 'cpp-using-ns', icon: 'globe', label: 'using namespace std;', code: 'using namespace std;', mode: 'line' },
-                        { id: 'cpp-define', icon: 'hashtag', label: '#define MAX 100', code: '#define MAX 100', mode: 'line' },
-                        { id: 'cpp-ifdef', icon: 'code-branch', label: '#ifdef DEBUG', code: '#ifdef DEBUG\n    \n#endif', mode: 'line' },
-                        { id: 'cpp-ifndef', icon: 'code-branch', label: '#ifndef HEADER_H', code: '#ifndef HEADER_H\n#define HEADER_H\n\n#endif', mode: 'line' }
+                        { id: 'cpp-inc-io', icon: 'hashtag', label: '#include <iostream>', code: '#include <iostream>', mode: 'line', desc: 'Include C++ stream I/O objects such as std::cout and std::cin.', desc_i18n: { zh: '包含 C++ 流式输入输出对象（std::cout、std::cin 等）。' } },
+                        { id: 'cpp-inc-string', icon: 'hashtag', label: '#include <string>', code: '#include <string>', mode: 'line', desc: 'Include the C++ std::string class.', desc_i18n: { zh: '包含 C++ 的 std::string 类。' } },
+                        { id: 'cpp-inc-cmath', icon: 'hashtag', label: '#include <cmath>', code: '#include <cmath>', mode: 'line', desc: 'Include the C++ cmath math library.', desc_i18n: { zh: '包含 C++ 数学库 cmath。' } },
+                        { id: 'cpp-inc-cstdlib', icon: 'hashtag', label: '#include <cstdlib>', code: '#include <cstdlib>', mode: 'line', desc: 'Include the C++ cstdlib utility library.', desc_i18n: { zh: '包含 C++ 通用工具库 cstdlib。' } },
+                        { id: 'cpp-inc-cstring', icon: 'hashtag', label: '#include <cstring>', code: '#include <cstring>', mode: 'line', desc: 'Include the C++ cstring C-string library.', desc_i18n: { zh: '包含 C++ 的 C 字符串库 cstring。' } },
+                        { id: 'cpp-inc-vector', icon: 'hashtag', label: '#include <vector>', code: '#include <vector>', mode: 'line', desc: 'Include the std::vector dynamic array container.', desc_i18n: { zh: '包含动态数组容器 std::vector。' } },
+                        { id: 'cpp-inc-algorithm', icon: 'hashtag', label: '#include <algorithm>', code: '#include <algorithm>', mode: 'line', desc: 'Include algorithms such as std::sort and std::find.', desc_i18n: { zh: '包含 std::sort、std::find 等算法。' } },
+                        { id: 'cpp-inc-iomanip', icon: 'hashtag', label: '#include <iomanip>', code: '#include <iomanip>', mode: 'line', desc: 'Include stream manipulators such as std::setw and std::setprecision.', desc_i18n: { zh: '包含流格式控制符（std::setw、std::setprecision 等）。' } },
+                        { id: 'cpp-using-ns', icon: 'globe', label: 'using namespace std;', code: 'using namespace std;', mode: 'line', desc: 'Bring all names from namespace std into scope.', desc_i18n: { zh: '把 std 命名空间的所有名字引入当前作用域。' } },
+                        { id: 'cpp-define', icon: 'hashtag', label: '#define MAX 100', code: '#define MAX 100', mode: 'line', desc: 'Define a macro MAX with value 100 (C++ version).', desc_i18n: { zh: '定义宏 MAX，值为 100（C++ 版）。' } },
+                        { id: 'cpp-ifdef', icon: 'code-branch', label: '#ifdef DEBUG', code: '#ifdef DEBUG\n    \n#endif', mode: 'line', desc: 'Compile the enclosed code only when DEBUG is defined (C++ version).', desc_i18n: { zh: '仅当定义了 DEBUG 宏时才编译其中代码（C++ 版）。' } },
+                        { id: 'cpp-ifndef', icon: 'code-branch', label: '#ifndef HEADER_H', code: '#ifndef HEADER_H\n#define HEADER_H\n\n#endif', mode: 'line', desc: 'Header guard for a C++ header: skip if HEADER_H is already defined.', desc_i18n: { zh: 'C++ 头文件保护：若已定义 HEADER_H 则跳过。' } }
                     ]
                 }
             },
@@ -5158,25 +5203,25 @@ if (__bootError) {
                 collapsed: true,
                 subgroups: {
                     none: [
-                        { id: 'fn-main', icon: 'play', label: 'int main() { ... }', code: 'int main() {\n    \n    return 0;\n}', mode: 'line' },
-                        { id: 'fn-void', icon: 'code', label: 'void func() { ... }', code: 'void func() {\n    \n}', mode: 'line' },
-                        { id: 'fn-int', icon: 'code', label: 'int func(int a) { return 0; }', code: 'int func(int a) {\n    return 0;\n}', mode: 'line' },
-                        { id: 'fn-decl', icon: 'file-signature', label: 'int func(int a);', code: 'int func(int a);', mode: 'line' },
-                        { id: 'fn-call', icon: 'bolt', label: 'func();', code: 'func();', mode: 'line' },
-                        { id: 'fn-return-void', icon: 'sign-out-alt', label: 'return;', code: 'return;', mode: 'line' },
-                        { id: 'fn-return-0', icon: 'sign-out-alt', label: 'return 0;', code: 'return 0;', mode: 'line' },
-                        { id: 'fn-return-val', icon: 'sign-out-alt', label: 'return x;', code: 'return x;', mode: 'line' }
+                        { id: 'fn-main', icon: 'play', label: 'int main() { ... }', code: 'int main() {\n    \n    return 0;\n}', mode: 'line', desc: 'Define the program entry point main returning 0 on success.', desc_i18n: { zh: '定义程序入口 main，正常结束时返回 0。' } },
+                        { id: 'fn-void', icon: 'code', label: 'void func() { ... }', code: 'void func() {\n    \n}', mode: 'line', desc: 'Define a function func that takes no arguments and returns nothing.', desc_i18n: { zh: '定义无参数、无返回值的函数 func。' } },
+                        { id: 'fn-int', icon: 'code', label: 'int func(int a) { return 0; }', code: 'int func(int a) {\n    return 0;\n}', mode: 'line', desc: 'Define a function func that takes an int and returns an int.', desc_i18n: { zh: '定义接收一个 int 参数并返回 int 的函数 func。' } },
+                        { id: 'fn-decl', icon: 'file-signature', label: 'int func(int a);', code: 'int func(int a);', mode: 'line', desc: 'Forward-declare a function prototype func taking an int.', desc_i18n: { zh: '前置声明函数原型 func，接收一个 int 参数。' } },
+                        { id: 'fn-call', icon: 'bolt', label: 'func();', code: 'func();', mode: 'line', desc: 'Call function func with no arguments.', desc_i18n: { zh: '无参数调用函数 func。' } },
+                        { id: 'fn-return-void', icon: 'sign-out-alt', label: 'return;', code: 'return;', mode: 'line', desc: 'Return early from a void function.', desc_i18n: { zh: '从 void 函数中提前返回。' } },
+                        { id: 'fn-return-0', icon: 'sign-out-alt', label: 'return 0;', code: 'return 0;', mode: 'line', desc: 'Return the value 0 from the current function.', desc_i18n: { zh: '从当前函数返回 0。' } },
+                        { id: 'fn-return-val', icon: 'sign-out-alt', label: 'return x;', code: 'return x;', mode: 'line', desc: 'Return the value of x from the current function.', desc_i18n: { zh: '从当前函数返回 x 的值。' } }
                     ],
                     c: [
-                        { id: 'c-fn-arr', icon: 'list', label: 'void func(int arr[], int n) { ... }', code: 'void func(int arr[], int n) {\n    \n}', mode: 'line' },
-                        { id: 'c-fn-ptr-ret', icon: 'arrow-right', label: 'int* func() { return NULL; }', code: 'int* func() {\n    return NULL;\n}', mode: 'line' },
-                        { id: 'c-fn-ptr', icon: 'location-arrow', label: 'int (*fp)(int, int);', code: 'int (*fp)(int, int);', mode: 'line' }
+                        { id: 'c-fn-arr', icon: 'list', label: 'void func(int arr[], int n) { ... }', code: 'void func(int arr[], int n) {\n    \n}', mode: 'line', desc: 'Define a function that receives an array and its length.', desc_i18n: { zh: '定义接收数组及其长度的函数。' } },
+                        { id: 'c-fn-ptr-ret', icon: 'arrow-right', label: 'int* func() { return NULL; }', code: 'int* func() {\n    return NULL;\n}', mode: 'line', desc: 'Define a function returning a pointer to int.', desc_i18n: { zh: '定义返回 int 指针的函数。' } },
+                        { id: 'c-fn-ptr', icon: 'location-arrow', label: 'int (*fp)(int, int);', code: 'int (*fp)(int, int);', mode: 'line', desc: 'Declare fp as a function pointer taking two ints and returning int.', desc_i18n: { zh: '声明函数指针 fp，指向接收两个 int 并返回 int 的函数。' } }
                     ],
                     cpp: [
-                        { id: 'cpp-fn-template', icon: 'cubes', label: 'template <typename T> T func(T a) { ... }', code: 'template <typename T>\nT func(T a) {\n    return a;\n}', mode: 'line' },
-                        { id: 'cpp-fn-ref', icon: 'link', label: 'void func(int& x) { ... }', code: 'void func(int& x) {\n    \n}', mode: 'line' },
-                        { id: 'cpp-fn-default', icon: 'equals', label: 'void func(int x = 0) { ... }', code: 'void func(int x = 0) {\n    \n}', mode: 'line' },
-                        { id: 'cpp-fn-inline', icon: 'bolt', label: 'inline int func() { return 0; }', code: 'inline int func() {\n    return 0;\n}', mode: 'line' }
+                        { id: 'cpp-fn-template', icon: 'cubes', label: 'template <typename T> T func(T a) { ... }', code: 'template <typename T>\nT func(T a) {\n    return a;\n}', mode: 'line', desc: 'Define a function template that works for any type T.', desc_i18n: { zh: '定义适用于任意类型 T 的函数模板。' } },
+                        { id: 'cpp-fn-ref', icon: 'link', label: 'void func(int& x) { ... }', code: 'void func(int& x) {\n    \n}', mode: 'line', desc: 'Define a function that takes x by reference so it can modify the caller variable.', desc_i18n: { zh: '定义以引用方式接收 x 的函数，可修改调用方的变量。' } },
+                        { id: 'cpp-fn-default', icon: 'equals', label: 'void func(int x = 0) { ... }', code: 'void func(int x = 0) {\n    \n}', mode: 'line', desc: 'Define a function with a default argument value of 0.', desc_i18n: { zh: '定义带默认参数值 0 的函数。' } },
+                        { id: 'cpp-fn-inline', icon: 'bolt', label: 'inline int func() { return 0; }', code: 'inline int func() {\n    return 0;\n}', mode: 'line', desc: 'Suggest inlining the function to avoid call overhead.', desc_i18n: { zh: '建议内联该函数以避免调用开销。' } }
                     ]
                 }
             },
@@ -5188,31 +5233,31 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'v-int', icon: 'hashtag', label: 'int x;', code: 'int x;', mode: 'line' },
-                        { id: 'v-int-multi', icon: 'hashtag', label: 'int i, j, k;', code: 'int i, j, k;', mode: 'line' },
-                        { id: 'v-float', icon: 'hashtag', label: 'float f;', code: 'float f;', mode: 'line' },
-                        { id: 'v-char', icon: 'hashtag', label: 'char c;', code: 'char c;', mode: 'line' },
-                        { id: 'v-int-val', icon: 'hashtag', label: 'int x = 10;', code: 'int x = 10;', mode: 'line' },
-                        { id: 'v-float-val', icon: 'hashtag', label: 'float pi = 3.14;', code: 'float pi = 3.14;', mode: 'line' },
-                        { id: 'v-char-val', icon: 'hashtag', label: 'char c = \'A\';', code: 'char c = \'A\';', mode: 'line' },
-                        { id: 'v-inc', icon: 'plus', label: 'i++;', code: 'i++;', mode: 'exp' },
-                        { id: 'v-dec', icon: 'minus', label: 'i--;', code: 'i--;', mode: 'exp' },
-                        { id: 'v-assign-add', icon: 'plus', label: 'x = x + 1;', code: 'x = x + 1;', mode: 'line' },
-                        { id: 'v-add-assign', icon: 'plus', label: 'x += 1;', code: 'x += 1;', mode: 'line' },
-                        { id: 'v-sub-assign', icon: 'minus', label: 'x -= 1;', code: 'x -= 1;', mode: 'line' },
-                        { id: 'v-mul-assign', icon: 'times', label: 'x *= 2;', code: 'x *= 2;', mode: 'line' },
-                        { id: 'v-div-assign', icon: 'divide', label: 'x /= 2;', code: 'x /= 2;', mode: 'line' },
-                        { id: 'v-mod-assign', icon: 'percent', label: 'x %= 2;', code: 'x %= 2;', mode: 'line' },
-                        { id: 'v-assign-num', icon: 'equals', label: 'x = 20;', code: 'x = 20;', mode: 'line' },
-                        { id: 'v-assign-var', icon: 'equals', label: 'x = y;', code: 'x = y;', mode: 'line' },
-                        { id: 'v-arr-int', icon: 'list', label: 'int arr[5];', code: 'int arr[5];', mode: 'line' },
-                        { id: 'v-arr-int-val', icon: 'list', label: 'int arr[5] = {1,2,3,4,5};', code: 'int arr[5] = {1, 2, 3, 4, 5};', mode: 'line' },
-                        { id: 'v-arr-float', icon: 'list', label: 'float arr[3];', code: 'float arr[3];', mode: 'line' },
-                        { id: 'v-arr-float-val', icon: 'list', label: 'float arr[3] = {1.1,2.2,3.3};', code: 'float arr[3] = {1.1, 2.2, 3.3};', mode: 'line' },
-                        { id: 'v-arr-char', icon: 'list', label: 'char str[20];', code: 'char str[20];', mode: 'line' },
-                        { id: 'v-arr-char-val', icon: 'list', label: 'char str[] = "hello";', code: 'char str[] = "hello";', mode: 'line' },
-                        { id: 'v-arr-assign', icon: 'equals', label: 'arr[0] = 10;', code: 'arr[0] = 10;', mode: 'line' },
-                        { id: 'v-arr-assign-i', icon: 'equals', label: 'arr[i] = value;', code: 'arr[i] = value;', mode: 'line' }
+                        { id: 'v-int', icon: 'hashtag', label: 'int x;', code: 'int x;', mode: 'line', desc: 'Declare an int variable x.', desc_i18n: { zh: '声明整型变量 x。' } },
+                        { id: 'v-int-multi', icon: 'hashtag', label: 'int i, j, k;', code: 'int i, j, k;', mode: 'line', desc: 'Declare three int variables i, j and k.', desc_i18n: { zh: '一次声明三个整型变量 i、j、k。' } },
+                        { id: 'v-float', icon: 'hashtag', label: 'float f;', code: 'float f;', mode: 'line', desc: 'Declare a float variable f.', desc_i18n: { zh: '声明单精度浮点变量 f。' } },
+                        { id: 'v-char', icon: 'hashtag', label: 'char c;', code: 'char c;', mode: 'line', desc: 'Declare a char variable c.', desc_i18n: { zh: '声明字符变量 c。' } },
+                        { id: 'v-int-val', icon: 'hashtag', label: 'int x = 10;', code: 'int x = 10;', mode: 'line', desc: 'Declare int x and initialize it to 10.', desc_i18n: { zh: '声明整型变量 x 并初始化为 10。' } },
+                        { id: 'v-float-val', icon: 'hashtag', label: 'float pi = 3.14;', code: 'float pi = 3.14;', mode: 'line', desc: 'Declare float pi and initialize it to 3.14.', desc_i18n: { zh: '声明浮点变量 pi 并初始化为 3.14。' } },
+                        { id: 'v-char-val', icon: 'hashtag', label: 'char c = \'A\';', code: 'char c = \'A\';', mode: 'line', desc: 'Declare char c and initialize it to the character A.', desc_i18n: { zh: '声明字符变量 c 并初始化为字符 A。' } },
+                        { id: 'v-inc', icon: 'plus', label: 'i++;', code: 'i++;', mode: 'exp', desc: 'Increment i by one.', desc_i18n: { zh: '把 i 自增 1。' } },
+                        { id: 'v-dec', icon: 'minus', label: 'i--;', code: 'i--;', mode: 'exp', desc: 'Decrement i by one.', desc_i18n: { zh: '把 i 自减 1。' } },
+                        { id: 'v-assign-add', icon: 'plus', label: 'x = x + 1;', code: 'x = x + 1;', mode: 'line', desc: 'Add 1 to x and store the result back in x.', desc_i18n: { zh: '把 x 加 1 后存回 x。' } },
+                        { id: 'v-add-assign', icon: 'plus', label: 'x += 1;', code: 'x += 1;', mode: 'line', desc: 'Add 1 to x in place (compound addition).', desc_i18n: { zh: '用复合赋值把 x 加 1。' } },
+                        { id: 'v-sub-assign', icon: 'minus', label: 'x -= 1;', code: 'x -= 1;', mode: 'line', desc: 'Subtract 1 from x in place.', desc_i18n: { zh: '用复合赋值把 x 减 1。' } },
+                        { id: 'v-mul-assign', icon: 'times', label: 'x *= 2;', code: 'x *= 2;', mode: 'line', desc: 'Multiply x by 2 in place.', desc_i18n: { zh: '用复合赋值把 x 乘以 2。' } },
+                        { id: 'v-div-assign', icon: 'divide', label: 'x /= 2;', code: 'x /= 2;', mode: 'line', desc: 'Divide x by 2 in place.', desc_i18n: { zh: '用复合赋值把 x 除以 2。' } },
+                        { id: 'v-mod-assign', icon: 'percent', label: 'x %= 2;', code: 'x %= 2;', mode: 'line', desc: 'Replace x with the remainder of x divided by 2.', desc_i18n: { zh: '用复合赋值把 x 变为 x 除以 2 的余数。' } },
+                        { id: 'v-assign-num', icon: 'equals', label: 'x = 20;', code: 'x = 20;', mode: 'line', desc: 'Assign the value 20 to x.', desc_i18n: { zh: '把数值 20 赋给 x。' } },
+                        { id: 'v-assign-var', icon: 'equals', label: 'x = y;', code: 'x = y;', mode: 'line', desc: 'Copy the value of y into x.', desc_i18n: { zh: '把 y 的值复制给 x。' } },
+                        { id: 'v-arr-int', icon: 'list', label: 'int arr[5];', code: 'int arr[5];', mode: 'line', desc: 'Declare an int array arr of 5 elements.', desc_i18n: { zh: '声明含 5 个元素的整型数组 arr。' } },
+                        { id: 'v-arr-int-val', icon: 'list', label: 'int arr[5] = {1,2,3,4,5};', code: 'int arr[5] = {1, 2, 3, 4, 5};', mode: 'line', desc: 'Declare and initialize an int array with 1 to 5.', desc_i18n: { zh: '声明并初始化整型数组为 1 到 5。' } },
+                        { id: 'v-arr-float', icon: 'list', label: 'float arr[3];', code: 'float arr[3];', mode: 'line', desc: 'Declare a float array arr of 3 elements.', desc_i18n: { zh: '声明含 3 个元素的浮点数组 arr。' } },
+                        { id: 'v-arr-float-val', icon: 'list', label: 'float arr[3] = {1.1,2.2,3.3};', code: 'float arr[3] = {1.1, 2.2, 3.3};', mode: 'line', desc: 'Declare and initialize a float array with 1.1, 2.2 and 3.3.', desc_i18n: { zh: '声明并初始化浮点数组为 1.1、2.2、3.3。' } },
+                        { id: 'v-arr-char', icon: 'list', label: 'char str[20];', code: 'char str[20];', mode: 'line', desc: 'Declare a char buffer str of 20 characters.', desc_i18n: { zh: '声明可存 20 个字符的 char 缓冲区 str。' } },
+                        { id: 'v-arr-char-val', icon: 'list', label: 'char str[] = "hello";', code: 'char str[] = "hello";', mode: 'line', desc: 'Declare and initialize a C string with hello.', desc_i18n: { zh: '声明并初始化 C 字符串为 hello。' } },
+                        { id: 'v-arr-assign', icon: 'equals', label: 'arr[0] = 10;', code: 'arr[0] = 10;', mode: 'line', desc: 'Set element 0 of arr to 10.', desc_i18n: { zh: '把 arr 的第 0 个元素设为 10。' } },
+                        { id: 'v-arr-assign-i', icon: 'equals', label: 'arr[i] = value;', code: 'arr[i] = value;', mode: 'line', desc: 'Set element i of arr to value.', desc_i18n: { zh: '把 arr 的第 i 个元素设为 value。' } }
                     ],
                     c: [],
                     cpp: []
@@ -5226,20 +5271,20 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'c-if', icon: 'code-branch', label: 'if (x > 0) { ... }', code: 'if (x > 0) {\n    \n}', mode: 'line' },
-                        { id: 'c-ifelse', icon: 'code-branch', label: 'if (x > 0) { ... } else { ... }', code: 'if (x > 0) {\n    \n} else {\n    \n}', mode: 'line' },
-                        { id: 'c-ifelseif', icon: 'code-branch', label: 'if (x > 0) { ... } else if (y > 0) { ... } else { ... }', code: 'if (x > 0) {\n    \n} else if (y > 0) {\n    \n} else {\n    \n}', mode: 'line' },
-                        { id: 'c-elseif', icon: 'code-branch', label: 'else if (y > 0) { ... }', code: 'else if (y > 0) {\n    \n}', mode: 'line' },
-                        { id: 'c-switch', icon: 'code-branch', label: 'switch (x) { case ... }', code: 'switch (x) {\n    case 1:\n        \n        break;\n    default:\n        \n}', mode: 'line' },
-                        { id: 'c-case', icon: 'code-branch', label: 'case 1: ... break;', code: 'case 1:\n    \n    break;', mode: 'line' },
-                        { id: 'c-for', icon: 'redo', label: 'for (int i=0; i<5; i++) { ... }', code: 'for (int i = 0; i < 5; i++) {\n    \n}', mode: 'line' },
-                        { id: 'c-while', icon: 'redo', label: 'while (x > 0) { ... }', code: 'while (x > 0) {\n    \n}', mode: 'line' },
-                        { id: 'c-dowhile', icon: 'redo', label: 'do { ... } while (x > 0);', code: 'do {\n    \n} while (x > 0);', mode: 'line' },
-                        { id: 'c-break', icon: 'stop', label: 'break;', code: 'break;', mode: 'line' },
-                        { id: 'c-continue', icon: 'forward', label: 'continue;', code: 'continue;', mode: 'line' },
-                        { id: 'c-return-void', icon: 'sign-out-alt', label: 'return;', code: 'return;', mode: 'line' },
-                        { id: 'c-return-0', icon: 'sign-out-alt', label: 'return 0;', code: 'return 0;', mode: 'line' },
-                        { id: 'c-return-val', icon: 'sign-out-alt', label: 'return x;', code: 'return x;', mode: 'line' }
+                        { id: 'c-if', icon: 'code-branch', label: 'if (x > 0) { ... }', code: 'if (x > 0) {\n    \n}', mode: 'line', desc: 'Execute the block only when x is greater than 0.', desc_i18n: { zh: '仅当 x 大于 0 时执行该块。' } },
+                        { id: 'c-ifelse', icon: 'code-branch', label: 'if (x > 0) { ... } else { ... }', code: 'if (x > 0) {\n    \n} else {\n    \n}', mode: 'line', desc: 'Execute one of two blocks depending on whether x > 0.', desc_i18n: { zh: '根据 x 是否大于 0 在两个块中选择其一执行。' } },
+                        { id: 'c-ifelseif', icon: 'code-branch', label: 'if (x > 0) { ... } else if (y > 0) { ... } else { ... }', code: 'if (x > 0) {\n    \n} else if (y > 0) {\n    \n} else {\n    \n}', mode: 'line', desc: 'Choose among multiple branches by testing x > 0 then y > 0.', desc_i18n: { zh: '依次判断 x > 0、y > 0，在多个分支中选择执行。' } },
+                        { id: 'c-elseif', icon: 'code-branch', label: 'else if (y > 0) { ... }', code: 'else if (y > 0) {\n    \n}', mode: 'line', desc: 'An else-if branch that runs when y > 0.', desc_i18n: { zh: 'else if 分支：当 y > 0 时执行。' } },
+                        { id: 'c-switch', icon: 'code-branch', label: 'switch (x) { case ... }', code: 'switch (x) {\n    case 1:\n        \n        break;\n    default:\n        \n}', mode: 'line', desc: 'Multi-way branch on the value of x using case labels.', desc_i18n: { zh: '根据 x 的值用 case 标签进行多路分支。' } },
+                        { id: 'c-case', icon: 'code-branch', label: 'case 1: ... break;', code: 'case 1:\n    \n    break;', mode: 'line', desc: 'A single case branch that ends with break.', desc_i18n: { zh: '单个 case 分支，以 break 结束。' } },
+                        { id: 'c-for', icon: 'redo', label: 'for (int i=0; i<5; i++) { ... }', code: 'for (int i = 0; i < 5; i++) {\n    \n}', mode: 'line', desc: 'Loop i from 0 to 4, executing the block each iteration.', desc_i18n: { zh: '让 i 从 0 循环到 4，每轮执行一次该块。' } },
+                        { id: 'c-while', icon: 'redo', label: 'while (x > 0) { ... }', code: 'while (x > 0) {\n    \n}', mode: 'line', desc: 'Loop while x is greater than 0.', desc_i18n: { zh: '当 x 大于 0 时反复执行该块。' } },
+                        { id: 'c-dowhile', icon: 'redo', label: 'do { ... } while (x > 0);', code: 'do {\n    \n} while (x > 0);', mode: 'line', desc: 'Execute the block once, then repeat while x > 0.', desc_i18n: { zh: '先执行一次该块，然后在 x > 0 时重复执行。' } },
+                        { id: 'c-break', icon: 'stop', label: 'break;', code: 'break;', mode: 'line', desc: 'Exit the innermost loop or switch immediately.', desc_i18n: { zh: '立即跳出最内层循环或 switch。' } },
+                        { id: 'c-continue', icon: 'forward', label: 'continue;', code: 'continue;', mode: 'line', desc: 'Skip to the next iteration of the innermost loop.', desc_i18n: { zh: '跳到最内层循环的下一次迭代。' } },
+                        { id: 'c-return-void', icon: 'sign-out-alt', label: 'return;', code: 'return;', mode: 'line', desc: 'Return early from a void function.', desc_i18n: { zh: '从 void 函数中提前返回。' } },
+                        { id: 'c-return-0', icon: 'sign-out-alt', label: 'return 0;', code: 'return 0;', mode: 'line', desc: 'Return 0 from the current function.', desc_i18n: { zh: '从当前函数返回 0。' } },
+                        { id: 'c-return-val', icon: 'sign-out-alt', label: 'return x;', code: 'return x;', mode: 'line', desc: 'Return the value of x from the current function.', desc_i18n: { zh: '从当前函数返回 x 的值。' } }
                     ],
                     c: [],
                     cpp: []
@@ -5254,18 +5299,18 @@ if (__bootError) {
                 subgroups: {
                     none: [],
                     c: [
-                        { id: 'c-printf-str', icon: 'print', label: 'printf("Hello\\n");', code: 'printf("Hello, World!\\n");', mode: 'line' },
-                        { id: 'c-printf-var', icon: 'print', label: 'printf("%d\\n", x);', code: 'printf("%d\\n", x);', mode: 'line' },
-                        { id: 'c-scanf', icon: 'keyboard', label: 'scanf("%d", &x);', code: 'scanf("%d", &x);', mode: 'line' },
-                        { id: 'c-puts', icon: 'print', label: 'puts("Hello");', code: 'puts("Hello");', mode: 'line' },
-                        { id: 'c-getchar', icon: 'keyboard', label: 'char c = getchar();', code: 'char c = getchar();', mode: 'line' }
+                        { id: 'c-printf-str', icon: 'print', label: 'printf("Hello\\n");', code: 'printf("Hello, World!\\n");', mode: 'line', desc: 'Print the string Hello, World! followed by a newline.', desc_i18n: { zh: '打印字符串 Hello, World! 并换行。' } },
+                        { id: 'c-printf-var', icon: 'print', label: 'printf("%d\\n", x);', code: 'printf("%d\\n", x);', mode: 'line', desc: 'Print the integer x in decimal followed by a newline.', desc_i18n: { zh: '以十进制打印整数 x 并换行。' } },
+                        { id: 'c-scanf', icon: 'keyboard', label: 'scanf("%d", &x);', code: 'scanf("%d", &x);', mode: 'line', desc: 'Read an integer from standard input into x.', desc_i18n: { zh: '从标准输入读取一个整数存入 x。' } },
+                        { id: 'c-puts', icon: 'print', label: 'puts("Hello");', code: 'puts("Hello");', mode: 'line', desc: 'Print the string Hello followed by a newline.', desc_i18n: { zh: '输出字符串 Hello 并换行。' } },
+                        { id: 'c-getchar', icon: 'keyboard', label: 'char c = getchar();', code: 'char c = getchar();', mode: 'line', desc: 'Read one character from standard input into c.', desc_i18n: { zh: '从标准输入读取一个字符存入 c。' } }
                     ],
                     cpp: [
-                        { id: 'cpp-cout-str', icon: 'terminal', label: 'std::cout << "Hello";', code: 'std::cout << "Hello, World!" << std::endl;', mode: 'line' },
-                        { id: 'cpp-cout-var', icon: 'terminal', label: 'std::cout << x;', code: 'std::cout << x << std::endl;', mode: 'line' },
-                        { id: 'cpp-cin', icon: 'keyboard', label: 'std::cin >> x;', code: 'std::cin >> x;', mode: 'line' },
-                        { id: 'cpp-getline', icon: 'keyboard', label: 'std::getline(std::cin, s);', code: 'std::getline(std::cin, s);', mode: 'line' },
-                        { id: 'cpp-cerr', icon: 'exclamation-triangle', label: 'std::cerr << "Error";', code: 'std::cerr << "Error" << std::endl;', mode: 'line' }
+                        { id: 'cpp-cout-str', icon: 'terminal', label: 'std::cout << "Hello";', code: 'std::cout << "Hello, World!" << std::endl;', mode: 'line', desc: 'Print Hello, World! to standard output using std::cout and end the line.', desc_i18n: { zh: '用 std::cout 向标准输出打印 Hello, World! 并换行。' } },
+                        { id: 'cpp-cout-var', icon: 'terminal', label: 'std::cout << x;', code: 'std::cout << x << std::endl;', mode: 'line', desc: 'Print the value of x to standard output followed by a newline.', desc_i18n: { zh: '向标准输出打印 x 的值并换行。' } },
+                        { id: 'cpp-cin', icon: 'keyboard', label: 'std::cin >> x;', code: 'std::cin >> x;', mode: 'line', desc: 'Read a value from standard input into x.', desc_i18n: { zh: '从标准输入读取一个值存入 x。' } },
+                        { id: 'cpp-getline', icon: 'keyboard', label: 'std::getline(std::cin, s);', code: 'std::getline(std::cin, s);', mode: 'line', desc: 'Read one whole line from standard input into string s.', desc_i18n: { zh: '从标准输入读取一整行存入字符串 s。' } },
+                        { id: 'cpp-cerr', icon: 'exclamation-triangle', label: 'std::cerr << "Error";', code: 'std::cerr << "Error" << std::endl;', mode: 'line', desc: 'Print an error message to standard error followed by a newline.', desc_i18n: { zh: '向标准错误输出错误信息并换行。' } }
                     ]
                 }
             },
@@ -5278,35 +5323,35 @@ if (__bootError) {
                 subgroups: {
                     none: [],
                     c: [
-                        { id: 'c-abs', icon: 'absolute', label: 'abs(-5);', code: 'abs(-5);', mode: 'exp' },
-                        { id: 'c-fabs', icon: 'absolute', label: 'fabs(-5.5);', code: 'fabs(-5.5);', mode: 'exp' },
-                        { id: 'c-pow', icon: 'superscript', label: 'pow(2, 3);', code: 'pow(2, 3);', mode: 'exp' },
-                        { id: 'c-sqrt', icon: 'square-root-alt', label: 'sqrt(16);', code: 'sqrt(16);', mode: 'exp' },
-                        { id: 'c-floor', icon: 'arrow-down', label: 'floor(3.7);', code: 'floor(3.7);', mode: 'exp' },
-                        { id: 'c-ceil', icon: 'arrow-up', label: 'ceil(3.2);', code: 'ceil(3.2);', mode: 'exp' },
-                        { id: 'c-round', icon: 'circle', label: 'round(3.5);', code: 'round(3.5);', mode: 'exp' },
-                        { id: 'c-sin', icon: 'wave-square', label: 'sin(0.5);', code: 'sin(0.5);', mode: 'exp' },
-                        { id: 'c-cos', icon: 'wave-square', label: 'cos(0.5);', code: 'cos(0.5);', mode: 'exp' },
-                        { id: 'c-tan', icon: 'wave-square', label: 'tan(0.5);', code: 'tan(0.5);', mode: 'exp' },
-                        { id: 'c-fmax', icon: 'arrow-up', label: 'fmax(3, 7);', code: 'fmax(3, 7);', mode: 'exp' },
-                        { id: 'c-fmin', icon: 'arrow-down', label: 'fmin(3, 7);', code: 'fmin(3, 7);', mode: 'exp' },
-                        { id: 'c-exp', icon: 'chart-line', label: 'exp(1);', code: 'exp(1);', mode: 'exp' },
-                        { id: 'c-log', icon: 'chart-line', label: 'log(10);', code: 'log(10);', mode: 'exp' }
+                        { id: 'c-abs', icon: 'absolute', label: 'abs(-5);', code: 'abs(-5);', mode: 'exp', desc: 'Integer absolute value of -5.', desc_i18n: { zh: '求整数 -5 的绝对值。' } },
+                        { id: 'c-fabs', icon: 'absolute', label: 'fabs(-5.5);', code: 'fabs(-5.5);', mode: 'exp', desc: 'Floating-point absolute value of -5.5.', desc_i18n: { zh: '求浮点数 -5.5 的绝对值。' } },
+                        { id: 'c-pow', icon: 'superscript', label: 'pow(2, 3);', code: 'pow(2, 3);', mode: 'exp', desc: 'Raise 2 to the power 3.', desc_i18n: { zh: '求 2 的 3 次幂。' } },
+                        { id: 'c-sqrt', icon: 'square-root-alt', label: 'sqrt(16);', code: 'sqrt(16);', mode: 'exp', desc: 'Square root of 16.', desc_i18n: { zh: '求 16 的平方根。' } },
+                        { id: 'c-floor', icon: 'arrow-down', label: 'floor(3.7);', code: 'floor(3.7);', mode: 'exp', desc: 'Round 3.7 down to the nearest integer.', desc_i18n: { zh: '把 3.7 向下取整到最接近的整数。' } },
+                        { id: 'c-ceil', icon: 'arrow-up', label: 'ceil(3.2);', code: 'ceil(3.2);', mode: 'exp', desc: 'Round 3.2 up to the nearest integer.', desc_i18n: { zh: '把 3.2 向上取整到最接近的整数。' } },
+                        { id: 'c-round', icon: 'circle', label: 'round(3.5);', code: 'round(3.5);', mode: 'exp', desc: 'Round 3.5 to the nearest integer.', desc_i18n: { zh: '把 3.5 四舍五入到最接近的整数。' } },
+                        { id: 'c-sin', icon: 'wave-square', label: 'sin(0.5);', code: 'sin(0.5);', mode: 'exp', desc: 'Sine of 0.5 radians.', desc_i18n: { zh: '求 0.5 弧度的正弦值。' } },
+                        { id: 'c-cos', icon: 'wave-square', label: 'cos(0.5);', code: 'cos(0.5);', mode: 'exp', desc: 'Cosine of 0.5 radians.', desc_i18n: { zh: '求 0.5 弧度的余弦值。' } },
+                        { id: 'c-tan', icon: 'wave-square', label: 'tan(0.5);', code: 'tan(0.5);', mode: 'exp', desc: 'Tangent of 0.5 radians.', desc_i18n: { zh: '求 0.5 弧度的正切值。' } },
+                        { id: 'c-fmax', icon: 'arrow-up', label: 'fmax(3, 7);', code: 'fmax(3, 7);', mode: 'exp', desc: 'Larger of 3 and 7 as a floating-point value.', desc_i18n: { zh: '取 3 与 7 中较大者（浮点）。' } },
+                        { id: 'c-fmin', icon: 'arrow-down', label: 'fmin(3, 7);', code: 'fmin(3, 7);', mode: 'exp', desc: 'Smaller of 3 and 7 as a floating-point value.', desc_i18n: { zh: '取 3 与 7 中较小者（浮点）。' } },
+                        { id: 'c-exp', icon: 'chart-line', label: 'exp(1);', code: 'exp(1);', mode: 'exp', desc: 'e raised to the power 1.', desc_i18n: { zh: '求 e 的 1 次幂。' } },
+                        { id: 'c-log', icon: 'chart-line', label: 'log(10);', code: 'log(10);', mode: 'exp', desc: 'Natural logarithm of 10.', desc_i18n: { zh: '求 10 的自然对数。' } }
                     ],
                     cpp: [
-                        { id: 'cpp-abs', icon: 'absolute', label: 'std::abs(-5);', code: 'std::abs(-5);', mode: 'exp' },
-                        { id: 'cpp-pow', icon: 'superscript', label: 'std::pow(2, 3);', code: 'std::pow(2, 3);', mode: 'exp' },
-                        { id: 'cpp-sqrt', icon: 'square-root-alt', label: 'std::sqrt(16);', code: 'std::sqrt(16);', mode: 'exp' },
-                        { id: 'cpp-floor', icon: 'arrow-down', label: 'std::floor(3.7);', code: 'std::floor(3.7);', mode: 'exp' },
-                        { id: 'cpp-ceil', icon: 'arrow-up', label: 'std::ceil(3.2);', code: 'std::ceil(3.2);', mode: 'exp' },
-                        { id: 'cpp-round', icon: 'circle', label: 'std::round(3.5);', code: 'std::round(3.5);', mode: 'exp' },
-                        { id: 'cpp-sin', icon: 'wave-square', label: 'std::sin(0.5);', code: 'std::sin(0.5);', mode: 'exp' },
-                        { id: 'cpp-cos', icon: 'wave-square', label: 'std::cos(0.5);', code: 'std::cos(0.5);', mode: 'exp' },
-                        { id: 'cpp-tan', icon: 'wave-square', label: 'std::tan(0.5);', code: 'std::tan(0.5);', mode: 'exp' },
-                        { id: 'cpp-max', icon: 'arrow-up', label: 'std::max(3, 7);', code: 'std::max(3, 7);', mode: 'exp' },
-                        { id: 'cpp-min', icon: 'arrow-down', label: 'std::min(3, 7);', code: 'std::min(3, 7);', mode: 'exp' },
-                        { id: 'cpp-exp', icon: 'chart-line', label: 'std::exp(1);', code: 'std::exp(1);', mode: 'exp' },
-                        { id: 'cpp-log', icon: 'chart-line', label: 'std::log(10);', code: 'std::log(10);', mode: 'exp' }
+                        { id: 'cpp-abs', icon: 'absolute', label: 'std::abs(-5);', code: 'std::abs(-5);', mode: 'exp', desc: 'Absolute value of -5 using std::abs.', desc_i18n: { zh: '用 std::abs 求 -5 的绝对值。' } },
+                        { id: 'cpp-pow', icon: 'superscript', label: 'std::pow(2, 3);', code: 'std::pow(2, 3);', mode: 'exp', desc: 'Compute 2 to the power 3 using std::pow.', desc_i18n: { zh: '用 std::pow 求 2 的 3 次幂。' } },
+                        { id: 'cpp-sqrt', icon: 'square-root-alt', label: 'std::sqrt(16);', code: 'std::sqrt(16);', mode: 'exp', desc: 'Square root of 16 using std::sqrt.', desc_i18n: { zh: '用 std::sqrt 求 16 的平方根。' } },
+                        { id: 'cpp-floor', icon: 'arrow-down', label: 'std::floor(3.7);', code: 'std::floor(3.7);', mode: 'exp', desc: 'Round 3.7 down using std::floor.', desc_i18n: { zh: '用 std::floor 把 3.7 向下取整。' } },
+                        { id: 'cpp-ceil', icon: 'arrow-up', label: 'std::ceil(3.2);', code: 'std::ceil(3.2);', mode: 'exp', desc: 'Round 3.2 up using std::ceil.', desc_i18n: { zh: '用 std::ceil 把 3.2 向上取整。' } },
+                        { id: 'cpp-round', icon: 'circle', label: 'std::round(3.5);', code: 'std::round(3.5);', mode: 'exp', desc: 'Round 3.5 to the nearest integer using std::round.', desc_i18n: { zh: '用 std::round 把 3.5 四舍五入。' } },
+                        { id: 'cpp-sin', icon: 'wave-square', label: 'std::sin(0.5);', code: 'std::sin(0.5);', mode: 'exp', desc: 'Sine of 0.5 radians using std::sin.', desc_i18n: { zh: '用 std::sin 求 0.5 弧度的正弦值。' } },
+                        { id: 'cpp-cos', icon: 'wave-square', label: 'std::cos(0.5);', code: 'std::cos(0.5);', mode: 'exp', desc: 'Cosine of 0.5 radians using std::cos.', desc_i18n: { zh: '用 std::cos 求 0.5 弧度的余弦值。' } },
+                        { id: 'cpp-tan', icon: 'wave-square', label: 'std::tan(0.5);', code: 'std::tan(0.5);', mode: 'exp', desc: 'Tangent of 0.5 radians using std::tan.', desc_i18n: { zh: '用 std::tan 求 0.5 弧度的正切值。' } },
+                        { id: 'cpp-max', icon: 'arrow-up', label: 'std::max(3, 7);', code: 'std::max(3, 7);', mode: 'exp', desc: 'Larger of 3 and 7 using std::max.', desc_i18n: { zh: '用 std::max 取 3 与 7 中较大者。' } },
+                        { id: 'cpp-min', icon: 'arrow-down', label: 'std::min(3, 7);', code: 'std::min(3, 7);', mode: 'exp', desc: 'Smaller of 3 and 7 using std::min.', desc_i18n: { zh: '用 std::min 取 3 与 7 中较小者。' } },
+                        { id: 'cpp-exp', icon: 'chart-line', label: 'std::exp(1);', code: 'std::exp(1);', mode: 'exp', desc: 'e raised to the power 1 using std::exp.', desc_i18n: { zh: '用 std::exp 求 e 的 1 次幂。' } },
+                        { id: 'cpp-log', icon: 'chart-line', label: 'std::log(10);', code: 'std::log(10);', mode: 'exp', desc: 'Natural logarithm of 10 using std::log.', desc_i18n: { zh: '用 std::log 求 10 的自然对数。' } }
                     ]
                 }
             },
@@ -5319,26 +5364,26 @@ if (__bootError) {
                 subgroups: {
                     none: [],
                     c: [
-                        { id: 'c-str-decl', icon: 'quote-left', label: 'char s[] = "hello";', code: 'char s[] = "hello";', mode: 'line' },
-                        { id: 'c-str-arr', icon: 'quote-left', label: 'char s[20];', code: 'char s[20];', mode: 'line' },
-                        { id: 'c-strlen', icon: 'ruler-horizontal', label: 'strlen(s);', code: 'strlen(s);', mode: 'exp' },
-                        { id: 'c-strcpy', icon: 'copy', label: 'strcpy(dest, src);', code: 'strcpy(dest, src);', mode: 'exp' },
-                        { id: 'c-strcat', icon: 'link', label: 'strcat(dest, src);', code: 'strcat(dest, src);', mode: 'exp' },
-                        { id: 'c-strcmp', icon: 'balance-scale', label: 'strcmp(s1, s2);', code: 'strcmp(s1, s2);', mode: 'exp' },
-                        { id: 'c-strchr', icon: 'search', label: 'strchr(s, \'a\');', code: 'strchr(s, \'a\');', mode: 'exp' },
-                        { id: 'c-strstr', icon: 'search', label: 'strstr(s, "sub");', code: 'strstr(s, "sub");', mode: 'exp' },
-                        { id: 'c-sprintf', icon: 'print', label: 'sprintf(buf, "%d", x);', code: 'sprintf(buf, "%d", x);', mode: 'line' },
-                        { id: 'c-sscanf', icon: 'keyboard', label: 'sscanf(buf, "%d", &x);', code: 'sscanf(buf, "%d", &x);', mode: 'line' }
+                        { id: 'c-str-decl', icon: 'quote-left', label: 'char s[] = "hello";', code: 'char s[] = "hello";', mode: 'line', desc: 'Declare and initialize a modifiable C string s with hello.', desc_i18n: { zh: '声明并初始化可修改的 C 字符串 s 为 hello。' } },
+                        { id: 'c-str-arr', icon: 'quote-left', label: 'char s[20];', code: 'char s[20];', mode: 'line', desc: 'Declare a char buffer s of 20 characters.', desc_i18n: { zh: '声明可存 20 个字符的 char 缓冲区 s。' } },
+                        { id: 'c-strlen', icon: 'ruler-horizontal', label: 'strlen(s);', code: 'strlen(s);', mode: 'exp', desc: 'Return the length of string s excluding the terminator.', desc_i18n: { zh: '返回字符串 s 的长度（不含结束符）。' } },
+                        { id: 'c-strcpy', icon: 'copy', label: 'strcpy(dest, src);', code: 'strcpy(dest, src);', mode: 'exp', desc: 'Copy string src into dest.', desc_i18n: { zh: '把字符串 src 复制到 dest。' } },
+                        { id: 'c-strcat', icon: 'link', label: 'strcat(dest, src);', code: 'strcat(dest, src);', mode: 'exp', desc: 'Append string src to the end of dest.', desc_i18n: { zh: '把字符串 src 追加到 dest 末尾。' } },
+                        { id: 'c-strcmp', icon: 'balance-scale', label: 'strcmp(s1, s2);', code: 'strcmp(s1, s2);', mode: 'exp', desc: 'Compare s1 and s2, returning 0 when they are equal.', desc_i18n: { zh: '比较 s1 与 s2，相等时返回 0。' } },
+                        { id: 'c-strchr', icon: 'search', label: 'strchr(s, \'a\');', code: 'strchr(s, \'a\');', mode: 'exp', desc: 'Find the first occurrence of character a in s.', desc_i18n: { zh: '在 s 中查找字符 a 首次出现的位置。' } },
+                        { id: 'c-strstr', icon: 'search', label: 'strstr(s, "sub");', code: 'strstr(s, "sub");', mode: 'exp', desc: 'Find the first occurrence of substring sub in s.', desc_i18n: { zh: '在 s 中查找子串 sub 首次出现的位置。' } },
+                        { id: 'c-sprintf', icon: 'print', label: 'sprintf(buf, "%d", x);', code: 'sprintf(buf, "%d", x);', mode: 'line', desc: 'Format the integer x into buffer buf as text.', desc_i18n: { zh: '把整数 x 格式化写入缓冲区 buf。' } },
+                        { id: 'c-sscanf', icon: 'keyboard', label: 'sscanf(buf, "%d", &x);', code: 'sscanf(buf, "%d", &x);', mode: 'line', desc: 'Parse an integer from buffer buf into x.', desc_i18n: { zh: '从缓冲区 buf 中解析整数存入 x。' } }
                     ],
                     cpp: [
-                        { id: 'cpp-str-decl', icon: 'quote-left', label: 'std::string s = "hello";', code: 'std::string s = "hello";', mode: 'line' },
-                        { id: 'cpp-strlen', icon: 'ruler-horizontal', label: 's.length();', code: 's.length();', mode: 'exp' },
-                        { id: 'cpp-substr', icon: 'cut', label: 's.substr(0, 5);', code: 's.substr(0, 5);', mode: 'exp' },
-                        { id: 'cpp-find', icon: 'search', label: 's.find("sub");', code: 's.find("sub");', mode: 'exp' },
-                        { id: 'cpp-append', icon: 'link', label: 's.append("world");', code: 's.append("world");', mode: 'exp' },
-                        { id: 'cpp-cstr', icon: 'exchange-alt', label: 's.c_str();', code: 's.c_str();', mode: 'exp' },
-                        { id: 'cpp-to-string', icon: 'exchange-alt', label: 'std::to_string(42);', code: 'std::to_string(42);', mode: 'exp' },
-                        { id: 'cpp-stoi', icon: 'exchange-alt', label: 'std::stoi("42");', code: 'std::stoi("42");', mode: 'exp' }
+                        { id: 'cpp-str-decl', icon: 'quote-left', label: 'std::string s = "hello";', code: 'std::string s = "hello";', mode: 'line', desc: 'Declare and initialize a std::string s with hello.', desc_i18n: { zh: '声明并初始化 std::string s 为 hello。' } },
+                        { id: 'cpp-strlen', icon: 'ruler-horizontal', label: 's.length();', code: 's.length();', mode: 'exp', desc: 'Return the number of characters in std::string s.', desc_i18n: { zh: '返回 std::string s 的字符个数。' } },
+                        { id: 'cpp-substr', icon: 'cut', label: 's.substr(0, 5);', code: 's.substr(0, 5);', mode: 'exp', desc: 'Return the substring of s starting at 0 with length 5.', desc_i18n: { zh: '返回 s 从位置 0 开始、长度为 5 的子串。' } },
+                        { id: 'cpp-find', icon: 'search', label: 's.find("sub");', code: 's.find("sub");', mode: 'exp', desc: 'Return the position of substring sub in s.', desc_i18n: { zh: '返回子串 sub 在 s 中的位置。' } },
+                        { id: 'cpp-append', icon: 'link', label: 's.append("world");', code: 's.append("world");', mode: 'exp', desc: 'Append world to the end of s.', desc_i18n: { zh: '把 world 追加到 s 末尾。' } },
+                        { id: 'cpp-cstr', icon: 'exchange-alt', label: 's.c_str();', code: 's.c_str();', mode: 'exp', desc: 'Return a const char pointer to the contents of s.', desc_i18n: { zh: '返回指向 s 内容的 const char 指针。' } },
+                        { id: 'cpp-to-string', icon: 'exchange-alt', label: 'std::to_string(42);', code: 'std::to_string(42);', mode: 'exp', desc: 'Convert the integer 42 to a std::string.', desc_i18n: { zh: '把整数 42 转换为 std::string。' } },
+                        { id: 'cpp-stoi', icon: 'exchange-alt', label: 'std::stoi("42");', code: 'std::stoi("42");', mode: 'exp', desc: 'Parse the string 42 into an int.', desc_i18n: { zh: '把字符串 42 解析为 int。' } }
                     ]
                 }
             }
@@ -5357,13 +5402,13 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-import', icon: 'file-import', label: 'import os', code: 'import os', mode: 'line' },
-                        { id: 'py-import-sys', icon: 'terminal', label: 'import sys', code: 'import sys', mode: 'line' },
-                        { id: 'py-import-math', icon: 'calculator', label: 'import math', code: 'import math', mode: 'line' },
-                        { id: 'py-import-random', icon: 'star', label: 'import random', code: 'import random', mode: 'line' },
-                        { id: 'py-import-as', icon: 'file-import', label: 'import numpy as np', code: 'import numpy as np', mode: 'line' },
-                        { id: 'py-from-import', icon: 'file-import', label: 'from os import path', code: 'from os import path', mode: 'line' },
-                        { id: 'py-from-import-star', icon: 'file-import', label: 'from math import *', code: 'from math import *', mode: 'line' }
+                        { id: 'py-import', icon: 'file-import', label: 'import os', code: 'import os', mode: 'line', desc: 'Import the os module for operating-system and path helpers.', desc_i18n: { zh: '导入 os 模块，用于操作系统与路径相关操作。' } },
+                        { id: 'py-import-sys', icon: 'terminal', label: 'import sys', code: 'import sys', mode: 'line', desc: 'Import sys for interpreter info, argv and standard streams.', desc_i18n: { zh: '导入 sys 模块，访问解释器信息、命令行参数和标准输入输出。' } },
+                        { id: 'py-import-math', icon: 'calculator', label: 'import math', code: 'import math', mode: 'line', desc: 'Import the math module for floating-point math functions.', desc_i18n: { zh: '导入 math 模块，使用常用数学函数与常量。' } },
+                        { id: 'py-import-random', icon: 'star', label: 'import random', code: 'import random', mode: 'line', desc: 'Import random for pseudo-random numbers and choices.', desc_i18n: { zh: '导入 random 模块，用于生成随机数与随机选择。' } },
+                        { id: 'py-import-as', icon: 'file-import', label: 'import numpy as np', code: 'import numpy as np', mode: 'line', desc: 'Import numpy with the conventional alias np.', desc_i18n: { zh: '导入 numpy 并简写为 np（科学计算常用约定）。' } },
+                        { id: 'py-from-import', icon: 'file-import', label: 'from os import path', code: 'from os import path', mode: 'line', desc: 'Import only the path submodule from os.', desc_i18n: { zh: '从 os 模块中只导入 path 子模块。' } },
+                        { id: 'py-from-import-star', icon: 'file-import', label: 'from math import *', code: 'from math import *', mode: 'line', desc: 'Import all public names from math into the current namespace.', desc_i18n: { zh: '把 math 模块的全部公开名称导入当前命名空间。' } }
                     ],
                     py: []
                 }
@@ -5376,25 +5421,25 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-def', icon: 'code', label: 'def func():', code: 'def func():\n    ', mode: 'line' },
-                        { id: 'py-def-args', icon: 'code', label: 'def func(a, b):', code: 'def func(a, b):\n    ', mode: 'line' },
-                        { id: 'py-def-default', icon: 'equals', label: 'def func(a=0):', code: 'def func(a=0):\n    ', mode: 'line' },
-                        { id: 'py-def-args-kwargs', icon: 'cubes', label: 'def func(*args, **kwargs):', code: 'def func(*args, **kwargs):\n    ', mode: 'line' },
-                        { id: 'py-def-docstring', icon: 'quote-left', label: 'def func(): """..."""', code: 'def func():\n    """docstring"""\n    ', mode: 'line' },
-                        { id: 'py-return', icon: 'sign-out-alt', label: 'return x', code: 'return x', mode: 'line' },
-                        { id: 'py-return-none', icon: 'sign-out-alt', label: 'return', code: 'return', mode: 'line' },
-                        { id: 'py-lambda', icon: 'bolt', label: 'lambda x: x + 1', code: 'lambda x: x + 1', mode: 'exp' },
-                        { id: 'py-type', icon: 'search', label: 'type(x)', code: 'type(x)', mode: 'exp' },
-                        { id: 'py-isinstance', icon: 'balance-scale', label: 'isinstance(x, int)', code: 'isinstance(x, int)', mode: 'exp' },
-                        { id: 'py-global', icon: 'globe', label: 'global x', code: 'global x', mode: 'line' },
-                        { id: 'py-main-guard', icon: 'play', label: 'if __name__ == "__main__":', code: 'if __name__ == "__main__":\n    ', mode: 'line' }
+                        { id: 'py-def', icon: 'code', label: 'def func():', code: 'def func():\n    ', mode: 'line', desc: 'Define a function with no parameters; the cursor lands in the body.', desc_i18n: { zh: '定义无参数函数，光标落在函数体内。' } },
+                        { id: 'py-def-args', icon: 'code', label: 'def func(a, b):', code: 'def func(a, b):\n    ', mode: 'line', desc: 'Define a function that takes positional parameters a and b.', desc_i18n: { zh: '定义带位置参数 a、b 的函数。' } },
+                        { id: 'py-def-default', icon: 'equals', label: 'def func(a=0):', code: 'def func(a=0):\n    ', mode: 'line', desc: 'Define a function with a default parameter value.', desc_i18n: { zh: '定义带默认参数值的函数（a 默认为 0）。' } },
+                        { id: 'py-def-args-kwargs', icon: 'cubes', label: 'def func(*args, **kwargs):', code: 'def func(*args, **kwargs):\n    ', mode: 'line', desc: 'Define a function accepting extra positional (*args) and keyword (**kwargs) arguments.', desc_i18n: { zh: '定义可接收任意位置参数 *args 和关键字参数 **kwargs 的函数。' } },
+                        { id: 'py-def-docstring', icon: 'quote-left', label: 'def func(): """..."""', code: 'def func():\n    """docstring"""\n    ', mode: 'line', desc: 'Define a function with a docstring describing its purpose.', desc_i18n: { zh: '定义函数并附带文档字符串（docstring）说明用途。' } },
+                        { id: 'py-return', icon: 'sign-out-alt', label: 'return x', code: 'return x', mode: 'line', desc: 'Return the value of x from the current function.', desc_i18n: { zh: '从当前函数返回表达式 x 的值。' } },
+                        { id: 'py-return-none', icon: 'sign-out-alt', label: 'return', code: 'return', mode: 'line', desc: 'Return from the function early with None.', desc_i18n: { zh: '立即结束当前函数并返回 None。' } },
+                        { id: 'py-lambda', icon: 'bolt', label: 'lambda x: x + 1', code: 'lambda x: x + 1', mode: 'exp', desc: 'Create an anonymous function that returns x + 1.', desc_i18n: { zh: '创建匿名函数（lambda），返回 x + 1。' } },
+                        { id: 'py-type', icon: 'search', label: 'type(x)', code: 'type(x)', mode: 'exp', desc: 'Get the type object of x.', desc_i18n: { zh: '获取对象 x 的类型（type 对象）。' } },
+                        { id: 'py-isinstance', icon: 'balance-scale', label: 'isinstance(x, int)', code: 'isinstance(x, int)', mode: 'exp', desc: 'Check whether x is an instance of int (or its subclasses).', desc_i18n: { zh: '判断 x 是否为 int（或其子类）的实例。' } },
+                        { id: 'py-global', icon: 'globe', label: 'global x', code: 'global x', mode: 'line', desc: 'Declare that x refers to the module-level variable inside a function.', desc_i18n: { zh: '在函数内声明 x 引用模块级全局变量。' } },
+                        { id: 'py-main-guard', icon: 'play', label: 'if __name__ == "__main__":', code: 'if __name__ == "__main__":\n    ', mode: 'line', desc: 'Run the block only when the script is executed directly, not imported.', desc_i18n: { zh: '仅当脚本被直接运行时执行该块，被导入时不执行。' } }
                     ],
                     argv: [
-                        { id: 'py-import-sys-argv', icon: 'terminal', label: 'import sys', code: 'import sys', mode: 'line' },
-                        { id: 'py-argv', icon: 'terminal', label: 'sys.argv', code: 'sys.argv', mode: 'exp' },
-                        { id: 'py-argv-get', icon: 'terminal', label: 'sys.argv[1]', code: 'sys.argv[1]', mode: 'exp' },
-                        { id: 'py-argv-len', icon: 'terminal', label: 'len(sys.argv)', code: 'len(sys.argv)', mode: 'exp' },
-                        { id: 'py-argv-check', icon: 'exclamation-triangle', label: 'if len(sys.argv) > 1:', code: 'if len(sys.argv) > 1:\n    ', mode: 'line' }
+                        { id: 'py-import-sys-argv', icon: 'terminal', label: 'import sys', code: 'import sys', mode: 'line', desc: 'Import sys to access command-line arguments.', desc_i18n: { zh: '导入 sys 模块，以便读取命令行参数。' } },
+                        { id: 'py-argv', icon: 'terminal', label: 'sys.argv', code: 'sys.argv', mode: 'exp', desc: 'The list of command-line arguments; argv[0] is the script name.', desc_i18n: { zh: '命令行参数列表，其中 sys.argv[0] 是脚本名。' } },
+                        { id: 'py-argv-get', icon: 'terminal', label: 'sys.argv[1]', code: 'sys.argv[1]', mode: 'exp', desc: 'Get the first command-line argument.', desc_i18n: { zh: '取第一个命令行参数（索引 1）。' } },
+                        { id: 'py-argv-len', icon: 'terminal', label: 'len(sys.argv)', code: 'len(sys.argv)', mode: 'exp', desc: 'Count how many command-line arguments were passed (including script name).', desc_i18n: { zh: '统计命令行参数个数（包含脚本名）。' } },
+                        { id: 'py-argv-check', icon: 'exclamation-triangle', label: 'if len(sys.argv) > 1:', code: 'if len(sys.argv) > 1:\n    ', mode: 'line', desc: 'Check that at least one command-line argument was supplied.', desc_i18n: { zh: '检查是否至少传入了一个命令行参数。' } }
                     ],
                     py: []
                 }
@@ -5407,13 +5452,13 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-class', icon: 'cubes', label: 'class Foo:', code: 'class Foo:\n    ', mode: 'line' },
-                        { id: 'py-class-init', icon: 'cubes', label: 'class Foo: def __init__', code: 'class Foo:\n    def __init__(self):\n        ', mode: 'line' },
-                        { id: 'py-class-method', icon: 'code', label: 'class Foo: def method', code: 'class Foo:\n    def method(self):\n        ', mode: 'line' },
-                        { id: 'py-class-inherit', icon: 'cubes', label: 'class Foo(Bar):', code: 'class Foo(Bar):\n    def __init__(self):\n        super().__init__()\n        ', mode: 'line' },
-                        { id: 'py-property', icon: 'star', label: '@property', code: '@property\ndef method(self):\n    ', mode: 'line' },
-                        { id: 'py-self', icon: 'location-arrow', label: 'self.x = x', code: 'self.x = x', mode: 'line' },
-                        { id: 'py-super', icon: 'arrow-up', label: 'super().__init__()', code: 'super().__init__()', mode: 'line' }
+                        { id: 'py-class', icon: 'cubes', label: 'class Foo:', code: 'class Foo:\n    ', mode: 'line', desc: 'Define an empty class named Foo.', desc_i18n: { zh: '定义一个名为 Foo 的空类。' } },
+                        { id: 'py-class-init', icon: 'cubes', label: 'class Foo: def __init__', code: 'class Foo:\n    def __init__(self):\n        ', mode: 'line', desc: 'Define class Foo with an __init__ constructor.', desc_i18n: { zh: '定义类 Foo 并包含 __init__ 构造方法。' } },
+                        { id: 'py-class-method', icon: 'code', label: 'class Foo: def method', code: 'class Foo:\n    def method(self):\n        ', mode: 'line', desc: 'Define class Foo with a regular instance method.', desc_i18n: { zh: '定义类 Foo 并添加一个普通实例方法。' } },
+                        { id: 'py-class-inherit', icon: 'cubes', label: 'class Foo(Bar):', code: 'class Foo(Bar):\n    def __init__(self):\n        super().__init__()\n        ', mode: 'line', desc: 'Define class Foo inheriting from Bar and call the parent constructor.', desc_i18n: { zh: '定义继承自 Bar 的类 Foo，并调用父类构造方法。' } },
+                        { id: 'py-property', icon: 'star', label: '@property', code: '@property\ndef method(self):\n    ', mode: 'line', desc: 'Expose a method as a read-only property.', desc_i18n: { zh: '用 @property 把方法变成只读属性访问。' } },
+                        { id: 'py-self', icon: 'location-arrow', label: 'self.x = x', code: 'self.x = x', mode: 'line', desc: 'Assign parameter x to the instance attribute self.x.', desc_i18n: { zh: '把参数 x 保存为实例属性 self.x。' } },
+                        { id: 'py-super', icon: 'arrow-up', label: 'super().__init__()', code: 'super().__init__()', mode: 'line', desc: 'Call the parent class __init__ to initialize inherited state.', desc_i18n: { zh: '调用父类的 __init__ 以初始化继承来的状态。' } }
                     ]
                 }
             },
@@ -5425,14 +5470,14 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-comment-line', icon: 'comment', label: '# comment', code: '# ', mode: 'line' },
-                        { id: 'py-todo', icon: 'check', label: '# TODO: ...', code: '# TODO: ', mode: 'line' },
-                        { id: 'py-docstring', icon: 'quote-left', label: '"""docstring"""', code: '"""\n    \n"""', mode: 'line' },
-                        { id: 'py-print', icon: 'print', label: 'print("Hello")', code: 'print("Hello")', mode: 'line' },
-                        { id: 'py-print-f', icon: 'print', label: 'print(f"{x}")', code: 'print(f"{x}")', mode: 'line' },
-                        { id: 'py-print-end', icon: 'print', label: 'print("...", end="")', code: 'print("...", end="")', mode: 'line' },
-                        { id: 'py-input', icon: 'keyboard', label: 'input("prompt: ")', code: 'input("prompt: ")', mode: 'exp' },
-                        { id: 'py-pass', icon: 'stop', label: 'pass', code: 'pass', mode: 'line' }
+                        { id: 'py-comment-line', icon: 'comment', label: '# comment', code: '# ', mode: 'line', desc: 'Insert a single-line comment.', desc_i18n: { zh: '插入单行注释（# 开头）。' } },
+                        { id: 'py-todo', icon: 'check', label: '# TODO: ...', code: '# TODO: ', mode: 'line', desc: 'Insert a TODO comment to mark unfinished work.', desc_i18n: { zh: '插入 TODO 注释，标记待办事项。' } },
+                        { id: 'py-docstring', icon: 'quote-left', label: '"""docstring"""', code: '"""\n    \n"""', mode: 'line', desc: 'Insert a triple-quoted docstring block.', desc_i18n: { zh: '插入三引号文档字符串块。' } },
+                        { id: 'py-print', icon: 'print', label: 'print("Hello")', code: 'print("Hello")', mode: 'line', desc: 'Print text followed by a newline.', desc_i18n: { zh: '打印文本并换行。' } },
+                        { id: 'py-print-f', icon: 'print', label: 'print(f"{x}")', code: 'print(f"{x}")', mode: 'line', desc: 'Print an f-string with the value of x interpolated.', desc_i18n: { zh: '用 f-string 打印变量 x 的值。' } },
+                        { id: 'py-print-end', icon: 'print', label: 'print("...", end="")', code: 'print("...", end="")', mode: 'line', desc: 'Print without a trailing newline by setting end to an empty string.', desc_i18n: { zh: '打印后不换行（end 设为空字符串）。' } },
+                        { id: 'py-input', icon: 'keyboard', label: 'input("prompt: ")', code: 'input("prompt: ")', mode: 'exp', desc: 'Read a line of text from the user with a prompt.', desc_i18n: { zh: '显示提示并从用户输入读取一行文本。' } },
+                        { id: 'py-pass', icon: 'stop', label: 'pass', code: 'pass', mode: 'line', desc: 'Do nothing; a placeholder where a statement is required.', desc_i18n: { zh: '空语句，用作占位，保持语法完整。' } }
                     ],
                     py: []
                 }
@@ -5445,17 +5490,17 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-assign', icon: 'equals', label: 'x = 10', code: 'x = 10', mode: 'line' },
-                        { id: 'py-assign-multi', icon: 'equals', label: 'a = b = 0', code: 'a = b = 0', mode: 'line' },
-                        { id: 'py-tuple', icon: 'list', label: 'a, b = 1, 2', code: 'a, b = 1, 2', mode: 'line' },
-                        { id: 'py-swap', icon: 'exchange-alt', label: 'x, y = y, x', code: 'x, y = y, x', mode: 'line' },
-                        { id: 'py-add-assign', icon: 'plus', label: 'x += 1', code: 'x += 1', mode: 'line' },
-                        { id: 'py-sub-assign', icon: 'minus', label: 'x -= 1', code: 'x -= 1', mode: 'line' },
-                        { id: 'py-mul-assign', icon: 'times', label: 'x *= 2', code: 'x *= 2', mode: 'line' },
-                        { id: 'py-div-assign', icon: 'divide', label: 'x /= 2', code: 'x /= 2', mode: 'line' },
-                        { id: 'py-none', icon: 'circle', label: 'x = None', code: 'x = None', mode: 'line' },
-                        { id: 'py-is-none', icon: 'equals', label: 'x is None', code: 'x is None', mode: 'exp' },
-                        { id: 'py-type-cast', icon: 'exchange-alt', label: 'int("42")', code: 'int("42")', mode: 'exp' }
+                        { id: 'py-assign', icon: 'equals', label: 'x = 10', code: 'x = 10', mode: 'line', desc: 'Assign the integer 10 to variable x.', desc_i18n: { zh: '把整数 10 赋值给变量 x。' } },
+                        { id: 'py-assign-multi', icon: 'equals', label: 'a = b = 0', code: 'a = b = 0', mode: 'line', desc: 'Assign 0 to both a and b in one statement.', desc_i18n: { zh: '一条语句同时把 0 赋给 a 和 b。' } },
+                        { id: 'py-tuple', icon: 'list', label: 'a, b = 1, 2', code: 'a, b = 1, 2', mode: 'line', desc: 'Unpack the tuple on the right into a and b.', desc_i18n: { zh: '元组解包：把 1 和 2 分别赋给 a、b。' } },
+                        { id: 'py-swap', icon: 'exchange-alt', label: 'x, y = y, x', code: 'x, y = y, x', mode: 'line', desc: 'Swap the values of x and y using tuple packing.', desc_i18n: { zh: '用元组解包交换 x 与 y 的值。' } },
+                        { id: 'py-add-assign', icon: 'plus', label: 'x += 1', code: 'x += 1', mode: 'line', desc: 'Increment x by 1 in place.', desc_i18n: { zh: '把 x 自增 1。' } },
+                        { id: 'py-sub-assign', icon: 'minus', label: 'x -= 1', code: 'x -= 1', mode: 'line', desc: 'Decrement x by 1 in place.', desc_i18n: { zh: '把 x 自减 1。' } },
+                        { id: 'py-mul-assign', icon: 'times', label: 'x *= 2', code: 'x *= 2', mode: 'line', desc: 'Multiply x by 2 in place.', desc_i18n: { zh: '把 x 乘以 2 并写回。' } },
+                        { id: 'py-div-assign', icon: 'divide', label: 'x /= 2', code: 'x /= 2', mode: 'line', desc: 'Divide x by 2 in place (true division).', desc_i18n: { zh: '把 x 除以 2 并写回（真除法）。' } },
+                        { id: 'py-none', icon: 'circle', label: 'x = None', code: 'x = None', mode: 'line', desc: 'Assign the None value to x.', desc_i18n: { zh: '把空值 None 赋给 x。' } },
+                        { id: 'py-is-none', icon: 'equals', label: 'x is None', code: 'x is None', mode: 'exp', desc: 'Check whether x is None (identity test).', desc_i18n: { zh: '判断 x 是否为 None（身份比较）。' } },
+                        { id: 'py-type-cast', icon: 'exchange-alt', label: 'int("42")', code: 'int("42")', mode: 'exp', desc: 'Convert the string "42" to an integer.', desc_i18n: { zh: '把字符串 "42" 转换为整数。' } }
                     ]
                 }
             },
@@ -5467,30 +5512,30 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     list: [
-                        { id: 'py-list', icon: 'list', label: 'xs = [1, 2, 3]', code: 'xs = [1, 2, 3]', mode: 'line' },
-                        { id: 'py-comp-list', icon: 'bolt', label: 'ys = [x for x in xs]', code: 'ys = [x for x in xs]', mode: 'line' },
-                        { id: 'py-append', icon: 'plus', label: 'xs.append(x)', code: 'xs.append(x)', mode: 'line' },
-                        { id: 'py-pop', icon: 'minus', label: 'x = xs.pop()', code: 'x = xs.pop()', mode: 'line' },
-                        { id: 'py-len', icon: 'ruler-horizontal', label: 'n = len(xs)', code: 'n = len(xs)', mode: 'line' },
-                        { id: 'py-sorted', icon: 'sort', label: 'ys = sorted(xs)', code: 'ys = sorted(xs)', mode: 'line' },
-                        { id: 'py-sort', icon: 'sort', label: 'xs.sort()', code: 'xs.sort()', mode: 'line' },
-                        { id: 'py-sort-key', icon: 'sort', label: 'xs.sort(key=len)', code: 'xs.sort(key=len)', mode: 'line' }
+                        { id: 'py-list', icon: 'list', label: 'xs = [1, 2, 3]', code: 'xs = [1, 2, 3]', mode: 'line', desc: 'Create a list xs containing 1, 2 and 3.', desc_i18n: { zh: '创建列表 xs，包含元素 1、2、3。' } },
+                        { id: 'py-comp-list', icon: 'bolt', label: 'ys = [x for x in xs]', code: 'ys = [x for x in xs]', mode: 'line', desc: 'Build a new list from xs with a list comprehension.', desc_i18n: { zh: '用列表推导式基于 xs 生成新列表。' } },
+                        { id: 'py-append', icon: 'plus', label: 'xs.append(x)', code: 'xs.append(x)', mode: 'line', desc: 'Append x to the end of list xs.', desc_i18n: { zh: '把 x 追加到列表 xs 末尾。' } },
+                        { id: 'py-pop', icon: 'minus', label: 'x = xs.pop()', code: 'x = xs.pop()', mode: 'line', desc: 'Remove and return the last element of list xs.', desc_i18n: { zh: '移除并返回列表 xs 的最后一个元素。' } },
+                        { id: 'py-len', icon: 'ruler-horizontal', label: 'n = len(xs)', code: 'n = len(xs)', mode: 'line', desc: 'Get the number of elements in xs.', desc_i18n: { zh: '获取列表 xs 的元素个数。' } },
+                        { id: 'py-sorted', icon: 'sort', label: 'ys = sorted(xs)', code: 'ys = sorted(xs)', mode: 'line', desc: 'Return a new sorted list without changing xs.', desc_i18n: { zh: '返回排序后的新列表，不修改原列表 xs。' } },
+                        { id: 'py-sort', icon: 'sort', label: 'xs.sort()', code: 'xs.sort()', mode: 'line', desc: 'Sort list xs in place in ascending order.', desc_i18n: { zh: '就地对列表 xs 升序排序。' } },
+                        { id: 'py-sort-key', icon: 'sort', label: 'xs.sort(key=len)', code: 'xs.sort(key=len)', mode: 'line', desc: 'Sort xs in place using len() as the sort key.', desc_i18n: { zh: '以 len() 为排序键，就地排序 xs。' } }
                     ],
                     dict: [
-                        { id: 'py-dict', icon: 'database', label: 'd = {"k": v}', code: 'd = {"k": v}', mode: 'line' },
-                        { id: 'py-comp-dict', icon: 'bolt', label: 'd = {k: v for k, v in items}', code: 'd = {k: v for k, v in items}', mode: 'line' },
-                        { id: 'py-get', icon: 'search', label: 'v = d.get("k")', code: 'v = d.get("k")', mode: 'line' },
-                        { id: 'py-items', icon: 'list', label: 'for k, v in d.items():', code: 'for k, v in d.items():\n    ', mode: 'line' },
-                        { id: 'py-keys', icon: 'list', label: 'for k in d.keys():', code: 'for k in d.keys():\n    ', mode: 'line' }
+                        { id: 'py-dict', icon: 'database', label: 'd = {"k": v}', code: 'd = {"k": v}', mode: 'line', desc: 'Create a dictionary with key "k" mapped to v.', desc_i18n: { zh: '创建字典 d，键 "k" 对应值 v。' } },
+                        { id: 'py-comp-dict', icon: 'bolt', label: 'd = {k: v for k, v in items}', code: 'd = {k: v for k, v in items}', mode: 'line', desc: 'Build a dictionary from key-value pairs with a dict comprehension.', desc_i18n: { zh: '用字典推导式从键值对 items 构建字典。' } },
+                        { id: 'py-get', icon: 'search', label: 'v = d.get("k")', code: 'v = d.get("k")', mode: 'line', desc: 'Read key "k" from dict d; returns None if missing.', desc_i18n: { zh: '读取字典 d 中键 "k" 的值，不存在返回 None。' } },
+                        { id: 'py-items', icon: 'list', label: 'for k, v in d.items():', code: 'for k, v in d.items():\n    ', mode: 'line', desc: 'Loop over key-value pairs of dictionary d.', desc_i18n: { zh: '遍历字典 d 的键值对 (k, v)。' } },
+                        { id: 'py-keys', icon: 'list', label: 'for k in d.keys():', code: 'for k in d.keys():\n    ', mode: 'line', desc: 'Loop over the keys of dictionary d.', desc_i18n: { zh: '遍历字典 d 的所有键。' } }
                     ],
                     settuple: [
-                        { id: 'py-set', icon: 'circle', label: 's = {1, 2, 3}', code: 's = {1, 2, 3}', mode: 'line' },
-                        { id: 'py-tuple-lit', icon: 'list', label: 't = (1, 2, 3)', code: 't = (1, 2, 3)', mode: 'line' }
+                        { id: 'py-set', icon: 'circle', label: 's = {1, 2, 3}', code: 's = {1, 2, 3}', mode: 'line', desc: 'Create a set s containing 1, 2 and 3.', desc_i18n: { zh: '创建集合 s，包含元素 1、2、3。' } },
+                        { id: 'py-tuple-lit', icon: 'list', label: 't = (1, 2, 3)', code: 't = (1, 2, 3)', mode: 'line', desc: 'Create a tuple t containing 1, 2 and 3.', desc_i18n: { zh: '创建元组 t，包含元素 1、2、3。' } }
                     ],
                     util: [
-                        { id: 'py-range', icon: 'calculator', label: 'for i in range(n):', code: 'for i in range(n):\n    ', mode: 'line' },
-                        { id: 'py-enumerate', icon: 'calculator', label: 'for i, x in enumerate(xs):', code: 'for i, x in enumerate(xs):\n    ', mode: 'line' },
-                        { id: 'py-zip', icon: 'exchange-alt', label: 'for x, y in zip(a, b):', code: 'for x, y in zip(a, b):\n    ', mode: 'line' }
+                        { id: 'py-range', icon: 'calculator', label: 'for i in range(n):', code: 'for i in range(n):\n    ', mode: 'line', desc: 'Loop n times with i taking values 0 to n-1.', desc_i18n: { zh: '循环 n 次，i 依次取 0 到 n-1。' } },
+                        { id: 'py-enumerate', icon: 'calculator', label: 'for i, x in enumerate(xs):', code: 'for i, x in enumerate(xs):\n    ', mode: 'line', desc: 'Loop over xs with both index i and element x.', desc_i18n: { zh: '遍历 xs，同时获得下标 i 和元素 x。' } },
+                        { id: 'py-zip', icon: 'exchange-alt', label: 'for x, y in zip(a, b):', code: 'for x, y in zip(a, b):\n    ', mode: 'line', desc: 'Loop over two sequences in parallel as pairs (x, y).', desc_i18n: { zh: '并行遍历两个序列，每次取一对 (x, y)。' } }
                     ]
                 }
             },
@@ -5502,40 +5547,40 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-op-add', icon: 'plus', label: 'a + b', code: 'a + b', mode: 'exp' },
-                        { id: 'py-op-sub', icon: 'minus', label: 'a - b', code: 'a - b', mode: 'exp' },
-                        { id: 'py-op-mul', icon: 'times', label: 'a * b', code: 'a * b', mode: 'exp' },
-                        { id: 'py-op-div', icon: 'divide', label: 'a / b', code: 'a / b', mode: 'exp' },
-                        { id: 'py-op-floordiv', icon: 'divide', label: 'a // b', code: 'a // b', mode: 'exp' },
-                        { id: 'py-op-mod', icon: 'percent', label: 'a % b', code: 'a % b', mode: 'exp' },
-                        { id: 'py-op-pow', icon: 'superscript', label: 'a ** b', code: 'a ** b', mode: 'exp' },
-                        { id: 'py-abs', icon: 'absolute', label: 'abs(x)', code: 'abs(x)', mode: 'exp' },
-                        { id: 'py-round', icon: 'circle', label: 'round(x, 2)', code: 'round(x, 2)', mode: 'exp' },
-                        { id: 'py-min', icon: 'arrow-down', label: 'min(xs)', code: 'min(xs)', mode: 'exp' },
-                        { id: 'py-max', icon: 'arrow-up', label: 'max(xs)', code: 'max(xs)', mode: 'exp' },
-                        { id: 'py-sum', icon: 'plus', label: 'sum(xs)', code: 'sum(xs)', mode: 'exp' },
-                        { id: 'py-pow', icon: 'superscript', label: 'pow(x, 2)', code: 'pow(x, 2)', mode: 'exp' },
-                        { id: 'py-divmod', icon: 'divide', label: 'divmod(a, b)', code: 'divmod(a, b)', mode: 'exp' }
+                        { id: 'py-op-add', icon: 'plus', label: 'a + b', code: 'a + b', mode: 'exp', desc: 'Add a and b (or concatenate sequences).', desc_i18n: { zh: '求 a 与 b 的和（或拼接序列）。' } },
+                        { id: 'py-op-sub', icon: 'minus', label: 'a - b', code: 'a - b', mode: 'exp', desc: 'Subtract b from a.', desc_i18n: { zh: '求 a 减 b 的差。' } },
+                        { id: 'py-op-mul', icon: 'times', label: 'a * b', code: 'a * b', mode: 'exp', desc: 'Multiply a by b (or repeat a sequence).', desc_i18n: { zh: '求 a 与 b 的积（或重复序列）。' } },
+                        { id: 'py-op-div', icon: 'divide', label: 'a / b', code: 'a / b', mode: 'exp', desc: 'Divide a by b, always producing a float.', desc_i18n: { zh: '求 a 除以 b 的结果（真除法，返回浮点数）。' } },
+                        { id: 'py-op-floordiv', icon: 'divide', label: 'a // b', code: 'a // b', mode: 'exp', desc: 'Floor division: divide a by b and round down.', desc_i18n: { zh: '整除：a 除以 b 向下取整。' } },
+                        { id: 'py-op-mod', icon: 'percent', label: 'a % b', code: 'a % b', mode: 'exp', desc: 'Remainder of a divided by b.', desc_i18n: { zh: '求 a 除以 b 的余数。' } },
+                        { id: 'py-op-pow', icon: 'superscript', label: 'a ** b', code: 'a ** b', mode: 'exp', desc: 'Raise a to the power of b.', desc_i18n: { zh: '求 a 的 b 次幂。' } },
+                        { id: 'py-abs', icon: 'absolute', label: 'abs(x)', code: 'abs(x)', mode: 'exp', desc: 'Return the absolute value of x.', desc_i18n: { zh: '返回 x 的绝对值。' } },
+                        { id: 'py-round', icon: 'circle', label: 'round(x, 2)', code: 'round(x, 2)', mode: 'exp', desc: 'Round x to 2 decimal places.', desc_i18n: { zh: '把 x 四舍五入到 2 位小数。' } },
+                        { id: 'py-min', icon: 'arrow-down', label: 'min(xs)', code: 'min(xs)', mode: 'exp', desc: 'Return the smallest element of xs.', desc_i18n: { zh: '返回序列 xs 中的最小值。' } },
+                        { id: 'py-max', icon: 'arrow-up', label: 'max(xs)', code: 'max(xs)', mode: 'exp', desc: 'Return the largest element of xs.', desc_i18n: { zh: '返回序列 xs 中的最大值。' } },
+                        { id: 'py-sum', icon: 'plus', label: 'sum(xs)', code: 'sum(xs)', mode: 'exp', desc: 'Return the sum of all elements in xs.', desc_i18n: { zh: '返回序列 xs 所有元素之和。' } },
+                        { id: 'py-pow', icon: 'superscript', label: 'pow(x, 2)', code: 'pow(x, 2)', mode: 'exp', desc: 'Compute x raised to the power 2 using pow().', desc_i18n: { zh: '用 pow() 计算 x 的 2 次幂。' } },
+                        { id: 'py-divmod', icon: 'divide', label: 'divmod(a, b)', code: 'divmod(a, b)', mode: 'exp', desc: 'Return the quotient and remainder of a divided by b as a tuple.', desc_i18n: { zh: '同时返回 a 除以 b 的商和余数（元组）。' } }
                     ],
                     math: [
-                        { id: 'py-import-math-math', icon: 'calculator', label: 'import math', code: 'import math', mode: 'line' },
-                        { id: 'py-math-sqrt', icon: 'square-root-alt', label: 'math.sqrt(x)', code: 'math.sqrt(x)', mode: 'exp' },
-                        { id: 'py-math-floor', icon: 'arrow-down', label: 'math.floor(x)', code: 'math.floor(x)', mode: 'exp' },
-                        { id: 'py-math-ceil', icon: 'arrow-up', label: 'math.ceil(x)', code: 'math.ceil(x)', mode: 'exp' },
-                        { id: 'py-math-pi', icon: 'circle', label: 'math.pi', code: 'math.pi', mode: 'exp' },
-                        { id: 'py-math-e', icon: 'chart-line', label: 'math.e', code: 'math.e', mode: 'exp' },
-                        { id: 'py-math-log', icon: 'chart-line', label: 'math.log(x)', code: 'math.log(x)', mode: 'exp' },
-                        { id: 'py-math-exp', icon: 'chart-line', label: 'math.exp(x)', code: 'math.exp(x)', mode: 'exp' },
-                        { id: 'py-math-sin', icon: 'wave-square', label: 'math.sin(x)', code: 'math.sin(x)', mode: 'exp' },
-                        { id: 'py-math-cos', icon: 'wave-square', label: 'math.cos(x)', code: 'math.cos(x)', mode: 'exp' },
-                        { id: 'py-math-tan', icon: 'wave-square', label: 'math.tan(x)', code: 'math.tan(x)', mode: 'exp' }
+                        { id: 'py-import-math-math', icon: 'calculator', label: 'import math', code: 'import math', mode: 'line', desc: 'Import math for sqrt, floor, pi and other math helpers.', desc_i18n: { zh: '导入 math 模块，使用 sqrt、floor、pi 等数学函数与常量。' } },
+                        { id: 'py-math-sqrt', icon: 'square-root-alt', label: 'math.sqrt(x)', code: 'math.sqrt(x)', mode: 'exp', desc: 'Return the square root of x.', desc_i18n: { zh: '返回 x 的平方根。' } },
+                        { id: 'py-math-floor', icon: 'arrow-down', label: 'math.floor(x)', code: 'math.floor(x)', mode: 'exp', desc: 'Round x down to the nearest integer.', desc_i18n: { zh: '返回不大于 x 的最大整数（向下取整）。' } },
+                        { id: 'py-math-ceil', icon: 'arrow-up', label: 'math.ceil(x)', code: 'math.ceil(x)', mode: 'exp', desc: 'Round x up to the nearest integer.', desc_i18n: { zh: '返回不小于 x 的最小整数（向上取整）。' } },
+                        { id: 'py-math-pi', icon: 'circle', label: 'math.pi', code: 'math.pi', mode: 'exp', desc: 'The mathematical constant pi (3.14159...).', desc_i18n: { zh: '数学常量 π（圆周率）。' } },
+                        { id: 'py-math-e', icon: 'chart-line', label: 'math.e', code: 'math.e', mode: 'exp', desc: 'The mathematical constant e (2.71828...).', desc_i18n: { zh: '数学常量 e（自然对数的底）。' } },
+                        { id: 'py-math-log', icon: 'chart-line', label: 'math.log(x)', code: 'math.log(x)', mode: 'exp', desc: 'Return the natural logarithm of x.', desc_i18n: { zh: '返回 x 的自然对数（以 e 为底）。' } },
+                        { id: 'py-math-exp', icon: 'chart-line', label: 'math.exp(x)', code: 'math.exp(x)', mode: 'exp', desc: 'Return e raised to the power x.', desc_i18n: { zh: '返回 e 的 x 次幂。' } },
+                        { id: 'py-math-sin', icon: 'wave-square', label: 'math.sin(x)', code: 'math.sin(x)', mode: 'exp', desc: 'Return the sine of x (in radians).', desc_i18n: { zh: '返回 x 的正弦值（弧度制）。' } },
+                        { id: 'py-math-cos', icon: 'wave-square', label: 'math.cos(x)', code: 'math.cos(x)', mode: 'exp', desc: 'Return the cosine of x (in radians).', desc_i18n: { zh: '返回 x 的余弦值（弧度制）。' } },
+                        { id: 'py-math-tan', icon: 'wave-square', label: 'math.tan(x)', code: 'math.tan(x)', mode: 'exp', desc: 'Return the tangent of x (in radians).', desc_i18n: { zh: '返回 x 的正切值（弧度制）。' } }
                     ],
                     random: [
-                        { id: 'py-import-random-op', icon: 'star', label: 'import random', code: 'import random', mode: 'line' },
-                        { id: 'py-random', icon: 'star', label: 'random.random()', code: 'random.random()', mode: 'exp' },
-                        { id: 'py-randint', icon: 'star', label: 'random.randint(1, 10)', code: 'random.randint(1, 10)', mode: 'exp' },
-                        { id: 'py-choice', icon: 'star', label: 'random.choice(xs)', code: 'random.choice(xs)', mode: 'exp' },
-                        { id: 'py-shuffle', icon: 'sort', label: 'random.shuffle(xs)', code: 'random.shuffle(xs)', mode: 'line' }
+                        { id: 'py-import-random-op', icon: 'star', label: 'import random', code: 'import random', mode: 'line', desc: 'Import random for random numbers and sampling.', desc_i18n: { zh: '导入 random 模块，用于随机数与随机抽样。' } },
+                        { id: 'py-random', icon: 'star', label: 'random.random()', code: 'random.random()', mode: 'exp', desc: 'Return a random float in the range [0.0, 1.0).', desc_i18n: { zh: '返回 [0.0, 1.0) 区间内的随机浮点数。' } },
+                        { id: 'py-randint', icon: 'star', label: 'random.randint(1, 10)', code: 'random.randint(1, 10)', mode: 'exp', desc: 'Return a random integer between 1 and 10 inclusive.', desc_i18n: { zh: '返回 1 到 10（含两端）之间的随机整数。' } },
+                        { id: 'py-choice', icon: 'star', label: 'random.choice(xs)', code: 'random.choice(xs)', mode: 'exp', desc: 'Pick one random element from sequence xs.', desc_i18n: { zh: '从序列 xs 中随机选取一个元素。' } },
+                        { id: 'py-shuffle', icon: 'sort', label: 'random.shuffle(xs)', code: 'random.shuffle(xs)', mode: 'line', desc: 'Shuffle list xs in place randomly.', desc_i18n: { zh: '就地将列表 xs 随机打乱。' } }
                     ]
                 }
             },
@@ -5547,20 +5592,20 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-str-decl', icon: 'quote-left', label: 's = "hello"', code: 's = "hello"', mode: 'line' },
-                        { id: 'py-fstring', icon: 'quote-left', label: 'f"{x}"', code: 'f"{x}"', mode: 'exp' },
-                        { id: 'py-str-format', icon: 'magic', label: '"{}".format(x)', code: '"{}".format(x)', mode: 'exp' },
-                        { id: 'py-str-upper', icon: 'font', label: 's.upper()', code: 's.upper()', mode: 'exp' },
-                        { id: 'py-str-lower', icon: 'font', label: 's.lower()', code: 's.lower()', mode: 'exp' },
-                        { id: 'py-str-strip', icon: 'cut', label: 's.strip()', code: 's.strip()', mode: 'exp' },
-                        { id: 'py-str-split', icon: 'cut', label: 's.split(",")', code: 's.split(",")', mode: 'exp' },
-                        { id: 'py-str-join', icon: 'link', label: '"sep".join(xs)', code: '"sep".join(xs)', mode: 'exp' },
-                        { id: 'py-str-replace', icon: 'exchange-alt', label: 's.replace(a, b)', code: 's.replace(a, b)', mode: 'exp' },
-                        { id: 'py-str-find', icon: 'search', label: 's.find("sub")', code: 's.find("sub")', mode: 'exp' },
-                        { id: 'py-str-count', icon: 'search', label: 's.count("sub")', code: 's.count("sub")', mode: 'exp' },
-                        { id: 'py-str-isdigit', icon: 'check', label: 's.isdigit()', code: 's.isdigit()', mode: 'exp' },
-                        { id: 'py-str-startswith', icon: 'search', label: 's.startswith("pre")', code: 's.startswith("pre")', mode: 'exp' },
-                        { id: 'py-str-in', icon: 'search', label: '"sub" in s', code: '"sub" in s', mode: 'exp' }
+                        { id: 'py-str-decl', icon: 'quote-left', label: 's = "hello"', code: 's = "hello"', mode: 'line', desc: 'Assign the string "hello" to variable s.', desc_i18n: { zh: '把字符串 "hello" 赋给变量 s。' } },
+                        { id: 'py-fstring', icon: 'quote-left', label: 'f"{x}"', code: 'f"{x}"', mode: 'exp', desc: 'Format an f-string with the value of x embedded.', desc_i18n: { zh: '构造 f-string，把 x 的值嵌入字符串。' } },
+                        { id: 'py-str-format', icon: 'magic', label: '"{}".format(x)', code: '"{}".format(x)', mode: 'exp', desc: 'Format a string using the str.format() method.', desc_i18n: { zh: '用 str.format() 把 x 格式化进字符串。' } },
+                        { id: 'py-str-upper', icon: 'font', label: 's.upper()', code: 's.upper()', mode: 'exp', desc: 'Return a copy of s with all letters uppercased.', desc_i18n: { zh: '返回 s 的全大写副本。' } },
+                        { id: 'py-str-lower', icon: 'font', label: 's.lower()', code: 's.lower()', mode: 'exp', desc: 'Return a copy of s with all letters lowercased.', desc_i18n: { zh: '返回 s 的全小写副本。' } },
+                        { id: 'py-str-strip', icon: 'cut', label: 's.strip()', code: 's.strip()', mode: 'exp', desc: 'Return s with leading and trailing whitespace removed.', desc_i18n: { zh: '去掉 s 首尾空白字符并返回。' } },
+                        { id: 'py-str-split', icon: 'cut', label: 's.split(",")', code: 's.split(",")', mode: 'exp', desc: 'Split s by comma into a list of substrings.', desc_i18n: { zh: '按逗号把 s 分割成子串列表。' } },
+                        { id: 'py-str-join', icon: 'link', label: '"sep".join(xs)', code: '"sep".join(xs)', mode: 'exp', desc: 'Join the elements of xs with "sep" between them.', desc_i18n: { zh: '用分隔符 "sep" 把 xs 的元素连接成字符串。' } },
+                        { id: 'py-str-replace', icon: 'exchange-alt', label: 's.replace(a, b)', code: 's.replace(a, b)', mode: 'exp', desc: 'Replace occurrences of a with b in s.', desc_i18n: { zh: '把 s 中的 a 替换为 b。' } },
+                        { id: 'py-str-find', icon: 'search', label: 's.find("sub")', code: 's.find("sub")', mode: 'exp', desc: 'Return the index of "sub" in s, or -1 if not found.', desc_i18n: { zh: '返回子串 "sub" 在 s 中的下标，找不到返回 -1。' } },
+                        { id: 'py-str-count', icon: 'search', label: 's.count("sub")', code: 's.count("sub")', mode: 'exp', desc: 'Count non-overlapping occurrences of "sub" in s.', desc_i18n: { zh: '统计子串 "sub" 在 s 中出现的次数。' } },
+                        { id: 'py-str-isdigit', icon: 'check', label: 's.isdigit()', code: 's.isdigit()', mode: 'exp', desc: 'Check whether s consists only of digits.', desc_i18n: { zh: '判断 s 是否只包含数字字符。' } },
+                        { id: 'py-str-startswith', icon: 'search', label: 's.startswith("pre")', code: 's.startswith("pre")', mode: 'exp', desc: 'Check whether s starts with "pre".', desc_i18n: { zh: '判断 s 是否以 "pre" 开头。' } },
+                        { id: 'py-str-in', icon: 'search', label: '"sub" in s', code: '"sub" in s', mode: 'exp', desc: 'Check whether substring "sub" occurs in s.', desc_i18n: { zh: '判断子串 "sub" 是否包含在 s 中。' } }
                     ]
                 }
             },
@@ -5572,21 +5617,21 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-if', icon: 'code-branch', label: 'if cond:', code: 'if cond:\n    ', mode: 'line' },
-                        { id: 'py-if-not', icon: 'code-branch', label: 'if not cond:', code: 'if not cond:\n    ', mode: 'line' },
-                        { id: 'py-if-else', icon: 'code-branch', label: 'if cond: ... else: ...', code: 'if cond:\n    \nelse:\n    ', mode: 'line' },
-                        { id: 'py-if-elif-else', icon: 'code-branch', label: 'if / elif / else', code: 'if cond:\n    \nelif cond2:\n    \nelse:\n    ', mode: 'line' },
-                        { id: 'py-for', icon: 'redo', label: 'for x in xs:', code: 'for x in xs:\n    ', mode: 'line' },
-                        { id: 'py-for-range', icon: 'redo', label: 'for i in range(n):', code: 'for i in range(n):\n    ', mode: 'line' },
-                        { id: 'py-for-enumerate', icon: 'redo', label: 'for i, x in enumerate(xs):', code: 'for i, x in enumerate(xs):\n    ', mode: 'line' },
-                        { id: 'py-while', icon: 'redo', label: 'while cond:', code: 'while cond:\n    ', mode: 'line' },
-                        { id: 'py-break', icon: 'stop', label: 'break', code: 'break', mode: 'line' },
-                        { id: 'py-continue', icon: 'forward', label: 'continue', code: 'continue', mode: 'line' },
-                        { id: 'py-try', icon: 'exclamation-triangle', label: 'try / except', code: 'try:\n    \nexcept Exception as e:\n    ', mode: 'line' },
-                        { id: 'py-try-finally', icon: 'exclamation-triangle', label: 'try / except / finally', code: 'try:\n    \nexcept Exception as e:\n    \nfinally:\n    ', mode: 'line' },
-                        { id: 'py-assert', icon: 'check', label: 'assert cond, "msg"', code: 'assert cond, "msg"', mode: 'line' },
-                        { id: 'py-raise', icon: 'exclamation-triangle', label: 'raise ValueError("msg")', code: 'raise ValueError("msg")', mode: 'line' },
-                        { id: 'py-with', icon: 'code-branch', label: 'with expr as x:', code: 'with expr as x:\n    ', mode: 'line' }
+                        { id: 'py-if', icon: 'code-branch', label: 'if cond:', code: 'if cond:\n    ', mode: 'line', desc: 'Execute the block when cond is true.', desc_i18n: { zh: '当条件 cond 为真时执行该分支。' } },
+                        { id: 'py-if-not', icon: 'code-branch', label: 'if not cond:', code: 'if not cond:\n    ', mode: 'line', desc: 'Execute the block when cond is false.', desc_i18n: { zh: '当条件 cond 为假时执行该分支。' } },
+                        { id: 'py-if-else', icon: 'code-branch', label: 'if cond: ... else: ...', code: 'if cond:\n    \nelse:\n    ', mode: 'line', desc: 'Choose between two branches based on cond.', desc_i18n: { zh: '根据 cond 的真假在 if 与 else 两个分支中选择。' } },
+                        { id: 'py-if-elif-else', icon: 'code-branch', label: 'if / elif / else', code: 'if cond:\n    \nelif cond2:\n    \nelse:\n    ', mode: 'line', desc: 'Chain multiple conditions with elif and a final else fallback.', desc_i18n: { zh: '用 elif 串联多个条件，并用 else 兜底。' } },
+                        { id: 'py-for', icon: 'redo', label: 'for x in xs:', code: 'for x in xs:\n    ', mode: 'line', desc: 'Iterate over each element x of sequence xs.', desc_i18n: { zh: '依次遍历序列 xs 中的每个元素 x。' } },
+                        { id: 'py-for-range', icon: 'redo', label: 'for i in range(n):', code: 'for i in range(n):\n    ', mode: 'line', desc: 'Loop n times with i from 0 to n-1.', desc_i18n: { zh: '循环 n 次，i 从 0 到 n-1。' } },
+                        { id: 'py-for-enumerate', icon: 'redo', label: 'for i, x in enumerate(xs):', code: 'for i, x in enumerate(xs):\n    ', mode: 'line', desc: 'Loop over xs with both index i and element x.', desc_i18n: { zh: '遍历 xs，同时获得下标 i 和元素 x。' } },
+                        { id: 'py-while', icon: 'redo', label: 'while cond:', code: 'while cond:\n    ', mode: 'line', desc: 'Repeat the block while cond remains true.', desc_i18n: { zh: '当 cond 为真时重复执行循环体。' } },
+                        { id: 'py-break', icon: 'stop', label: 'break', code: 'break', mode: 'line', desc: 'Exit the innermost loop immediately.', desc_i18n: { zh: '立即跳出当前最内层循环。' } },
+                        { id: 'py-continue', icon: 'forward', label: 'continue', code: 'continue', mode: 'line', desc: 'Skip to the next iteration of the loop.', desc_i18n: { zh: '跳过本次循环，进入下一次迭代。' } },
+                        { id: 'py-try', icon: 'exclamation-triangle', label: 'try / except', code: 'try:\n    \nexcept Exception as e:\n    ', mode: 'line', desc: 'Run code and catch any Exception as e.', desc_i18n: { zh: '运行可能出错的代码，捕获 Exception 并绑定到 e。' } },
+                        { id: 'py-try-finally', icon: 'exclamation-triangle', label: 'try / except / finally', code: 'try:\n    \nexcept Exception as e:\n    \nfinally:\n    ', mode: 'line', desc: 'Catch exceptions and always run the finally cleanup block.', desc_i18n: { zh: '捕获异常，并保证 finally 清理块始终执行。' } },
+                        { id: 'py-assert', icon: 'check', label: 'assert cond, "msg"', code: 'assert cond, "msg"', mode: 'line', desc: 'Raise AssertionError with a message if cond is false.', desc_i18n: { zh: '若 cond 为假则抛出带消息的 AssertionError。' } },
+                        { id: 'py-raise', icon: 'exclamation-triangle', label: 'raise ValueError("msg")', code: 'raise ValueError("msg")', mode: 'line', desc: 'Raise a ValueError with the given message.', desc_i18n: { zh: '抛出带指定消息的 ValueError 异常。' } },
+                        { id: 'py-with', icon: 'code-branch', label: 'with expr as x:', code: 'with expr as x:\n    ', mode: 'line', desc: 'Use a context manager for expr and bind it to x.', desc_i18n: { zh: '用 with 管理上下文资源 expr 并绑定到 x。' } }
                     ]
                 }
             },
@@ -5598,29 +5643,29 @@ if (__bootError) {
                 collapsed: false,
                 subgroups: {
                     none: [
-                        { id: 'py-import-sys-io', icon: 'terminal', label: 'import sys', code: 'import sys', mode: 'line' },
-                        { id: 'py-import-os-io', icon: 'file-import', label: 'import os', code: 'import os', mode: 'line' },
-                        { id: 'py-path-exists', icon: 'search', label: 'os.path.exists("file.txt")', code: 'os.path.exists("file.txt")', mode: 'exp' },
-                        { id: 'py-open-read', icon: 'folder-open', label: 'open("file.txt", "r")', code: 'open("file.txt", "r")', mode: 'exp' },
-                        { id: 'py-open-write', icon: 'save', label: 'open("file.txt", "w")', code: 'open("file.txt", "w")', mode: 'exp' },
-                        { id: 'py-with-open', icon: 'folder-open', label: 'with open("file.txt") as f:', code: 'with open("file.txt") as f:\n    ', mode: 'line' },
-                        { id: 'py-read', icon: 'file-import', label: 'f.read()', code: 'f.read()', mode: 'exp' },
-                        { id: 'py-readlines', icon: 'list', label: 'f.readlines()', code: 'f.readlines()', mode: 'exp' },
-                        { id: 'py-write', icon: 'print', label: 'f.write("...")', code: 'f.write("...")', mode: 'line' }
+                        { id: 'py-import-sys-io', icon: 'terminal', label: 'import sys', code: 'import sys', mode: 'line', desc: 'Import sys to access standard input/output streams.', desc_i18n: { zh: '导入 sys 模块，访问标准输入输出流。' } },
+                        { id: 'py-import-os-io', icon: 'file-import', label: 'import os', code: 'import os', mode: 'line', desc: 'Import os for file-system and path operations.', desc_i18n: { zh: '导入 os 模块，用于文件系统与路径操作。' } },
+                        { id: 'py-path-exists', icon: 'search', label: 'os.path.exists("file.txt")', code: 'os.path.exists("file.txt")', mode: 'exp', desc: 'Check whether the given file path exists.', desc_i18n: { zh: '判断指定路径的文件是否存在。' } },
+                        { id: 'py-open-read', icon: 'folder-open', label: 'open("file.txt", "r")', code: 'open("file.txt", "r")', mode: 'exp', desc: 'Open a file for reading and return a file object.', desc_i18n: { zh: '以只读模式打开文件并返回文件对象。' } },
+                        { id: 'py-open-write', icon: 'save', label: 'open("file.txt", "w")', code: 'open("file.txt", "w")', mode: 'exp', desc: 'Open a file for writing (truncates existing content).', desc_i18n: { zh: '以写入模式打开文件（会清空原内容）。' } },
+                        { id: 'py-with-open', icon: 'folder-open', label: 'with open("file.txt") as f:', code: 'with open("file.txt") as f:\n    ', mode: 'line', desc: 'Open a file with a context manager that closes it automatically.', desc_i18n: { zh: '用 with 打开文件，离开代码块时自动关闭。' } },
+                        { id: 'py-read', icon: 'file-import', label: 'f.read()', code: 'f.read()', mode: 'exp', desc: 'Read the entire remaining contents of file f as a string.', desc_i18n: { zh: '读取文件 f 的全部剩余内容为字符串。' } },
+                        { id: 'py-readlines', icon: 'list', label: 'f.readlines()', code: 'f.readlines()', mode: 'exp', desc: 'Read all lines of file f into a list.', desc_i18n: { zh: '读取文件 f 的所有行，返回列表。' } },
+                        { id: 'py-write', icon: 'print', label: 'f.write("...")', code: 'f.write("...")', mode: 'line', desc: 'Write a string to file f.', desc_i18n: { zh: '向文件 f 写入字符串。' } }
                     ],
                     stdio: [
-                        { id: 'py-stdout', icon: 'terminal', label: 'sys.stdout', code: 'sys.stdout', mode: 'exp' },
-                        { id: 'py-stderr', icon: 'exclamation-triangle', label: 'sys.stderr', code: 'sys.stderr', mode: 'exp' },
-                        { id: 'py-stdout-write', icon: 'terminal', label: 'sys.stdout.write("...")', code: 'sys.stdout.write("...")', mode: 'line' },
-                        { id: 'py-stdout-flush', icon: 'terminal', label: 'sys.stdout.flush()', code: 'sys.stdout.flush()', mode: 'line' },
-                        { id: 'py-stderr-write', icon: 'exclamation-triangle', label: 'sys.stderr.write("...")', code: 'sys.stderr.write("...")', mode: 'line' },
-                        { id: 'py-print-stderr', icon: 'print', label: 'print("...", file=sys.stderr)', code: 'print("...", file=sys.stderr)', mode: 'line' },
-                        { id: 'py-redirect-stdout', icon: 'arrow-right', label: 'sys.stdout = open("out.txt", "w")', code: 'sys.stdout = open("out.txt", "w")', mode: 'line' },
-                        { id: 'py-redirect-stderr', icon: 'arrow-right', label: 'sys.stderr = open("err.txt", "w")', code: 'sys.stderr = open("err.txt", "w")', mode: 'line' },
-                        { id: 'py-redirect-restore', icon: 'rotate-left', label: 'sys.stdout = sys.__stdout__', code: 'sys.stdout = sys.__stdout__', mode: 'line' },
-                        { id: 'py-redirect-stderr-restore', icon: 'rotate-left', label: 'sys.stderr = sys.__stderr__', code: 'sys.stderr = sys.__stderr__', mode: 'line' },
-                        { id: 'py-stdin-read', icon: 'keyboard', label: 'sys.stdin.read()', code: 'sys.stdin.read()', mode: 'exp' },
-                        { id: 'py-stdin-readline', icon: 'keyboard', label: 'sys.stdin.readline()', code: 'sys.stdin.readline()', mode: 'exp' }
+                        { id: 'py-stdout', icon: 'terminal', label: 'sys.stdout', code: 'sys.stdout', mode: 'exp', desc: 'The standard output stream object.', desc_i18n: { zh: '标准输出流对象 sys.stdout。' } },
+                        { id: 'py-stderr', icon: 'exclamation-triangle', label: 'sys.stderr', code: 'sys.stderr', mode: 'exp', desc: 'The standard error stream object.', desc_i18n: { zh: '标准错误流对象 sys.stderr。' } },
+                        { id: 'py-stdout-write', icon: 'terminal', label: 'sys.stdout.write("...")', code: 'sys.stdout.write("...")', mode: 'line', desc: 'Write a string to standard output without adding a newline.', desc_i18n: { zh: '向标准输出写入字符串（不自动换行）。' } },
+                        { id: 'py-stdout-flush', icon: 'terminal', label: 'sys.stdout.flush()', code: 'sys.stdout.flush()', mode: 'line', desc: 'Force buffered standard output to be written immediately.', desc_i18n: { zh: '立即刷新标准输出缓冲区。' } },
+                        { id: 'py-stderr-write', icon: 'exclamation-triangle', label: 'sys.stderr.write("...")', code: 'sys.stderr.write("...")', mode: 'line', desc: 'Write a string to standard error.', desc_i18n: { zh: '向标准错误流写入字符串。' } },
+                        { id: 'py-print-stderr', icon: 'print', label: 'print("...", file=sys.stderr)', code: 'print("...", file=sys.stderr)', mode: 'line', desc: 'Print a message to standard error instead of stdout.', desc_i18n: { zh: '把消息打印到标准错误而不是标准输出。' } },
+                        { id: 'py-redirect-stdout', icon: 'arrow-right', label: 'sys.stdout = open("out.txt", "w")', code: 'sys.stdout = open("out.txt", "w")', mode: 'line', desc: 'Redirect standard output to a file.', desc_i18n: { zh: '把标准输出重定向到文件。' } },
+                        { id: 'py-redirect-stderr', icon: 'arrow-right', label: 'sys.stderr = open("err.txt", "w")', code: 'sys.stderr = open("err.txt", "w")', mode: 'line', desc: 'Redirect standard error to a file.', desc_i18n: { zh: '把标准错误重定向到文件。' } },
+                        { id: 'py-redirect-restore', icon: 'rotate-left', label: 'sys.stdout = sys.__stdout__', code: 'sys.stdout = sys.__stdout__', mode: 'line', desc: 'Restore sys.stdout to the original console stream.', desc_i18n: { zh: '把标准输出恢复为原始控制台流。' } },
+                        { id: 'py-redirect-stderr-restore', icon: 'rotate-left', label: 'sys.stderr = sys.__stderr__', code: 'sys.stderr = sys.__stderr__', mode: 'line', desc: 'Restore sys.stderr to the original console stream.', desc_i18n: { zh: '把标准错误恢复为原始控制台流。' } },
+                        { id: 'py-stdin-read', icon: 'keyboard', label: 'sys.stdin.read()', code: 'sys.stdin.read()', mode: 'exp', desc: 'Read all input from standard input as one string.', desc_i18n: { zh: '从标准输入读取全部内容为一个字符串。' } },
+                        { id: 'py-stdin-readline', icon: 'keyboard', label: 'sys.stdin.readline()', code: 'sys.stdin.readline()', mode: 'exp', desc: 'Read one line from standard input.', desc_i18n: { zh: '从标准输入读取一行。' } }
                     ]
                 }
             }
@@ -6588,6 +6633,7 @@ TODO: replace this sample with your own notes.
         const blockConfigModal = document.getElementById('blockConfigModal');
         const configCode = document.getElementById('configCode');
         const configLabel = document.getElementById('configLabel');
+        const configDesc = document.getElementById('configDesc');
         const configIconSelect = document.getElementById('configIconSelect');
         const configIconInput = document.getElementById('configIconInput');
         const configHint = document.getElementById('configHint');
@@ -6598,6 +6644,7 @@ TODO: replace this sample with your own notes.
         const addBlockModal = document.getElementById('addBlockModal');
         const addBlockCode = document.getElementById('addBlockCode');
         const addBlockLabel = document.getElementById('addBlockLabel');
+        const addBlockDesc = document.getElementById('addBlockDesc');
         const addBlockIconSelect = document.getElementById('addBlockIconSelect');
         const addBlockIconInput = document.getElementById('addBlockIconInput');
         const addBlockCustomSub = document.getElementById('addBlockCustomSub');
@@ -8944,6 +8991,45 @@ TODO: replace this sample with your own notes.
             return typeof cat.category === 'string' ? cat.category : '';
         }
 
+        /**
+         * 积木功能说明（悬停提示用）。desc 是主文案，desc_i18n 是可选的翻译表：
+         * 当前界面语言有非空翻译就用它，否则回退 desc；都没有返回 ''（不弹提示）。
+         * 与 getCategoryDisplayName 同一套回退规则。
+         */
+        function getBlockDesc(item) {
+            if (!item) return '';
+            const i18n = item.desc_i18n;
+            if (i18n && typeof i18n === 'object') {
+                const v = i18n[currentLang];
+                if (typeof v === 'string' && v) return v;
+            }
+            return typeof item.desc === 'string' ? item.desc : '';
+        }
+
+        /**
+         * 写回积木功能说明。source 记录「编辑时显示的是哪一路文案」：
+         *   'i18n' → 改 desc_i18n[当前界面语言]（清空就删该语言，空表连 desc_i18n 一起删）
+         *   'main' → 改 desc（清空就删 desc）
+         * 用户新建积木只写 desc，不生成 desc_i18n。
+         */
+        function setBlockDesc(item, text, source) {
+            if (!item) return;
+            const val = String(text || '').trim();
+            const i18n = (item.desc_i18n && typeof item.desc_i18n === 'object') ? item.desc_i18n : null;
+            if (source === 'i18n') {
+                if (val) {
+                    item.desc_i18n = i18n || {};
+                    item.desc_i18n[currentLang] = val;
+                } else if (i18n) {
+                    delete i18n[currentLang];
+                    if (!Object.keys(i18n).length) delete item.desc_i18n;
+                }
+                return;
+            }
+            if (val) item.desc = val;
+            else delete item.desc;
+        }
+
         function iconSvg(name, extraCls = '') {
             const cls = extraCls ? `icon ${extraCls}` : 'icon';
             return `<svg class="${cls}"><use href="#icon-${name || 'cube'}"/></svg>`;
@@ -9084,6 +9170,81 @@ TODO: replace this sample with your own notes.
         }
 
         // ==================== 渲染 ====================
+        // ==================== 积木功能说明浮层（悬停提示）====================
+        // 单个全局浮层挂在 body 下用 fixed 定位：积木面板 overflow: auto，放面板里会被裁掉。
+        // 触发延迟 350ms，鼠标扫过一排积木时不会闪个不停；离开/点击/拖拽/滚动/重绘立刻收起。
+        const BLOCK_TIP_DELAY = 350;
+        const blockTipEl = document.getElementById('blockTooltip');
+        let blockTipTimer = null;
+        let blockTipAnchor = null;
+        let blockTipPoint = null;   // 触发时的鼠标坐标；没有（键盘高亮行）则退回按锚点定位
+
+        function hideBlockTip() {
+            if (blockTipTimer) { clearTimeout(blockTipTimer); blockTipTimer = null; }
+            blockTipAnchor = null;
+            blockTipPoint = null;
+            if (blockTipEl) blockTipEl.classList.remove('show');
+        }
+
+        function positionBlockTip(anchor, point) {
+            const margin = 8, offX = 12, offY = 18;
+            const w = blockTipEl.offsetWidth;
+            const h = blockTipEl.offsetHeight;
+            const vw = window.innerWidth, vh = window.innerHeight;
+            let left, top;
+            if (point) {
+                // 类似原生 title：贴着鼠标右下方弹出，靠边时翻到左侧 / 上方
+                left = point.x + offX;
+                top = point.y + offY;
+                if (left + w > vw - margin) left = point.x - w - offX;
+                if (top + h > vh - margin) top = point.y - h - offY;
+            } else {
+                // 没有鼠标坐标（Ctrl+/ 浮层键盘切换高亮行）：贴在锚点下方
+                const r = anchor.getBoundingClientRect();
+                left = r.left + offX;
+                top = r.bottom + 4;
+                if (left + w > vw - margin) left = vw - w - margin;
+                if (top + h > vh - margin) top = r.top - h - 4;
+            }
+            left = Math.max(margin, Math.min(left, vw - w - margin));
+            top = Math.max(margin, Math.min(top, vh - h - margin));
+            blockTipEl.style.left = Math.round(left) + 'px';
+            blockTipEl.style.top = Math.round(top) + 'px';
+        }
+
+        function showBlockTip(anchor, text) {
+            if (!blockTipEl || !text || blockTipAnchor !== anchor) return;
+            blockTipEl.textContent = text;
+            blockTipEl.classList.add('show');
+            positionBlockTip(anchor, blockTipPoint);
+        }
+
+        function scheduleBlockTip(anchor, text, point) {
+            hideBlockTip();
+            if (!blockTipEl || !text) return;
+            blockTipAnchor = anchor;
+            blockTipPoint = point || null;
+            blockTipTimer = setTimeout(() => {
+                blockTipTimer = null;
+                showBlockTip(anchor, text);
+            }, BLOCK_TIP_DELAY);
+        }
+
+        // 积木选择浮层（Ctrl+/）：当前高亮行若有说明，同样弹提示（键盘上下移动也会跟随）。
+        // 同一行已在等待时不重置计时器，避免鼠标 mouseenter 触发的两次调用把延迟拉长。
+        let blockPickerPointer = null;   // 鼠标悬停行时的坐标；键盘/输入重绘后清空
+        function schedulePickerActiveTip() {
+            const active = blockPickerList.querySelector('.block-picker-item.active');
+            const item = blockPickerState.items[blockPickerState.activeIndex];
+            if (!active || !item || !item.desc) { hideBlockTip(); return; }
+            if (blockTipAnchor === active && blockTipTimer) return;
+            scheduleBlockTip(active, item.desc, blockPickerPointer);
+        }
+
+        blocksScroll.addEventListener('scroll', hideBlockTip, { passive: true });
+        window.addEventListener('blur', hideBlockTip);
+        window.addEventListener('resize', hideBlockTip);
+
         function buildBlockElement(cat, sub, item) {
             const div = document.createElement('div');
             div.className = 'block';
@@ -9150,7 +9311,15 @@ TODO: replace this sample with your own notes.
 
                 div.appendChild(modeWrap);
 
+                // 悬停提示：只对有 desc / desc_i18n 的积木挂监听（没说明的积木零开销）
+                const tipText = getBlockDesc(item);
+                if (tipText) {
+                    div.addEventListener('mouseenter', (e) => scheduleBlockTip(div, tipText, { x: e.clientX, y: e.clientY }));
+                    div.addEventListener('mouseleave', hideBlockTip);
+                }
+
                 div.addEventListener('click', (e) => {
+                    hideBlockTip();
                     // 触摸拖拽/长按结束后浏览器可能补一个 click，抑制掉，避免误插入
                     if (suppressTapClick) {
                         suppressTapClick = false;
@@ -9166,6 +9335,7 @@ TODO: replace this sample with your own notes.
                 div.addEventListener('touchstart', (e) => {
                     if (e.touches.length !== 1) return;
                     if (e.target.closest('input, button')) return;
+                    hideBlockTip();
                     const t = e.touches[0];
                     touchLongPressFired = false;
                     touchDrag = {
@@ -9247,6 +9417,7 @@ TODO: replace this sample with your own notes.
                 }, { passive: true });
 
                 div.addEventListener('dragstart', (e) => {
+                    hideBlockTip();
                     e.dataTransfer.setData('text/plain', JSON.stringify({
                         code: item.code,
                         mode: item.mode
@@ -9262,6 +9433,7 @@ TODO: replace this sample with your own notes.
                     e.preventDefault();
                     // 移动端长按已处理过，Android 可能再补一次 contextmenu
                     if (Date.now() - lastLongPressTime < 600) return;
+                    hideBlockTip();
                     openBlockEditor(cat, sub, item);
                 });
             }
@@ -9287,6 +9459,7 @@ TODO: replace this sample with your own notes.
             if (touchDrag) { clearTimeout(touchDrag.timer); touchDrag = null; }
             touchLongPressFired = false;
             hideDragPreview();
+            hideBlockTip();
             blocksScroll.innerHTML = '';
             BLOCKS.forEach(cat => {
                 const catEl = document.createElement('div');
@@ -9430,13 +9603,19 @@ TODO: replace this sample with your own notes.
         // ==================== 积木编辑弹窗 ====================
         function openBlockEditor(cat, sub, item) {
             if (blockPickerState.visible) hideBlockPicker(false);
-            editingBlock = { catId: cat.id, sub, blockId: item.id };
+            hideBlockTip();
+            // 功能说明：显示当前界面语言实际生效的那一路文案，并记下来源，
+            // 保存时写回同一路（有当前语言翻译就改 desc_i18n[lang]，否则改 desc）。
+            const descI18n = (item.desc_i18n && typeof item.desc_i18n === 'object') ? item.desc_i18n : null;
+            const hasLangDesc = !!(descI18n && typeof descI18n[currentLang] === 'string' && descI18n[currentLang]);
+            editingBlock = { catId: cat.id, sub, blockId: item.id, descSource: hasLangDesc ? 'i18n' : 'main' };
             configCode.value = item.code;
             // 标题：只有用户自定义过才回填。若 label 就是默认值（等于代码首行），
             // 留空，这样不改就直接保存 = 重新按当前代码首行生成默认标题。
             const defaultLabel = renderCode(item.code.split('\n')[0]);
             const hasCustomLabel = !!item.label && renderCode(item.label) !== defaultLabel;
             configLabel.value = hasCustomLabel ? item.label : '';
+            configDesc.value = getBlockDesc(item);
             // 图标：下拉列表里有就选中，否则（自定义图标名）放进自由输入框
             const icon = item.icon || 'cube';
             const inList = Array.from(configIconSelect.options).some(o => o.value === icon);
@@ -9468,6 +9647,7 @@ TODO: replace this sample with your own notes.
             if (!icon) icon = configIconSelect.value;
             icon = icon.replace(/^fa-/, '');
             item.icon = icon || 'cube';
+            setBlockDesc(item, configDesc.value, editingBlock.descSource);
             saveToStorage();
             renderBlocksPanel();
             blockConfigModal.classList.remove('show');
@@ -9536,13 +9716,17 @@ TODO: replace this sample with your own notes.
 
             if (!cat.subgroups[sub]) cat.subgroups[sub] = [];
 
-            cat.subgroups[sub].unshift({
+            const newItem = {
                 id: genId('custom'),
                 icon: v.icon || 'cube',
                 label: String(v.label || '').trim() || code.split('\n')[0],
                 code: code,
                 mode: normalizeMode(v.mode)
-            });
+            };
+            // 功能说明可选：空串不写字段，旧数据格式保持一致
+            const desc = String(v.desc || '').trim();
+            if (desc) newItem.desc = desc;
+            cat.subgroups[sub].unshift(newItem);
 
             lastUsedCategoryId = cat.id;
             saveToStorage();
@@ -9609,6 +9793,7 @@ TODO: replace this sample with your own notes.
             const selected = selStart !== selEnd ? codeInput.value.substring(selStart, selEnd) : '';
             addBlockCode.value = selected;
             addBlockLabel.value = '';
+            addBlockDesc.value = '';
             addBlockIconSelect.value = 'cube';
             addBlockIconInput.value = '';
             addBlockCustomSub.value = '';
@@ -9633,6 +9818,7 @@ TODO: replace this sample with your own notes.
                 catId: addingBlockTo ? addingBlockTo.catId : null,
                 code: addBlockCode.value,
                 label: addBlockLabel.value,
+                desc: addBlockDesc.value,
                 icon: readBlockIcon(addBlockIconSelect, addBlockIconInput),
                 sub: sub ? sub.value : 'none',
                 customSub: addBlockCustomSub.value,
@@ -9666,6 +9852,7 @@ TODO: replace this sample with your own notes.
         const quickAddBlockModal = document.getElementById('quickAddBlockModal');
         const quickAddCode = document.getElementById('quickAddCode');
         const quickAddLabel = document.getElementById('quickAddLabel');
+        const quickAddDesc = document.getElementById('quickAddDesc');
         const quickAddCategorySelect = document.getElementById('quickAddCategorySelect');
         const quickAddIconSelect = document.getElementById('quickAddIconSelect');
         const quickAddIconInput = document.getElementById('quickAddIconInput');
@@ -9714,6 +9901,7 @@ TODO: replace this sample with your own notes.
 
             quickAddCode.value = text || '';
             quickAddLabel.value = '';          // 描述留空，保存时自动取代码第一行
+            quickAddDesc.value = '';
             quickAddCustomSub.value = '';
             if (quickAddIconSelect) quickAddIconSelect.value = 'cube';
             if (quickAddIconInput) quickAddIconInput.value = '';
@@ -9739,6 +9927,7 @@ TODO: replace this sample with your own notes.
             quickAddBlockModal.classList.remove('show');
             quickAddCode.value = '';
             quickAddLabel.value = '';
+            quickAddDesc.value = '';
             quickAddCustomSub.value = '';
             if (quickAddIconInput) quickAddIconInput.value = '';
         }
@@ -9751,6 +9940,7 @@ TODO: replace this sample with your own notes.
                 catId: quickAddCategorySelect ? quickAddCategorySelect.value : null,
                 code: quickAddCode.value,
                 label: quickAddLabel.value,
+                desc: quickAddDesc.value,
                 icon: readBlockIcon(quickAddIconSelect, quickAddIconInput),
                 sub: sub ? sub.value : 'none',
                 customSub: quickAddCustomSub.value,
@@ -10079,6 +10269,8 @@ TODO: replace this sample with your own notes.
                             code: item.code,          // 原始模板
                             mode: normalizeMode(item.mode),
                             icon: item.icon || 'cube',
+                            // 功能说明（当前界面语言生效的那一路），浮层悬停/高亮时弹提示
+                            desc: getBlockDesc(item),
                             // 存显示名（跟着界面语言走），列表直接展示
                             category: getCategoryDisplayName(cat),
                             searchText: label.toLowerCase()
@@ -10128,6 +10320,8 @@ TODO: replace this sample with your own notes.
         // ---- 列表渲染 ----
         function renderBlockPickerList() {
             const items = blockPickerState.items;
+            hideBlockTip();   // 重绘会换掉所有行，旧提示（可能挂在已移除的行上）先收起
+            blockPickerPointer = null;   // 重绘后没有「当前鼠标位置」概念，退回按高亮行定位
             blockPickerList.innerHTML = '';
 
             if (items.length === 0) {
@@ -10172,10 +10366,12 @@ TODO: replace this sample with your own notes.
                 modeEl.title = item.mode === MODE_EXP ? t('modeExpTitle') : t('modeLineTitle');
                 row.appendChild(modeEl);
 
-                row.addEventListener('mouseenter', () => {
+                row.addEventListener('mouseenter', (e) => {
+                    blockPickerPointer = { x: e.clientX, y: e.clientY };
                     blockPickerState.activeIndex = idx;
                     updateBlockPickerActive();
                 });
+                row.addEventListener('mouseleave', hideBlockTip);
                 row.addEventListener('mousedown', (e) => e.preventDefault());  // 防止筛选框失焦
                 row.addEventListener('click', () => acceptBlockFromPicker(item));
 
@@ -10184,12 +10380,15 @@ TODO: replace this sample with your own notes.
 
             blockPickerCount.textContent = t('pickerCount', { n: items.length });
             scrollPickerActiveIntoView();
+            // 高亮行（默认第一行 / 键盘移动后）有说明时也弹提示
+            schedulePickerActiveTip();
         }
 
         function updateBlockPickerActive() {
             const rows = blockPickerList.querySelectorAll('.block-picker-item');
             rows.forEach((row, i) => row.classList.toggle('active', i === blockPickerState.activeIndex));
             scrollPickerActiveIntoView();
+            schedulePickerActiveTip();
         }
 
         function scrollPickerActiveIntoView() {
@@ -10308,6 +10507,7 @@ TODO: replace this sample with your own notes.
         }
 
         function hideBlockPicker(restoreFocus) {
+            hideBlockTip();
             if (!blockPickerState.visible) return;
             if (restoreFocus === undefined) restoreFocus = true;
             blockPickerState.visible = false;
@@ -10368,6 +10568,7 @@ TODO: replace this sample with your own notes.
             if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 if (len) {
+                    blockPickerPointer = null;   // 键盘切换：提示改按高亮行定位
                     blockPickerState.activeIndex = (blockPickerState.activeIndex + 1) % len;
                     updateBlockPickerActive();
                 }
@@ -10376,6 +10577,7 @@ TODO: replace this sample with your own notes.
             if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 if (len) {
+                    blockPickerPointer = null;
                     blockPickerState.activeIndex = (blockPickerState.activeIndex - 1 + len) % len;
                     updateBlockPickerActive();
                 }
