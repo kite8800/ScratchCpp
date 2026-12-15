@@ -644,6 +644,8 @@ body{padding-bottom:120px}
           <option value="zh">只读中文</option>
           <option value="en-zh">英文 → 中文</option>
           <option value="zh-en">中文 → 英文</option>
+          <option value="en-zh-split">英文 → 中文（拆）</option>
+          <option value="zh-en-split">中文 → 英文（拆）</option>
         </select>
       </label>
       <button class="sw primary" id="parseBtn">✂️ 识别并断句</button>
@@ -1454,7 +1456,7 @@ function vpSampleLine(lang){
        : p==="female" ? "Hi! I am Alex. Let's read together."
        : "Hello! Let's read a story.";
 }
-function vpLang(){ return (state.langMode==="zh"||state.langMode==="zh-en") ? "zh" : "en"; }
+function vpLang(){ var m=baseMode(state.langMode); return (m==="zh"||m==="zh-en") ? "zh" : "en"; }
 function vpSavedVoiceURI(pref){
   var c=voiceCfg()[pref]||{};
   return (pref!=="auto" && c.voiceURI) ? c.voiceURI : "";
@@ -1912,7 +1914,32 @@ function markVocab(text, lang){
 /* =========================================================
    渲染（原样）
    ========================================================= */
+/* 朗读模式「拆」：英文/中文各自成为独立可点块。
+   只作用于展示与播放序列，不改 parseText 的原始配对结果（打印/导出不受影响）。 */
+function isSplitMode(mode){ return mode==="en-zh-split" || mode==="zh-en-split"; }
+function baseMode(mode){
+  if(mode==="en-zh-split") return "en-zh";
+  if(mode==="zh-en-split") return "zh-en";
+  return mode;
+}
+function displayItems(result){
+  var items=(result&&result.items)||[];
+  if(!isSplitMode(state.langMode)) return items;
+  var zhFirst=state.langMode==="zh-en-split", out=[];
+  items.forEach(function(s){
+    var pair=zhFirst ? [["zh",s.zh],["en",s.en]] : [["en",s.en],["zh",s.zh]];
+    var first=true;
+    pair.forEach(function(p){
+      if(p[1] && p[1].trim()){
+        out.push({en:p[0]==="en"?p[1]:"", zh:p[0]==="zh"?p[1]:"", head:first?(s.head||""):""});
+        first=false;
+      }
+    });
+  });
+  return out;
+}
 function firstLangByMode(mode){
+  mode=baseMode(mode);
   if(mode==="zh" || mode==="zh-en") return "zh";
   return "en";
 }
@@ -1954,7 +1981,7 @@ function playVocabSeq(i, autoNext){
   $("#playBtn").textContent="⏸ 暂停"; $("#playBtn").classList.add("on");
   $$(".sent").forEach(function(el){el.classList.remove("active");});
   highlightVocab(i);
-  var v=currentVocab[i], rate=player.rate, mode=state.langMode;
+  var v=currentVocab[i], rate=player.rate, mode=baseMode(state.langMode); /* 拆模式词表按对应顺序读，不拆词条 */
   var en=v.en||"", zh=v.zh||"";
   var next=function(){
     if(!player.playing) return;
@@ -2081,8 +2108,8 @@ function splitArticles(raw){
   }).filter(function(a){return a.result.items.length||(a.result.vocab&&a.result.vocab.length);});
 }
 function artSentencesHTML(result){
-  var first=firstLangByMode(state.langMode),html="";
-  html+=result.items.map(function(s,i){
+  var first=firstLangByMode(state.langMode),html="",items=displayItems(result);
+  html+=items.map(function(s,i){
     var mainText,altText,mainLang,altLang;
     if(first==="zh"){ mainText=s.zh||"";mainLang="zh";altText=s.en||"";altLang="en"; }
     else{ mainText=s.en||"";mainLang="en";altText=s.zh||"";altLang="zh"; }
@@ -2103,7 +2130,7 @@ function artHeadHTML(art,i){
       '<span class="bi bi-open">'+ART_SVG.bookOpen+'</span>'+
       '<span class="bi bi-closed">'+ART_SVG.book+'</span>'+
     '</button>'+
-    '<span class="t-name">'+esc(art.title)+'</span><span class="t-count"> · '+art.result.items.length+' 句</span></h2>'+
+    '<span class="t-name">'+esc(art.title)+'</span><span class="t-count"> · '+displayItems(art.result).length+' 句</span></h2>'+
     '<div class="head-icons">'+tools+'</div></div>';
 }
 function renderVocabBlockFor(art,box){
@@ -2114,8 +2141,9 @@ function setActiveArt(i){
   if(!articles[i]) return;
   if(activeArt&&activeArt.el) activeArt.el.classList.remove("cur");
   activeArt=articles[i]; activeArt.el.classList.add("cur");
-  currentSentences=activeArt.result.items; currentVocab=activeArt.result.vocab||[];
-  player.current=activeArt.current||0; player.vocabCurrent=activeArt.vocabCurrent||0;
+  currentSentences=displayItems(activeArt.result); currentVocab=activeArt.result.vocab||[];
+  /* 拆/合切换后句数变化：夹到合法范围，避免进度越界 */
+  player.current=Math.min(activeArt.current||0, Math.max(0,currentSentences.length-1)); player.vocabCurrent=activeArt.vocabCurrent||0;
   player.focus=activeArt.focus||"sent";
   updateProgress();
 }
@@ -2233,7 +2261,7 @@ function doPrintArt(idx){
   window.addEventListener("afterprint",done); setTimeout(done,3000);
 }
 function renderSentences(result){
-  currentSentences=result.items;
+  currentSentences=displayItems(result);
   player.current=0;
   player.vocabCurrent=0; player.focus="sent";
   player.continuous=false; /* 新会话：连播意图清零 */
@@ -2242,7 +2270,7 @@ function renderSentences(result){
   var first = firstLangByMode(state.langMode);
 
   var html="";
-  html+=result.items.map(function(s,i){
+  html+=currentSentences.map(function(s,i){
     /* 显式追踪语言：标注按真实语言走，main/alt 互换时语言也跟着换 */
     var mainText, altText, mainLang, altLang;
     if(first==="zh"){
@@ -2265,7 +2293,7 @@ function renderSentences(result){
   $("#readerBody").innerHTML=html;
   renderVocabBlock();
   $("#reader").hidden=false;
-  $("#readerTitle").textContent="📖 阅读 · "+result.items.length+" 句";
+  $("#readerTitle").textContent="📖 阅读 · "+currentSentences.length+" 句";
   updateProgress();
 }
 function updateProgress(){
@@ -2343,6 +2371,14 @@ function playSentence(idx, autoNext){
     else if(autoNext && state.vocabList && currentVocab.length) playVocabAfterStory(); /* 文章读完续读单词表 */
     else stopPlayback();
   };
+
+  /* 拆模式：每块只有一种语言，点哪块就只读哪块（连播按拆后顺序走） */
+  if(isSplitMode(mode)){
+    var text=enText||zhText;
+    if(!text){ goNext(); return; }
+    speakOne(text, enText?"en":"zh", rate, goNext);
+    return;
+  }
 
   if(mode==="en"){
     if(!enText){ goNext(); return; }
@@ -2783,7 +2819,8 @@ function bind(){
     var resumeFocus = player.focus;
     stopPlayback();
 
-    var lang = (state.langMode==="zh" || state.langMode==="zh-en") ? "zh" : "en";
+    var lm = baseMode(state.langMode);
+    var lang = (lm==="zh" || lm==="zh-en") ? "zh" : "en";
     var line = "";
     if(lang==="zh"){
       line = next==="male" ? "你好，我是 Steve。我们一起读故事吧。"
