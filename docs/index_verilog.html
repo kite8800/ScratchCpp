@@ -7982,9 +7982,12 @@ TODO: replace this sample with your own notes.
         }
 
         /** 视图偏移 → 文档偏移。isEnd=true 时行首边界取上一可见行行尾（不跨过隐藏行） */
-        function foldViewOffsetToDoc(off, isEnd) {
+        function foldViewOffsetToDoc(off, isEnd, viewText) {
             if (!foldViewLines) return off;
-            const vStarts = ensureLineStarts(foldRawValue());
+            // 默认用当前 textarea 文本；但 foldApplyViewEdit 传入的偏移来自编辑前的视图，
+            // 必须显式传 oldView，否则行尾删除会让边界落到“新视图的下一行行首”，
+            // 再被 isEnd 误判成上一可见行的文档行尾，从而跨过隐藏行并清空折叠。
+            const vStarts = ensureLineStarts(viewText === undefined ? foldRawValue() : viewText);
             let k = lineIndexOfOffset(vStarts, off);
             if (k >= foldViewLines.length) k = foldViewLines.length - 1;
             const col = off - vStarts[k];
@@ -8077,7 +8080,7 @@ TODO: replace this sample with your own notes.
         }
 
         /** 视图文本变化（输入 / 程序化写入）→ 映射回文档 → 重算并（必要时）重建视图 */
-        function foldApplyViewEdit(newView) {
+        function foldApplyViewEdit(newView, caretHint) {
             const oldView = foldLastView;
             if (newView === oldView) return;
             if (!foldViewLines) {
@@ -8095,13 +8098,25 @@ TODO: replace this sample with your own notes.
             while (p < maxP && oldView.charCodeAt(p) === newView.charCodeAt(p)) p++;
             let s = 0;
             while (s < maxP - p && oldView.charCodeAt(oldLen - 1 - s) === newView.charCodeAt(newLen - 1 - s)) s++;
-            const oldEnd = oldLen - s;
-            const newSeg = newView.slice(p, newLen - s);
+            let oldEnd = oldLen - s;
+            let newSeg = newView.slice(p, newLen - s);
+
+            // 程序化插入（Enter / Tab / 插入积木等）会先写 codeInput.value，
+            // 此时 selectionStart 还是插入前的光标。插入 \n 时 diff 会把新插入的
+            // 换行和原换行对齐，导致 p 落到下一可见行行首，映射时跨过隐藏行。
+            // 若改动确实围绕原光标，就用光标位置作为插入点，避免 diff 歧义。
+            if (caretHint !== undefined && caretHint !== null && foldViewLines &&
+                newLen > oldLen && caretHint >= 0 && caretHint <= oldLen &&
+                oldEnd <= caretHint + 1 && p >= caretHint && p <= caretHint + (newLen - oldLen)) {
+                p = caretHint;
+                oldEnd = caretHint;
+                newSeg = newView.slice(caretHint, caretHint + (newLen - oldLen));
+            }
 
             const oldDocStarts = ensureFoldDocStarts();
             const oldLineCount = oldDocStarts.length;
-            const docStart = foldViewOffsetToDoc(p, false);
-            const docEnd = foldViewOffsetToDoc(oldEnd, true);
+            const docStart = foldViewOffsetToDoc(p, false, oldView);
+            const docEnd = foldViewOffsetToDoc(oldEnd, true, oldView);
             const startLine = lineIndexOfOffset(oldDocStarts, docStart);
             const atLineStart = docStart === oldDocStarts[startLine];
 
@@ -8168,7 +8183,7 @@ TODO: replace this sample with your own notes.
         Object.defineProperty(codeInput, 'value', {
             configurable: true,
             get() { return foldValueDesc.get.call(this); },
-            set(v) { foldApplyViewEdit(String(v)); }
+            set(v) { foldApplyViewEdit(String(v), this.selectionStart); }
         });
 
         /** 展开全部折叠（切语言 / 重排全文 / 撤销恢复前用） */
