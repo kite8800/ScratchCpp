@@ -686,6 +686,8 @@ if (__bootError) {
             --active-soft-bg: rgba(108, 92, 231, 0.22);
             --heading: #a29bfe;
             --success: #00b894;
+            --compact-1: #3498db;
+            --compact-2: #e91e63;
 
             /* 危险色 */
             --danger: #ff7675;
@@ -793,6 +795,8 @@ if (__bootError) {
             --active-soft-bg: rgba(0, 0, 255, 0.10);
             --heading: #a020f0;
             --success: #228b22;
+            --compact-1: #3498db;
+            --compact-2: #e91e63;
 
             --danger: #b22222;
             --danger-text: #8b1a1a;
@@ -1111,12 +1115,13 @@ if (__bootError) {
         body.ultra-compact-toolbar #compactToggleBtn.compact-mode-auto.active:hover svg.icon {
             color: inherit;
         }
+        /* 手动档位配色：全模式绿 / 精简蓝 / 超精简粉；自动适配保持普通按钮色。 */
         body #compactToggleBtn.compact-mode-full { background: var(--success); color: #fff; border-color: var(--success); }
-        body #compactToggleBtn.compact-mode-compact { background: var(--accent); color: #fff; border-color: var(--accent-light); }
-        body #compactToggleBtn.compact-mode-ultra { background: var(--danger); color: #fff; border-color: var(--danger); }
+        body #compactToggleBtn.compact-mode-compact { background: var(--compact-1); color: #fff; border-color: var(--compact-1); }
+        body #compactToggleBtn.compact-mode-ultra { background: var(--compact-2); color: #fff; border-color: var(--compact-2); }
         body #compactToggleBtn.compact-mode-full:hover { background: var(--success); }
-        body #compactToggleBtn.compact-mode-compact:hover { background: var(--accent); }
-        body #compactToggleBtn.compact-mode-ultra:hover { background: var(--danger); }
+        body #compactToggleBtn.compact-mode-compact:hover { background: var(--compact-1); }
+        body #compactToggleBtn.compact-mode-ultra:hover { background: var(--compact-2); }
 
         /* 超精简的三个下拉菜单（共用样式；fixed + 视口坐标，
            因为触发按钮在第二行、菜单 DOM 在第一行，用 absolute 会算错基准） */
@@ -1616,18 +1621,18 @@ if (__bootError) {
             padding: 3px 5px;
             flex-shrink: 0;
         }
-        /* 手机窄屏 + 超精简：编辑器头部太窄，+ / − / = 三个按钮收进一个字体菜单 */
+        /* 超精简模式统一把字号与折叠操作收进菜单：只按模式判断，不再按视口宽度判断。 */
         #fontMenuBtn { display: none; }
         #foldActionsMenuBtn { display: none; }
+        body.ultra-compact-toolbar #fontIncBtn,
+        body.ultra-compact-toolbar #fontDecBtn,
+        body.ultra-compact-toolbar #fontResetBtn { display: none; }
+        body.ultra-compact-toolbar #fontMenuBtn { display: inline-flex; }
+        /* 全部折叠 / 全部展开 也收进同一个头部菜单区 */
+        body.ultra-compact-toolbar #foldAllBtn,
+        body.ultra-compact-toolbar #unfoldAllBtn { display: none; }
+        body.ultra-compact-toolbar #foldActionsMenuBtn { display: inline-flex; }
         @media (max-width: 480px) {
-            body.ultra-compact-toolbar #fontIncBtn,
-            body.ultra-compact-toolbar #fontDecBtn,
-            body.ultra-compact-toolbar #fontResetBtn { display: none; }
-            body.ultra-compact-toolbar #fontMenuBtn { display: inline-flex; }
-            /* 全部折叠 / 全部展开 也收进同一个头部菜单区 */
-            body.ultra-compact-toolbar #foldAllBtn,
-            body.ultra-compact-toolbar #unfoldAllBtn { display: none; }
-            body.ultra-compact-toolbar #foldActionsMenuBtn { display: inline-flex; }
             /* 320px 最窄屏：自动填入开关让位给折叠菜单，保证头部仍单行 */
             body.ultra-compact-toolbar #autoFillBtn { display: none; }
             /* 头部收紧一档：省出约 12px，320px 宽也能保持单行 */
@@ -13707,7 +13712,7 @@ TODO: replace this sample with your own notes.
         // 自动模式：电脑(>820px)=全模式；折叠屏展开(481~820px)=精简；手机(≤480px)=超精简。
         const COMPACT_KEY = 'compact-toolbar-v1';
         const COMPACT_AUTO = -1;
-        const COMPACT_ORDER = [COMPACT_AUTO, 1, 2, 0];   // 点击循环：自动 → 精简 → 超精简 → 全 → 自动
+        const COMPACT_ORDER = [COMPACT_AUTO, 1, 2, 0];   // 点击循环：自动 → 精简 → 超精简 → 全展开 → 自动
         let compactLevel = COMPACT_AUTO;
         let appliedCompactLevel = null;                  // 当前实际套用的档位（自动模式下随视口变化）
         // 进入超精简时记下积木栏原状态，退出时还原（超精简是「默认收起」，不改用户偏好）
