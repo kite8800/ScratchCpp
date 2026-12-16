@@ -14,70 +14,110 @@
           "icon": "comment",
           "label": "// comment",
           "code": "// ",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Write a single-line Verilog comment.",
+          "desc_i18n": {
+            "zh": "写一行 Verilog 单行注释。"
+          }
         },
         {
           "id": "v-comment-block",
           "icon": "comment",
           "label": "/* comment */",
           "code": "/*  */",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Write a block comment spanning multiple lines.",
+          "desc_i18n": {
+            "zh": "写一段可跨多行的块注释。"
+          }
         },
         {
           "id": "v-timescale",
           "icon": "hashtag",
           "label": "`timescale 1ns/1ps",
           "code": "`timescale 1ns/1ps",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Set simulation time unit to 1ns and precision to 1ps.",
+          "desc_i18n": {
+            "zh": "设置仿真时间单位为 1ns、精度为 1ps。"
+          }
         },
         {
           "id": "v-timescale-ps-ps",
           "icon": "hashtag",
           "label": "`timescale 1ps/1ps",
           "code": "`timescale 1ps/1ps",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Set simulation time unit and precision both to 1ps.",
+          "desc_i18n": {
+            "zh": "把仿真时间单位与精度都设为 1ps。"
+          }
         },
         {
           "id": "v-timescale-ps-fs",
           "icon": "hashtag",
           "label": "`timescale 1ps/1fs",
           "code": "`timescale 1ps/1fs",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Set simulation time unit to 1ps and precision to 1fs.",
+          "desc_i18n": {
+            "zh": "设置仿真时间单位为 1ps、精度为 1fs。"
+          }
         },
         {
           "id": "v-define",
           "icon": "hashtag",
           "label": "`define MAX 100",
           "code": "`define MAX 100",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Define a text macro MAX with value 100.",
+          "desc_i18n": {
+            "zh": "定义文本宏 MAX，值为 100。"
+          }
         },
         {
           "id": "v-include",
           "icon": "hashtag",
           "label": "`include \"disciplines.vams\"",
           "code": "`include \"disciplines.vams\"",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Include the Verilog-AMS disciplines definitions file.",
+          "desc_i18n": {
+            "zh": "包含 Verilog-AMS 的 disciplines 定义文件。"
+          }
         },
         {
           "id": "v-ifdef",
           "icon": "code-branch",
           "label": "`ifdef DEBUG",
           "code": "`ifdef DEBUG\n   \n`endif",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Compile the enclosed code only when DEBUG is defined.",
+          "desc_i18n": {
+            "zh": "仅当定义了 DEBUG 宏时才编译其中代码。"
+          }
         },
         {
           "id": "v-ifndef",
           "icon": "code-branch",
           "label": "`ifndef HEADER_VH",
           "code": "`ifndef HEADER_VH\n`define HEADER_VH\n\n`endif",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Header guard: skip the enclosed code if HEADER_VH is already defined, otherwise define it.",
+          "desc_i18n": {
+            "zh": "头文件保护：若已定义 HEADER_VH 则跳过，否则定义它。"
+          }
         },
         {
           "id": "v-default-discipline",
           "icon": "bolt",
           "label": "`default_discipline electrical",
           "code": "`default_discipline electrical",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Set electrical as the default discipline for nets and ports.",
+          "desc_i18n": {
+            "zh": "把 electrical 设为线网与端口的默认 discipline。"
+          }
         }
       ]
     }
@@ -97,21 +137,33 @@
           "icon": "cube",
           "label": "module foo; ... endmodule",
           "code": "module foo;\n   \nendmodule",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare an empty module foo ... endmodule skeleton.",
+          "desc_i18n": {
+            "zh": "声明一个空的 module foo ... endmodule 骨架。"
+          }
         },
         {
           "id": "v-module-ports",
           "icon": "cube",
           "label": "module foo (ANSI)",
           "code": "module foo (\n   input  wire a,\n   input  wire b,\n   output wire y\n);\n   \nendmodule",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a module with ANSI-style wire ports a, b and y.",
+          "desc_i18n": {
+            "zh": "声明带 ANSI 风格 wire 端口 a、b、y 的模块。"
+          }
         },
         {
           "id": "v-module-95",
           "icon": "cube",
           "label": "module foo (Verilog-95)",
           "code": "module foo (a, b, y);\n   input  a;\n   input  b;\n   output y;\n   \nendmodule",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a module using Verilog-95 style port list and separate direction declarations.",
+          "desc_i18n": {
+            "zh": "用 Verilog-95 风格端口列表与独立方向声明定义模块。"
+          }
         }
       ],
       "v": [
@@ -120,49 +172,77 @@
           "icon": "arrow-right",
           "label": "input  wire a;",
           "code": "input  wire a;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare an input wire port named a.",
+          "desc_i18n": {
+            "zh": "声明一个名为 a 的输入 wire 端口。"
+          }
         },
         {
           "id": "v-port-output",
           "icon": "sign-out-alt",
           "label": "output wire y;",
           "code": "output wire y;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare an output wire port named y.",
+          "desc_i18n": {
+            "zh": "声明一个名为 y 的输出 wire 端口。"
+          }
         },
         {
           "id": "v-port-inout",
           "icon": "location-arrow",
           "label": "inout  wire io;",
           "code": "inout  wire io;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a bidirectional inout wire port named io.",
+          "desc_i18n": {
+            "zh": "声明一个名为 io 的双向 inout wire 端口。"
+          }
         },
         {
           "id": "v-decl-reg",
           "icon": "database",
           "label": "reg [7:0] r;",
           "code": "reg [7:0] r;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare an 8-bit register r that can hold values in procedural blocks.",
+          "desc_i18n": {
+            "zh": "声明 8 位 reg 变量 r，可在过程块中赋值。"
+          }
         },
         {
           "id": "v-decl-wire",
           "icon": "link",
           "label": "wire [7:0] w;",
           "code": "wire [7:0] w;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare an 8-bit wire w driven by continuous assignment or ports.",
+          "desc_i18n": {
+            "zh": "声明 8 位 wire 线网 w，由连续赋值或端口驱动。"
+          }
         },
         {
           "id": "v-parameter",
           "icon": "equals",
           "label": "parameter WIDTH = 8;",
           "code": "parameter WIDTH = 8;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a module parameter WIDTH with default value 8.",
+          "desc_i18n": {
+            "zh": "声明模块参数 WIDTH，默认值为 8。"
+          }
         },
         {
           "id": "v-localparam",
           "icon": "equals",
           "label": "localparam N = 4;",
           "code": "localparam N = 4;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a local constant N = 4 that cannot be overridden.",
+          "desc_i18n": {
+            "zh": "声明不可被覆盖的局部常量 N = 4。"
+          }
         }
       ],
       "va": [
@@ -171,28 +251,44 @@
           "icon": "bolt",
           "label": "electrical n1;",
           "code": "electrical n1;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare an electrical net n1 for analog nodes.",
+          "desc_i18n": {
+            "zh": "声明模拟节点用的 electrical 线网 n1。"
+          }
         },
         {
           "id": "va-wreal",
           "icon": "wave-square",
           "label": "wreal v1;",
           "code": "wreal v1;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a wreal net v1 that carries real-valued signals.",
+          "desc_i18n": {
+            "zh": "声明可承载实数值信号的 wreal 线网 v1。"
+          }
         },
         {
           "id": "va-ground",
           "icon": "arrow-down",
           "label": "ground gnd;",
           "code": "ground gnd;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a ground node gnd as the analog reference.",
+          "desc_i18n": {
+            "zh": "声明模拟参考地节点 gnd。"
+          }
         },
         {
           "id": "va-branch",
           "icon": "code-branch",
           "label": "branch (p, n) br;",
           "code": "branch (p, n) br;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Declare a branch between nodes p and n for analog flow access.",
+          "desc_i18n": {
+            "zh": "声明节点 p 与 n 之间的支路，用于模拟电流访问。"
+          }
         }
       ]
     }
@@ -212,70 +308,110 @@
           "icon": "bolt",
           "label": "always @(posedge clk) begin ... end",
           "code": "always @(posedge clk) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block on every rising edge of clk.",
+          "desc_i18n": {
+            "zh": "在每个 clk 上升沿执行该块（时序逻辑）。"
+          }
         },
         {
           "id": "v-always-negedge",
           "icon": "bolt",
           "label": "always @(negedge clk) begin ... end",
           "code": "always @(negedge clk) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block on every falling edge of clk.",
+          "desc_i18n": {
+            "zh": "在每个 clk 下降沿执行该块。"
+          }
         },
         {
           "id": "v-always-star",
           "icon": "bolt",
           "label": "always @(*) begin ... end",
           "code": "always @(*) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block whenever any signal read inside it changes (combinational).",
+          "desc_i18n": {
+            "zh": "当块内读取的任意信号变化时执行（组合逻辑）。"
+          }
         },
         {
           "id": "v-always-sens",
           "icon": "bolt",
           "label": "always @(a or b) begin ... end",
           "code": "always @(a or b) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block whenever a or b changes.",
+          "desc_i18n": {
+            "zh": "当 a 或 b 变化时执行该块。"
+          }
         },
         {
           "id": "v-initial",
           "icon": "play",
           "label": "initial begin ... end",
           "code": "initial begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block once at simulation time zero.",
+          "desc_i18n": {
+            "zh": "在仿真时刻 0 执行一次该块。"
+          }
         },
         {
           "id": "v-forever",
           "icon": "rotate-left",
           "label": "forever begin ... end",
           "code": "forever begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Repeat the block endlessly.",
+          "desc_i18n": {
+            "zh": "无限循环执行该块。"
+          }
         },
         {
           "id": "v-repeat",
           "icon": "rotate-left",
           "label": "repeat (10) begin ... end",
           "code": "repeat (10) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Repeat the block 10 times.",
+          "desc_i18n": {
+            "zh": "重复执行该块 10 次。"
+          }
         },
         {
           "id": "v-delay",
           "icon": "circle",
           "label": "#10;",
           "code": "#10;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Wait 10 simulation time units before continuing.",
+          "desc_i18n": {
+            "zh": "等待 10 个仿真时间单位后继续。"
+          }
         },
         {
           "id": "v-nonblocking",
           "icon": "equals",
           "label": "q <= d;",
           "code": "q <= d;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Nonblocking assignment: schedule q to take d at the end of the time step.",
+          "desc_i18n": {
+            "zh": "非阻塞赋值：在当前时间步结束时把 d 赋给 q。"
+          }
         },
         {
           "id": "v-blocking",
           "icon": "equals",
           "label": "q = d;",
           "code": "q = d;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Blocking assignment: immediately assign d to q.",
+          "desc_i18n": {
+            "zh": "阻塞赋值：立即把 d 赋给 q。"
+          }
         }
       ]
     }
@@ -295,49 +431,77 @@
           "icon": "wave-square",
           "label": "analog begin ... end",
           "code": "analog begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Start an analog procedural block for continuous-time behavior.",
+          "desc_i18n": {
+            "zh": "开始模拟过程块，用于描述连续时间行为。"
+          }
         },
         {
           "id": "va-analog-single",
           "icon": "wave-square",
           "label": "analog V(out) <+ V(in);",
           "code": "analog V(out) <+ V(in);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Contribution statement: drive V(out) with V(in) in one line.",
+          "desc_i18n": {
+            "zh": "单行贡献语句：用 V(in) 驱动 V(out)。"
+          }
         },
         {
           "id": "va-initial-step",
           "icon": "play",
           "label": "@(initial_step) begin ... end",
           "code": "@(initial_step) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block only at the initial step of an analysis.",
+          "desc_i18n": {
+            "zh": "仅在分析开始时执行一次该块。"
+          }
         },
         {
           "id": "va-cross",
           "icon": "arrow-right",
           "label": "@(cross(...)) begin ... end",
           "code": "@(cross(V(in) - 0.5, +1)) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Trigger when V(in) crosses 0.5 with rising direction.",
+          "desc_i18n": {
+            "zh": "当 V(in) 上升穿越 0.5 时触发该块。"
+          }
         },
         {
           "id": "va-timer",
           "icon": "circle",
           "label": "@(timer(0, 1n)) begin ... end",
           "code": "@(timer(0, 1n)) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Trigger the block periodically from 0 with period 1ns.",
+          "desc_i18n": {
+            "zh": "从 0 开始以 1ns 为周期定时触发该块。"
+          }
         },
         {
           "id": "va-final-step",
           "icon": "stop",
           "label": "@(final_step) begin ... end",
           "code": "@(final_step) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block at the final step of the simulation.",
+          "desc_i18n": {
+            "zh": "在仿真最后一步执行该块。"
+          }
         },
         {
           "id": "va-analysis",
           "icon": "chart-line",
           "label": "@(analysis(\"dc\")) begin ... end",
           "code": "@(analysis(\"dc\")) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run the block during the named analysis (e.g. dc).",
+          "desc_i18n": {
+            "zh": "在指定分析（如 dc）期间执行该块。"
+          }
         }
       ]
     }
@@ -357,91 +521,143 @@
           "icon": "code-branch",
           "label": "if (cond) begin ... end",
           "code": "if (cond) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Execute the block only when cond is true.",
+          "desc_i18n": {
+            "zh": "仅当 cond 为真时执行该块。"
+          }
         },
         {
           "id": "v-if-else",
           "icon": "code-branch",
           "label": "if (cond) begin ... end else begin ... end",
           "code": "if (cond) begin\n   \nend else begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Execute one of two blocks depending on cond.",
+          "desc_i18n": {
+            "zh": "根据 cond 的真假在两个块中选择其一执行。"
+          }
         },
         {
           "id": "v-if-else-if",
           "icon": "code-branch",
           "label": "if (c1) ... else if (c2) ... else ...",
           "code": "if (c1) begin\n   \nend else if (c2) begin\n   \nend else begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Choose among multiple branches by testing c1 then c2.",
+          "desc_i18n": {
+            "zh": "依次判断 c1、c2，在多个分支中选择执行。"
+          }
         },
         {
           "id": "v-case",
           "icon": "code-branch",
           "label": "case (sel) ... endcase",
           "code": "case (sel)\n   2'b00: ;\n   default: ;\nendcase",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Multi-way branch matching sel against constant cases.",
+          "desc_i18n": {
+            "zh": "把 sel 与各常量分支比较，多路选择执行。"
+          }
         },
         {
           "id": "v-casez",
           "icon": "code-branch",
           "label": "casez (sel) ... endcase",
           "code": "casez (sel)\n   2'b?0: ;\n   default: ;\nendcase",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Case statement where ? in case items matches 0/1/z bits.",
+          "desc_i18n": {
+            "zh": "casez 多路选择，分支中的 ? 可匹配 0/1/z 位。"
+          }
         },
         {
           "id": "v-casex",
           "icon": "code-branch",
           "label": "casex (sel) ... endcase",
           "code": "casex (sel)\n   2'bx0: ;\n   default: ;\nendcase",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Case statement where x in case items matches any bit.",
+          "desc_i18n": {
+            "zh": "casex 多路选择，分支中的 x 可匹配任意位。"
+          }
         },
         {
           "id": "v-for",
           "icon": "rotate-left",
           "label": "for (i = 0; i < n; i = i + 1) begin ... end",
           "code": "for (i = 0; i < n; i = i + 1) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Loop i from 0 to n-1, executing the block each iteration.",
+          "desc_i18n": {
+            "zh": "让 i 从 0 递增到 n-1，每轮执行一次该块。"
+          }
         },
         {
           "id": "v-while",
           "icon": "rotate-left",
           "label": "while (cond) begin ... end",
           "code": "while (cond) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Loop while cond is true.",
+          "desc_i18n": {
+            "zh": "当 cond 为真时反复执行该块。"
+          }
         },
         {
           "id": "v-repeat-n",
           "icon": "rotate-left",
           "label": "repeat (n) begin ... end",
           "code": "repeat (n) begin\n   \nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Repeat the block n times.",
+          "desc_i18n": {
+            "zh": "重复执行该块 n 次。"
+          }
         },
         {
           "id": "v-fork-join",
           "icon": "code-branch",
           "label": "fork ... join",
           "code": "fork\n   \njoin",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run parallel threads and wait for all of them to finish.",
+          "desc_i18n": {
+            "zh": "并行启动多个线程，并等待全部完成后继续。"
+          }
         },
         {
           "id": "v-fork-join-any",
           "icon": "code-branch",
           "label": "fork ... join_any",
           "code": "fork\n   \njoin_any",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Run parallel threads and continue when any one finishes.",
+          "desc_i18n": {
+            "zh": "并行启动多个线程，任一完成即继续。"
+          }
         },
         {
           "id": "v-fork-join-none",
           "icon": "code-branch",
           "label": "fork ... join_none",
           "code": "fork\n   \njoin_none",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Spawn parallel threads and continue immediately without waiting.",
+          "desc_i18n": {
+            "zh": "并行启动多个线程后立即继续，不等待。"
+          }
         },
         {
           "id": "v-disable",
           "icon": "stop",
           "label": "disable block_name;",
           "code": "disable block_name;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Terminate the named block or task early.",
+          "desc_i18n": {
+            "zh": "提前终止指定名称的块或任务。"
+          }
         }
       ]
     }
@@ -461,7 +677,11 @@
           "icon": "equals",
           "label": "assign y = a & b;",
           "code": "assign y = a & b;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Continuous assignment: drive wire y with a & b.",
+          "desc_i18n": {
+            "zh": "连续赋值：用 a & b 驱动线网 y。"
+          }
         }
       ],
       "va": [
@@ -470,70 +690,110 @@
           "icon": "arrow-right",
           "label": "V(out) <+ V(in);",
           "code": "V(out) <+ V(in);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Analog contribution: make V(out) follow V(in).",
+          "desc_i18n": {
+            "zh": "模拟贡献：令 V(out) 跟随 V(in)。"
+          }
         },
         {
           "id": "va-cont-i",
           "icon": "arrow-right",
           "label": "I(out) <+ I(in);",
           "code": "I(out) <+ I(in);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Analog contribution: make I(out) follow I(in).",
+          "desc_i18n": {
+            "zh": "模拟贡献：令 I(out) 跟随 I(in)。"
+          }
         },
         {
           "id": "va-cont-ddt",
           "icon": "wave-square",
           "label": "V(out) <+ ddt(V(in));",
           "code": "V(out) <+ ddt(V(in));",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Contribute the time derivative of V(in) to V(out).",
+          "desc_i18n": {
+            "zh": "把 V(in) 的时间导数贡献到 V(out)。"
+          }
         },
         {
           "id": "va-cont-idt",
           "icon": "chart-line",
           "label": "V(out) <+ idt(V(in));",
           "code": "V(out) <+ idt(V(in));",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Contribute the time integral of V(in) to V(out).",
+          "desc_i18n": {
+            "zh": "把 V(in) 的时间积分贡献到 V(out)。"
+          }
         },
         {
           "id": "va-cont-transition",
           "icon": "exchange-alt",
           "label": "V(out) <+ transition(...);",
           "code": "V(out) <+ transition(V(in), 0, 1n, 1n);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Drive V(out) with V(in) shaped by a transition filter (delay 0, rise/fall 1ns).",
+          "desc_i18n": {
+            "zh": "用 transition 滤波器把 V(in) 整形后驱动 V(out)（延迟 0，上升/下降 1ns）。"
+          }
         },
         {
           "id": "va-cont-slew",
           "icon": "arrow-up",
           "label": "V(out) <+ slew(...);",
           "code": "V(out) <+ slew(V(in), 1e9);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Drive V(out) with V(in) while limiting its slew rate to 1e9.",
+          "desc_i18n": {
+            "zh": "把 V(in) 驱动到 V(out)，并把压摆率限制在 1e9。"
+          }
         },
         {
           "id": "va-cont-laplace",
           "icon": "chart-line",
           "label": "V(out) <+ laplace_nd(...);",
           "code": "V(out) <+ laplace_nd(V(in), {1}, {1, 1e-6});",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Drive V(out) with V(in) through the Laplace transfer function num/den.",
+          "desc_i18n": {
+            "zh": "通过拉普拉斯传递函数 num/den 把 V(in) 驱动到 V(out)。"
+          }
         },
         {
           "id": "va-cont-absdelay",
           "icon": "circle",
           "label": "V(out) <+ absdelay(...);",
           "code": "V(out) <+ absdelay(V(in), 1n);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Drive V(out) with V(in) delayed by 1ns.",
+          "desc_i18n": {
+            "zh": "把 V(in) 延迟 1ns 后驱动 V(out)。"
+          }
         },
         {
           "id": "va-cont-wnoise",
           "icon": "wave-square",
           "label": "V(out) <+ white_noise(...);",
           "code": "V(out) <+ white_noise(1e-6);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Contribute white noise with power 1e-6 to V(out).",
+          "desc_i18n": {
+            "zh": "把功率为 1e-6 的白噪声贡献到 V(out)。"
+          }
         },
         {
           "id": "va-cont-fnoise",
           "icon": "wave-square",
           "label": "V(out) <+ flicker_noise(...);",
           "code": "V(out) <+ flicker_noise(1e-6, 1);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Contribute flicker noise with power 1e-6 and exponent 1 to V(out).",
+          "desc_i18n": {
+            "zh": "把功率 1e-6、指数 1 的闪烁噪声贡献到 V(out)。"
+          }
         }
       ]
     }
@@ -553,161 +813,253 @@
           "icon": "plus",
           "label": "a + b",
           "code": "a + b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Add a and b.",
+          "desc_i18n": {
+            "zh": "求 a 与 b 的和。"
+          }
         },
         {
           "id": "v-op-sub",
           "icon": "minus",
           "label": "a - b",
           "code": "a - b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Subtract b from a.",
+          "desc_i18n": {
+            "zh": "求 a 减 b 的差。"
+          }
         },
         {
           "id": "v-op-mul",
           "icon": "times",
           "label": "a * b",
           "code": "a * b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Multiply a by b.",
+          "desc_i18n": {
+            "zh": "求 a 与 b 的积。"
+          }
         },
         {
           "id": "v-op-div",
           "icon": "divide",
           "label": "a / b",
           "code": "a / b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Divide a by b.",
+          "desc_i18n": {
+            "zh": "求 a 除以 b 的商。"
+          }
         },
         {
           "id": "v-op-mod",
           "icon": "percent",
           "label": "a % b",
           "code": "a % b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Remainder of a divided by b.",
+          "desc_i18n": {
+            "zh": "求 a 除以 b 的余数。"
+          }
         },
         {
           "id": "v-op-and",
           "icon": "equals",
           "label": "a & b",
           "code": "a & b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Bitwise AND of a and b.",
+          "desc_i18n": {
+            "zh": "对 a 与 b 做按位与。"
+          }
         },
         {
           "id": "v-op-or",
           "icon": "equals",
           "label": "a | b",
           "code": "a | b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Bitwise OR of a and b.",
+          "desc_i18n": {
+            "zh": "对 a 与 b 做按位或。"
+          }
         },
         {
           "id": "v-op-xor",
           "icon": "equals",
           "label": "a ^ b",
           "code": "a ^ b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Bitwise XOR of a and b.",
+          "desc_i18n": {
+            "zh": "对 a 与 b 做按位异或。"
+          }
         },
         {
           "id": "v-op-not",
           "icon": "minus",
           "label": "~a",
           "code": "~a",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Bitwise NOT of a.",
+          "desc_i18n": {
+            "zh": "对 a 按位取反。"
+          }
         },
         {
           "id": "v-op-land",
           "icon": "code-branch",
           "label": "a && b",
           "code": "a && b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Logical AND: true only when both a and b are true.",
+          "desc_i18n": {
+            "zh": "逻辑与：a 与 b 都为真时结果为真。"
+          }
         },
         {
           "id": "v-op-lor",
           "icon": "code-branch",
           "label": "a || b",
           "code": "a || b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Logical OR: true when either a or b is true.",
+          "desc_i18n": {
+            "zh": "逻辑或：a 或 b 任一为真时结果为真。"
+          }
         },
         {
           "id": "v-op-lnot",
           "icon": "exclamation-triangle",
           "label": "!a",
           "code": "!a",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Logical NOT of a.",
+          "desc_i18n": {
+            "zh": "对 a 做逻辑取反。"
+          }
         },
         {
           "id": "v-op-eq",
           "icon": "equals",
           "label": "a == b",
           "code": "a == b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Compare a and b for equality.",
+          "desc_i18n": {
+            "zh": "判断 a 与 b 是否相等。"
+          }
         },
         {
           "id": "v-op-neq",
           "icon": "equals",
           "label": "a != b",
           "code": "a != b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Compare a and b for inequality.",
+          "desc_i18n": {
+            "zh": "判断 a 与 b 是否不相等。"
+          }
         },
         {
           "id": "v-op-lt",
           "icon": "arrow-down",
           "label": "a < b",
           "code": "a < b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "True when a is less than b.",
+          "desc_i18n": {
+            "zh": "a 小于 b 时为真。"
+          }
         },
         {
           "id": "v-op-gt",
           "icon": "arrow-up",
           "label": "a > b",
           "code": "a > b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "True when a is greater than b.",
+          "desc_i18n": {
+            "zh": "a 大于 b 时为真。"
+          }
         },
         {
           "id": "v-op-le",
           "icon": "arrow-down",
           "label": "a <= b",
           "code": "a <= b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "True when a is less than or equal to b.",
+          "desc_i18n": {
+            "zh": "a 小于等于 b 时为真。"
+          }
         },
         {
           "id": "v-op-ge",
           "icon": "arrow-up",
           "label": "a >= b",
           "code": "a >= b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "True when a is greater than or equal to b.",
+          "desc_i18n": {
+            "zh": "a 大于等于 b 时为真。"
+          }
         },
         {
           "id": "v-op-shl",
           "icon": "indent",
           "label": "a << n",
           "code": "a << n",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Shift a left by n bits.",
+          "desc_i18n": {
+            "zh": "把 a 左移 n 位。"
+          }
         },
         {
           "id": "v-op-shr",
           "icon": "outdent",
           "label": "a >> n",
           "code": "a >> n",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Shift a right by n bits.",
+          "desc_i18n": {
+            "zh": "把 a 右移 n 位。"
+          }
         },
         {
           "id": "v-op-concat",
           "icon": "cubes",
           "label": "{a, b}",
           "code": "{a, b}",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Concatenate bits of a and b into one vector.",
+          "desc_i18n": {
+            "zh": "把 a 与 b 的位拼接成一个向量。"
+          }
         },
         {
           "id": "v-op-repl",
           "icon": "cubes",
           "label": "{n{a}}",
           "code": "{n{a}}",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Repeat a n times to form a wider vector.",
+          "desc_i18n": {
+            "zh": "把 a 重复 n 次组成更宽的向量。"
+          }
         },
         {
           "id": "v-op-ternary",
           "icon": "code-branch",
           "label": "cond ? a : b",
           "code": "cond ? a : b",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Select a when cond is true, otherwise b.",
+          "desc_i18n": {
+            "zh": "cond 为真时取 a，否则取 b。"
+          }
         }
       ],
       "va": [
@@ -716,7 +1068,11 @@
           "icon": "arrow-right",
           "label": "V(x) <+ expr",
           "code": "V(x) <+ expr",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Analog contribution expression: contribute expr to node x.",
+          "desc_i18n": {
+            "zh": "模拟贡献表达式：把 expr 贡献到节点 x。"
+          }
         }
       ]
     }
@@ -736,70 +1092,110 @@
           "icon": "absolute",
           "label": "abs(x)",
           "code": "abs(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Absolute value of x.",
+          "desc_i18n": {
+            "zh": "求 x 的绝对值。"
+          }
         },
         {
           "id": "v-fn-min",
           "icon": "arrow-down",
           "label": "min(a, b)",
           "code": "min(a, b)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Smaller of a and b.",
+          "desc_i18n": {
+            "zh": "取 a 与 b 中较小者。"
+          }
         },
         {
           "id": "v-fn-max",
           "icon": "arrow-up",
           "label": "max(a, b)",
           "code": "max(a, b)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Larger of a and b.",
+          "desc_i18n": {
+            "zh": "取 a 与 b 中较大者。"
+          }
         },
         {
           "id": "v-fn-pow",
           "icon": "superscript",
           "label": "pow(x, y)",
           "code": "pow(x, y)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "x raised to the power y.",
+          "desc_i18n": {
+            "zh": "求 x 的 y 次幂。"
+          }
         },
         {
           "id": "v-fn-sqrt",
           "icon": "square-root-alt",
           "label": "sqrt(x)",
           "code": "sqrt(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Square root of x.",
+          "desc_i18n": {
+            "zh": "求 x 的平方根。"
+          }
         },
         {
           "id": "v-fn-exp",
           "icon": "chart-line",
           "label": "exp(x)",
           "code": "exp(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "e raised to the power x.",
+          "desc_i18n": {
+            "zh": "求 e 的 x 次幂。"
+          }
         },
         {
           "id": "v-fn-ln",
           "icon": "chart-line",
           "label": "ln(x)",
           "code": "ln(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Natural logarithm of x.",
+          "desc_i18n": {
+            "zh": "求 x 的自然对数。"
+          }
         },
         {
           "id": "v-fn-log",
           "icon": "chart-line",
           "label": "log(x)",
           "code": "log(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Base-10 logarithm of x.",
+          "desc_i18n": {
+            "zh": "求 x 的以 10 为底对数。"
+          }
         },
         {
           "id": "v-fn-floor",
           "icon": "arrow-down",
           "label": "floor(x)",
           "code": "floor(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Largest integer not greater than x.",
+          "desc_i18n": {
+            "zh": "求不大于 x 的最大整数（向下取整）。"
+          }
         },
         {
           "id": "v-fn-ceil",
           "icon": "arrow-up",
           "label": "ceil(x)",
           "code": "ceil(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Smallest integer not less than x.",
+          "desc_i18n": {
+            "zh": "求不小于 x 的最小整数（向上取整）。"
+          }
         }
       ],
       "va": [
@@ -808,98 +1204,154 @@
           "icon": "wave-square",
           "label": "sin(x)",
           "code": "sin(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Sine of x (radians).",
+          "desc_i18n": {
+            "zh": "求 x（弧度）的正弦值。"
+          }
         },
         {
           "id": "va-fn-cos",
           "icon": "wave-square",
           "label": "cos(x)",
           "code": "cos(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Cosine of x (radians).",
+          "desc_i18n": {
+            "zh": "求 x（弧度）的余弦值。"
+          }
         },
         {
           "id": "va-fn-tan",
           "icon": "wave-square",
           "label": "tan(x)",
           "code": "tan(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Tangent of x (radians).",
+          "desc_i18n": {
+            "zh": "求 x（弧度）的正切值。"
+          }
         },
         {
           "id": "va-fn-atan2",
           "icon": "wave-square",
           "label": "atan2(y, x)",
           "code": "atan2(y, x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Four-quadrant arctangent of y/x.",
+          "desc_i18n": {
+            "zh": "求 y/x 的四象限反正切值。"
+          }
         },
         {
           "id": "va-fn-ddt",
           "icon": "wave-square",
           "label": "ddt(x)",
           "code": "ddt(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Time derivative of x.",
+          "desc_i18n": {
+            "zh": "求 x 对时间的导数。"
+          }
         },
         {
           "id": "va-fn-idt",
           "icon": "chart-line",
           "label": "idt(x)",
           "code": "idt(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Time integral of x.",
+          "desc_i18n": {
+            "zh": "求 x 对时间的积分。"
+          }
         },
         {
           "id": "va-fn-ddx",
           "icon": "chart-line",
           "label": "ddx(x)",
           "code": "ddx(x)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Partial derivative of x with respect to the swept variable (ddx).",
+          "desc_i18n": {
+            "zh": "求 x 对扫描变量的偏导数（ddx）。"
+          }
         },
         {
           "id": "va-fn-laplace-nd",
           "icon": "chart-line",
           "label": "laplace_nd(x, num, den)",
           "code": "laplace_nd(x, num, den)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Apply a Laplace transfer function with numerator and denominator polynomials in nd form.",
+          "desc_i18n": {
+            "zh": "用 nd 形式的分子/分母多项式实现拉普拉斯传递函数。"
+          }
         },
         {
           "id": "va-fn-laplace-np",
           "icon": "chart-line",
           "label": "laplace_np(x, num, den)",
           "code": "laplace_np(x, num, den)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Apply a Laplace transfer function given by zero/pole pairs (np form).",
+          "desc_i18n": {
+            "zh": "用 np 形式的零极点对实现拉普拉斯传递函数。"
+          }
         },
         {
           "id": "va-fn-transition",
           "icon": "exchange-alt",
           "label": "transition(x, td, tr, tf)",
           "code": "transition(x, td, tr, tf)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Digital-to-analog transition filter with delay td and rise/fall times tr/tf.",
+          "desc_i18n": {
+            "zh": "数模转换过渡滤波器：延迟 td、上升/下降时间 tr/tf。"
+          }
         },
         {
           "id": "va-fn-slew",
           "icon": "arrow-up",
           "label": "slew(x, max_pos, max_neg)",
           "code": "slew(x, max_pos, max_neg)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Limit the rate of change of x to max_pos / max_neg.",
+          "desc_i18n": {
+            "zh": "把 x 的变化速率限制在 max_pos / max_neg 以内。"
+          }
         },
         {
           "id": "va-fn-absdelay",
           "icon": "circle",
           "label": "absdelay(x, td)",
           "code": "absdelay(x, td)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Delay x by the time td.",
+          "desc_i18n": {
+            "zh": "把 x 延迟 td 时间。"
+          }
         },
         {
           "id": "va-fn-wnoise",
           "icon": "wave-square",
           "label": "white_noise(pwr)",
           "code": "white_noise(pwr)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "White noise source with power pwr.",
+          "desc_i18n": {
+            "zh": "生成功率为 pwr 的白噪声源。"
+          }
         },
         {
           "id": "va-fn-fnoise",
           "icon": "wave-square",
           "label": "flicker_noise(pwr, exp)",
           "code": "flicker_noise(pwr, exp)",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Flicker noise source with power pwr and exponent exp.",
+          "desc_i18n": {
+            "zh": "生成功率 pwr、指数 exp 的闪烁噪声源。"
+          }
         }
       ]
     }
@@ -919,84 +1371,132 @@
           "icon": "print",
           "label": "$display(\"x = %d\", x);",
           "code": "$display(\"x = %d\", x);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Print formatted values to the simulator console with a newline.",
+          "desc_i18n": {
+            "zh": "向仿真控制台格式化打印并换行。"
+          }
         },
         {
           "id": "v-sys-write",
           "icon": "print",
           "label": "$write(\"...\");",
           "code": "$write(\"...\");",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Print formatted text to the console without a newline.",
+          "desc_i18n": {
+            "zh": "向控制台打印文本但不换行。"
+          }
         },
         {
           "id": "v-sys-monitor",
           "icon": "terminal",
           "label": "$monitor(\"x = %d\", x);",
           "code": "$monitor(\"x = %d\", x);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Print the listed values whenever any of them changes.",
+          "desc_i18n": {
+            "zh": "所列变量任一变化时自动打印其值。"
+          }
         },
         {
           "id": "v-sys-finish",
           "icon": "stop",
           "label": "$finish;",
           "code": "$finish;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "End the simulation immediately.",
+          "desc_i18n": {
+            "zh": "立即结束仿真。"
+          }
         },
         {
           "id": "v-sys-stop",
           "icon": "stop",
           "label": "$stop;",
           "code": "$stop;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Pause the simulation and enter the interactive prompt.",
+          "desc_i18n": {
+            "zh": "暂停仿真并进入交互提示。"
+          }
         },
         {
           "id": "v-sys-time",
           "icon": "circle",
           "label": "$time",
           "code": "$time",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Current simulation time as a 64-bit integer.",
+          "desc_i18n": {
+            "zh": "以 64 位整数返回当前仿真时间。"
+          }
         },
         {
           "id": "v-sys-stime",
           "icon": "circle",
           "label": "$stime",
           "code": "$stime",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Current simulation time as a 32-bit integer.",
+          "desc_i18n": {
+            "zh": "以 32 位整数返回当前仿真时间。"
+          }
         },
         {
           "id": "v-sys-random",
           "icon": "star",
           "label": "$random",
           "code": "$random",
-          "mode": "exp"
+          "mode": "exp",
+          "desc": "Return a 32-bit pseudo-random integer.",
+          "desc_i18n": {
+            "zh": "返回一个 32 位伪随机整数。"
+          }
         },
         {
           "id": "v-sys-fopen",
           "icon": "file-import",
           "label": "$fopen(\"file.txt\", \"w\");",
           "code": "$fopen(\"file.txt\", \"w\");",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Open file.txt for writing and return its file descriptor.",
+          "desc_i18n": {
+            "zh": "以写方式打开 file.txt 并返回文件描述符。"
+          }
         },
         {
           "id": "v-sys-fclose",
           "icon": "x",
           "label": "$fclose(fd);",
           "code": "$fclose(fd);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Close the file descriptor fd.",
+          "desc_i18n": {
+            "zh": "关闭文件描述符 fd。"
+          }
         },
         {
           "id": "v-sys-fwrite",
           "icon": "print",
           "label": "$fwrite(fd, \"x = %d\", x);",
           "code": "$fwrite(fd, \"x = %d\", x);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Write formatted text to the open file descriptor fd.",
+          "desc_i18n": {
+            "zh": "向已打开的文件描述符 fd 格式化写入文本。"
+          }
         },
         {
           "id": "v-sys-readmemh",
           "icon": "list",
           "label": "$readmemh(\"mem.hex\", mem);",
           "code": "$readmemh(\"mem.hex\", mem);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Load hexadecimal memory contents from mem.hex into mem.",
+          "desc_i18n": {
+            "zh": "从 mem.hex 读取十六进制内容装入存储器 mem。"
+          }
         }
       ]
     }
@@ -1016,28 +1516,44 @@
           "icon": "circle",
           "label": "always #5 clk = ~clk;",
           "code": "always #5 clk = ~clk;",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Generate a clock toggling every 5 time units.",
+          "desc_i18n": {
+            "zh": "生成每 5 个时间单位翻转一次的时钟。"
+          }
         },
         {
           "id": "v-tb-reset",
           "icon": "rotate-left",
           "label": "initial begin ... rst ... end",
           "code": "initial begin\n   rst = 1;\n   #10 rst = 0;\nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Initial reset sequence: assert rst, wait 10 units, then release.",
+          "desc_i18n": {
+            "zh": "初始复位序列：拉高 rst，等待 10 个单位后释放。"
+          }
         },
         {
           "id": "v-tb-stimulus",
           "icon": "play",
           "label": "initial begin ... stimulus ... end",
           "code": "initial begin\n   a = 0; b = 0;\n   #10 a = 1;\n   #10 b = 1;\nend",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Initial stimulus: apply inputs and toggle a and b over time.",
+          "desc_i18n": {
+            "zh": "初始激励：施加输入并随时间翻转 a、b。"
+          }
         },
         {
           "id": "v-tb-dump",
           "icon": "list",
           "label": "$dumpfile / $dumpvars",
           "code": "$dumpfile(\"wave.vcd\");\n$dumpvars(0, tb);",
-          "mode": "line"
+          "mode": "line",
+          "desc": "Dump VCD waveforms of the testbench to wave.vcd.",
+          "desc_i18n": {
+            "zh": "把测试平台的波形以 VCD 格式导出到 wave.vcd。"
+          }
         }
       ]
     }

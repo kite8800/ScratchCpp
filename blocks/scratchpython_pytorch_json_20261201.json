@@ -1,0 +1,343 @@
+[
+  {
+    "id": "cat-py-torch-import",
+    "category": "PyTorch Import",
+    "category_i18n": { "zh": "PyTorch 导入" },
+    "icon": "file-import",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-torch-import", "icon": "file-import", "label": "import torch", "code": "import torch", "mode": "line", "desc": "Import the PyTorch core library.", "desc_i18n": { "zh": "导入 PyTorch 主库。" } },
+        { "id": "py-torch-import-nn", "icon": "file-import", "label": "import torch.nn as nn", "code": "import torch.nn as nn", "mode": "line", "desc": "Import neural-network modules as nn.", "desc_i18n": { "zh": "导入神经网络模块并简写为 nn。" } },
+        { "id": "py-torch-import-f", "icon": "file-import", "label": "import torch.nn.functional as F", "code": "import torch.nn.functional as F", "mode": "line", "desc": "Import functional neural-network APIs as F.", "desc_i18n": { "zh": "导入函数式神经网络接口并简写为 F。" } },
+        { "id": "py-torch-import-optim", "icon": "file-import", "label": "import torch.optim as optim", "code": "import torch.optim as optim", "mode": "line", "desc": "Import optimizers as optim.", "desc_i18n": { "zh": "导入优化器模块并简写为 optim。" } },
+        { "id": "py-torch-import-data", "icon": "file-import", "label": "from torch.utils.data import Dataset, DataLoader", "code": "from torch.utils.data import Dataset, DataLoader", "mode": "line", "desc": "Import Dataset and DataLoader utilities.", "desc_i18n": { "zh": "导入 Dataset 和 DataLoader 数据工具。" } },
+        { "id": "py-torch-import-vision", "icon": "file-import", "label": "import torchvision", "code": "import torchvision", "mode": "line", "desc": "Import the torchvision computer-vision library.", "desc_i18n": { "zh": "导入 torchvision 视觉库。" } },
+        { "id": "py-torch-import-vision-sub", "icon": "file-import", "label": "from torchvision import datasets, transforms, models", "code": "from torchvision import datasets, transforms, models", "mode": "line", "desc": "Import torchvision datasets, transforms and models.", "desc_i18n": { "zh": "导入 torchvision 数据集、变换和模型。" } },
+        { "id": "py-torch-version", "icon": "print", "label": "print(torch.__version__)", "code": "print(torch.__version__)", "mode": "line", "desc": "Print the installed PyTorch version.", "desc_i18n": { "zh": "打印当前 PyTorch 版本。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-torch-tensor",
+    "category": "PyTorch Tensor",
+    "category_i18n": { "zh": "PyTorch 张量" },
+    "icon": "cube",
+    "collapsed": false,
+    "subgroups": {
+      "none": [],
+      "create": [
+        { "id": "py-torch-tensor-create", "icon": "cube-plus", "label": "x = torch.tensor([1, 2, 3])", "code": "x = torch.tensor([1, 2, 3])", "mode": "line", "desc": "Create a tensor from a Python list.", "desc_i18n": { "zh": "用 Python 列表创建张量。" } },
+        { "id": "py-torch-tensor-zeros", "icon": "cube-plus", "label": "x = torch.zeros((2, 3))", "code": "x = torch.zeros((2, 3))", "mode": "line", "desc": "Create a zero-filled tensor with shape 2 by 3.", "desc_i18n": { "zh": "创建 2 行 3 列的全零张量。" } },
+        { "id": "py-torch-tensor-ones", "icon": "cube-plus", "label": "x = torch.ones((2, 3))", "code": "x = torch.ones((2, 3))", "mode": "line", "desc": "Create a one-filled tensor with shape 2 by 3.", "desc_i18n": { "zh": "创建 2 行 3 列的全一张量。" } },
+        { "id": "py-torch-tensor-randn", "icon": "cube-plus", "label": "x = torch.randn((2, 3))", "code": "x = torch.randn((2, 3))", "mode": "line", "desc": "Create a random normal tensor with shape 2 by 3.", "desc_i18n": { "zh": "创建 2 行 3 列的正态分布随机张量。" } },
+        { "id": "py-torch-tensor-arange", "icon": "cube-plus", "label": "x = torch.arange(10)", "code": "x = torch.arange(10)", "mode": "line", "desc": "Create a 1D tensor from 0 to 9.", "desc_i18n": { "zh": "创建 0 到 9 的一维张量。" } },
+        { "id": "py-torch-tensor-eye", "icon": "cube-plus", "label": "x = torch.eye(3)", "code": "x = torch.eye(3)", "mode": "line", "desc": "Create a 3 by 3 identity tensor.", "desc_i18n": { "zh": "创建 3 乘 3 单位矩阵张量。" } },
+        { "id": "py-torch-tensor-from-numpy", "icon": "cube-plus", "label": "x = torch.from_numpy(arr)", "code": "x = torch.from_numpy(arr)", "mode": "line", "desc": "Convert a NumPy array to a tensor.", "desc_i18n": { "zh": "把 NumPy 数组转成张量。" } }
+      ],
+      "ops": [
+        { "id": "py-torch-tensor-add", "icon": "plus", "label": "x + y", "code": "x + y", "mode": "exp", "desc": "Add two tensors element-wise.", "desc_i18n": { "zh": "逐元素相加两个张量。" } },
+        { "id": "py-torch-tensor-mul", "icon": "times", "label": "x * y", "code": "x * y", "mode": "exp", "desc": "Multiply two tensors element-wise.", "desc_i18n": { "zh": "逐元素相乘两个张量。" } },
+        { "id": "py-torch-tensor-matmul", "icon": "calculator", "label": "torch.matmul(x, y)", "code": "torch.matmul(x, y)", "mode": "exp", "desc": "Compute the matrix product of two tensors.", "desc_i18n": { "zh": "计算两个张量的矩阵乘法。" } },
+        { "id": "py-torch-tensor-at", "icon": "calculator", "label": "x @ y", "code": "x @ y", "mode": "exp", "desc": "Compute matrix multiplication with the at operator.", "desc_i18n": { "zh": "用 @ 运算符做矩阵乘法。" } },
+        { "id": "py-torch-tensor-cat", "icon": "link", "label": "torch.cat([x, y], dim=0)", "code": "torch.cat([x, y], dim=0)", "mode": "exp", "desc": "Concatenate tensors along a chosen dimension.", "desc_i18n": { "zh": "沿指定维度拼接张量。" } },
+        { "id": "py-torch-tensor-stack", "icon": "list", "label": "torch.stack([x, y], dim=0)", "code": "torch.stack([x, y], dim=0)", "mode": "exp", "desc": "Stack tensors along a new dimension.", "desc_i18n": { "zh": "沿新维度堆叠张量。" } },
+        { "id": "py-torch-tensor-view", "icon": "exchange-alt", "label": "x.view(-1)", "code": "x.view(-1)", "mode": "exp", "desc": "Reshape a contiguous tensor with view.", "desc_i18n": { "zh": "用 view 改变连续张量的形状。" } },
+        { "id": "py-torch-tensor-reshape", "icon": "exchange-alt", "label": "x.reshape(-1)", "code": "x.reshape(-1)", "mode": "exp", "desc": "Reshape a tensor to a new shape.", "desc_i18n": { "zh": "把张量重塑为新形状。" } },
+        { "id": "py-torch-tensor-transpose", "icon": "exchange-alt", "label": "x.transpose(0, 1)", "code": "x.transpose(0, 1)", "mode": "exp", "desc": "Swap two dimensions of a tensor.", "desc_i18n": { "zh": "交换张量的两个维度。" } },
+        { "id": "py-torch-tensor-squeeze", "icon": "minus", "label": "x.squeeze()", "code": "x.squeeze()", "mode": "exp", "desc": "Remove dimensions of size one.", "desc_i18n": { "zh": "去掉长度为 1 的维度。" } },
+        { "id": "py-torch-tensor-unsqueeze", "icon": "plus", "label": "x.unsqueeze(0)", "code": "x.unsqueeze(0)", "mode": "exp", "desc": "Insert a dimension of size one.", "desc_i18n": { "zh": "增加一个长度为 1 的维度。" } }
+      ],
+      "shape": [
+        { "id": "py-torch-tensor-shape", "icon": "ruler-horizontal", "label": "x.shape", "code": "x.shape", "mode": "exp", "desc": "Read the shape of a tensor.", "desc_i18n": { "zh": "查看张量形状。" } },
+        { "id": "py-torch-tensor-size", "icon": "ruler-horizontal", "label": "x.size(0)", "code": "x.size(0)", "mode": "exp", "desc": "Read the size of one tensor dimension.", "desc_i18n": { "zh": "查看指定维度的大小。" } },
+        { "id": "py-torch-tensor-dtype", "icon": "database", "label": "x.dtype", "code": "x.dtype", "mode": "exp", "desc": "Read the data type of a tensor.", "desc_i18n": { "zh": "查看张量数据类型。" } },
+        { "id": "py-torch-tensor-device", "icon": "monitor", "label": "x.device", "code": "x.device", "mode": "exp", "desc": "Read the device where a tensor resides.", "desc_i18n": { "zh": "查看张量所在设备。" } },
+        { "id": "py-torch-tensor-numel", "icon": "calculator", "label": "x.numel()", "code": "x.numel()", "mode": "exp", "desc": "Count the total number of tensor elements.", "desc_i18n": { "zh": "统计张量元素总数。" } }
+      ],
+      "index": [
+        { "id": "py-torch-tensor-index0", "icon": "search", "label": "x[0]", "code": "x[0]", "mode": "exp", "desc": "Select the first element or row.", "desc_i18n": { "zh": "取第一个元素或第一行。" } },
+        { "id": "py-torch-tensor-index-slice", "icon": "search", "label": "x[:, 0]", "code": "x[:, 0]", "mode": "exp", "desc": "Select column zero from every row.", "desc_i18n": { "zh": "取所有行的第 0 列。" } },
+        { "id": "py-torch-tensor-index-mask", "icon": "search", "label": "x[mask]", "code": "x[mask]", "mode": "exp", "desc": "Select elements with a boolean mask.", "desc_i18n": { "zh": "用布尔掩码选择元素。" } },
+        { "id": "py-torch-tensor-where", "icon": "code-branch", "label": "torch.where(cond, x, y)", "code": "torch.where(cond, x, y)", "mode": "exp", "desc": "Choose elements from x or y by condition.", "desc_i18n": { "zh": "按条件从 x 或 y 中选择元素。" } }
+      ],
+      "math": [
+        { "id": "py-torch-tensor-sum", "icon": "plus", "label": "x.sum()", "code": "x.sum()", "mode": "exp", "desc": "Sum all elements of a tensor.", "desc_i18n": { "zh": "对张量所有元素求和。" } },
+        { "id": "py-torch-tensor-mean", "icon": "calculator", "label": "x.mean()", "code": "x.mean()", "mode": "exp", "desc": "Compute the mean of tensor elements.", "desc_i18n": { "zh": "计算张量元素平均值。" } },
+        { "id": "py-torch-tensor-max", "icon": "arrow-up", "label": "x.max()", "code": "x.max()", "mode": "exp", "desc": "Find the maximum tensor element.", "desc_i18n": { "zh": "求张量最大值。" } },
+        { "id": "py-torch-tensor-argmax", "icon": "arrow-up", "label": "x.argmax(dim=1)", "code": "x.argmax(dim=1)", "mode": "exp", "desc": "Find the index of the maximum along a dimension.", "desc_i18n": { "zh": "求指定维度最大值的索引。" } },
+        { "id": "py-torch-tensor-relu", "icon": "bolt", "label": "torch.relu(x)", "code": "torch.relu(x)", "mode": "exp", "desc": "Apply the ReLU activation to a tensor.", "desc_i18n": { "zh": "对张量应用 ReLU 激活。" } },
+        { "id": "py-torch-tensor-sigmoid", "icon": "wave-square", "label": "torch.sigmoid(x)", "code": "torch.sigmoid(x)", "mode": "exp", "desc": "Apply the sigmoid activation to a tensor.", "desc_i18n": { "zh": "对张量应用 Sigmoid 激活。" } },
+        { "id": "py-torch-tensor-softmax", "icon": "calculator", "label": "torch.softmax(x, dim=1)", "code": "torch.softmax(x, dim=1)", "mode": "exp", "desc": "Apply softmax along a chosen dimension.", "desc_i18n": { "zh": "沿指定维度应用 Softmax。" } },
+        { "id": "py-torch-tensor-clamp", "icon": "balance-scale", "label": "torch.clamp(x, 0, 1)", "code": "torch.clamp(x, 0, 1)", "mode": "exp", "desc": "Clamp tensor values into a range.", "desc_i18n": { "zh": "把张量值截断到指定范围。" } }
+      ],
+      "device": [
+        { "id": "py-torch-tensor-to-device", "icon": "monitor", "label": "x = x.to(device)", "code": "x = x.to(device)", "mode": "line", "desc": "Move a tensor to the chosen device.", "desc_i18n": { "zh": "把张量搬到指定设备。" } },
+        { "id": "py-torch-tensor-cpu", "icon": "monitor", "label": "x.cpu()", "code": "x.cpu()", "mode": "exp", "desc": "Move a tensor to the CPU.", "desc_i18n": { "zh": "把张量搬到 CPU。" } },
+        { "id": "py-torch-tensor-cuda", "icon": "monitor", "label": "x.cuda()", "code": "x.cuda()", "mode": "exp", "desc": "Move a tensor to the current CUDA device.", "desc_i18n": { "zh": "把张量搬到当前 CUDA 设备。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-torch-autograd",
+    "category": "PyTorch Autograd",
+    "category_i18n": { "zh": "PyTorch 自动求导" },
+    "icon": "bolt",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-torch-autograd-requires-grad", "icon": "bolt", "label": "x = torch.tensor([1.0, 2.0], requires_grad=True)", "code": "x = torch.tensor([1.0, 2.0], requires_grad=True)", "mode": "line", "desc": "Create a tensor that records gradients.", "desc_i18n": { "zh": "创建需要记录梯度的张量。" } },
+        { "id": "py-torch-autograd-requires-grad-inplace", "icon": "bolt", "label": "x.requires_grad_(True)", "code": "x.requires_grad_(True)", "mode": "line", "desc": "Enable gradient tracking on a tensor in place.", "desc_i18n": { "zh": "原地开启张量的梯度记录。" } },
+        { "id": "py-torch-autograd-backward", "icon": "sign-out-alt", "label": "loss.backward()", "code": "loss.backward()", "mode": "line", "desc": "Run backpropagation to compute gradients.", "desc_i18n": { "zh": "反向传播计算梯度。" } },
+        { "id": "py-torch-autograd-grad", "icon": "database", "label": "x.grad", "code": "x.grad", "mode": "exp", "desc": "Read the gradient stored on a tensor.", "desc_i18n": { "zh": "读取张量上保存的梯度。" } },
+        { "id": "py-torch-autograd-detach", "icon": "cut", "label": "x.detach()", "code": "x.detach()", "mode": "exp", "desc": "Detach a tensor from the computation graph.", "desc_i18n": { "zh": "把张量从计算图中分离。" } },
+        { "id": "py-torch-autograd-no-grad", "icon": "bolt", "label": "with torch.no_grad():", "code": "with torch.no_grad():\n    ", "mode": "line", "desc": "Disable gradient tracking inside a block.", "desc_i18n": { "zh": "在代码块内关闭梯度记录。" } },
+        { "id": "py-torch-autograd-enable-grad", "icon": "bolt", "label": "with torch.enable_grad():", "code": "with torch.enable_grad():\n    ", "mode": "line", "desc": "Enable gradient tracking inside a block.", "desc_i18n": { "zh": "在代码块内开启梯度记录。" } },
+        { "id": "py-torch-autograd-grad-fn", "icon": "calculator", "label": "torch.autograd.grad(loss, x)", "code": "torch.autograd.grad(loss, x)", "mode": "exp", "desc": "Compute gradients of loss with respect to x.", "desc_i18n": { "zh": "直接计算 loss 对 x 的梯度。" } },
+        { "id": "py-torch-autograd-zero-grad", "icon": "circle", "label": "optimizer.zero_grad()", "code": "optimizer.zero_grad()", "mode": "line", "desc": "Clear gradients before the next backward pass.", "desc_i18n": { "zh": "在下一次反向传播前清空梯度。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-torch-nn",
+    "category": "PyTorch NN",
+    "category_i18n": { "zh": "PyTorch 神经网络" },
+    "icon": "cubes",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-torch-nn-criterion", "icon": "balance-scale", "label": "criterion = nn.CrossEntropyLoss()", "code": "criterion = nn.CrossEntropyLoss()", "mode": "line", "desc": "Create a cross-entropy loss module.", "desc_i18n": { "zh": "创建交叉熵损失函数。" } },
+        { "id": "py-torch-nn-outputs", "icon": "play", "label": "outputs = model(x)", "code": "outputs = model(x)", "mode": "line", "desc": "Run a forward pass through the model.", "desc_i18n": { "zh": "用模型做一次前向计算。" } },
+        { "id": "py-torch-nn-loss", "icon": "balance-scale", "label": "loss = criterion(outputs, y)", "code": "loss = criterion(outputs, y)", "mode": "line", "desc": "Compute loss from outputs and labels.", "desc_i18n": { "zh": "用输出和标签计算损失。" } },
+        { "id": "py-torch-nn-return-fc", "icon": "sign-out-alt", "label": "return self.fc(x)", "code": "return self.fc(x)", "mode": "line", "desc": "Return the fully connected layer output.", "desc_i18n": { "zh": "返回全连接层的输出。" } },
+        { "id": "py-torch-nn-fc-assign", "icon": "equals", "label": "self.fc = nn.Linear(10, 1)", "code": "self.fc = nn.Linear(10, 1)", "mode": "line", "desc": "Define a fully connected layer on the model.", "desc_i18n": { "zh": "在模型上定义一个全连接层。" } }
+      ],
+      "module": [
+        { "id": "py-torch-nn-class-net", "icon": "cubes", "label": "class Net(nn.Module):", "code": "class Net(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.fc = nn.Linear(10, 1)\n\n    def forward(self, x):\n        return self.fc(x)\n    ", "mode": "line", "desc": "Define a minimal neural-network class.", "desc_i18n": { "zh": "定义一个最小神经网络类。" } },
+        { "id": "py-torch-nn-model-new", "icon": "cube-plus", "label": "model = Net()", "code": "model = Net()", "mode": "line", "desc": "Instantiate the neural-network model.", "desc_i18n": { "zh": "实例化神经网络模型。" } },
+        { "id": "py-torch-nn-parameters", "icon": "list", "label": "model.parameters()", "code": "model.parameters()", "mode": "exp", "desc": "List all trainable model parameters.", "desc_i18n": { "zh": "列出模型所有可训练参数。" } },
+        { "id": "py-torch-nn-train", "icon": "play", "label": "model.train()", "code": "model.train()", "mode": "line", "desc": "Switch the model to training mode.", "desc_i18n": { "zh": "把模型切换到训练模式。" } },
+        { "id": "py-torch-nn-eval", "icon": "check", "label": "model.eval()", "code": "model.eval()", "mode": "line", "desc": "Switch the model to evaluation mode.", "desc_i18n": { "zh": "把模型切换到评估模式。" } },
+        { "id": "py-torch-nn-to-device", "icon": "monitor", "label": "model = model.to(device)", "code": "model = model.to(device)", "mode": "line", "desc": "Move the model to a chosen device.", "desc_i18n": { "zh": "把模型搬到指定设备。" } }
+      ],
+      "layer": [
+        { "id": "py-torch-nn-linear", "icon": "cubes", "label": "nn.Linear(in_features, out_features)", "code": "nn.Linear(in_features, out_features)", "mode": "exp", "desc": "Create a fully connected layer.", "desc_i18n": { "zh": "创建全连接层。" } },
+        { "id": "py-torch-nn-conv2d", "icon": "cubes", "label": "nn.Conv2d(1, 32, 3, padding=1)", "code": "nn.Conv2d(1, 32, 3, padding=1)", "mode": "exp", "desc": "Create a 2D convolution layer.", "desc_i18n": { "zh": "创建二维卷积层。" } },
+        { "id": "py-torch-nn-batchnorm2d", "icon": "cubes", "label": "nn.BatchNorm2d(32)", "code": "nn.BatchNorm2d(32)", "mode": "exp", "desc": "Create a 2D batch-normalization layer.", "desc_i18n": { "zh": "创建二维批归一化层。" } },
+        { "id": "py-torch-nn-dropout", "icon": "cut", "label": "nn.Dropout(0.5)", "code": "nn.Dropout(0.5)", "mode": "exp", "desc": "Create a dropout layer with rate 0.5.", "desc_i18n": { "zh": "创建丢弃率为 0.5 的 Dropout 层。" } },
+        { "id": "py-torch-nn-lstm", "icon": "cubes", "label": "nn.LSTM(input_size, hidden_size)", "code": "nn.LSTM(input_size, hidden_size)", "mode": "exp", "desc": "Create an LSTM recurrent layer.", "desc_i18n": { "zh": "创建 LSTM 循环层。" } },
+        { "id": "py-torch-nn-embedding", "icon": "database", "label": "nn.Embedding(num_embeddings, embedding_dim)", "code": "nn.Embedding(num_embeddings, embedding_dim)", "mode": "exp", "desc": "Create an embedding lookup layer.", "desc_i18n": { "zh": "创建词嵌入查找层。" } }
+      ],
+      "activation": [
+        { "id": "py-torch-nn-relu", "icon": "bolt", "label": "nn.ReLU()", "code": "nn.ReLU()", "mode": "exp", "desc": "Create a ReLU activation layer.", "desc_i18n": { "zh": "创建 ReLU 激活层。" } },
+        { "id": "py-torch-nn-sigmoid", "icon": "wave-square", "label": "nn.Sigmoid()", "code": "nn.Sigmoid()", "mode": "exp", "desc": "Create a sigmoid activation layer.", "desc_i18n": { "zh": "创建 Sigmoid 激活层。" } },
+        { "id": "py-torch-nn-softmax", "icon": "calculator", "label": "nn.Softmax(dim=1)", "code": "nn.Softmax(dim=1)", "mode": "exp", "desc": "Create a softmax activation layer.", "desc_i18n": { "zh": "创建 Softmax 激活层。" } },
+        { "id": "py-torch-nn-tanh", "icon": "wave-square", "label": "nn.Tanh()", "code": "nn.Tanh()", "mode": "exp", "desc": "Create a tanh activation layer.", "desc_i18n": { "zh": "创建 Tanh 激活层。" } }
+      ],
+      "loss": [
+        { "id": "py-torch-nn-cross-entropy", "icon": "balance-scale", "label": "nn.CrossEntropyLoss()", "code": "nn.CrossEntropyLoss()", "mode": "exp", "desc": "Create a multi-class cross-entropy loss.", "desc_i18n": { "zh": "创建多分类交叉熵损失。" } },
+        { "id": "py-torch-nn-mse", "icon": "balance-scale", "label": "nn.MSELoss()", "code": "nn.MSELoss()", "mode": "exp", "desc": "Create a mean squared error loss.", "desc_i18n": { "zh": "创建均方误差损失。" } },
+        { "id": "py-torch-nn-bce-logits", "icon": "balance-scale", "label": "nn.BCEWithLogitsLoss()", "code": "nn.BCEWithLogitsLoss()", "mode": "exp", "desc": "Create a binary cross-entropy loss with logits.", "desc_i18n": { "zh": "创建带 logits 的二分类交叉熵损失。" } }
+      ],
+      "init": [
+        { "id": "py-torch-nn-init-xavier", "icon": "tools", "label": "nn.init.xavier_uniform_(self.fc.weight)", "code": "nn.init.xavier_uniform_(self.fc.weight)", "mode": "line", "desc": "Initialize weights with Xavier uniform.", "desc_i18n": { "zh": "用 Xavier 均匀分布初始化权重。" } },
+        { "id": "py-torch-nn-init-zeros", "icon": "tools", "label": "nn.init.zeros_(self.fc.bias)", "code": "nn.init.zeros_(self.fc.bias)", "mode": "line", "desc": "Initialize bias values to zero.", "desc_i18n": { "zh": "把偏置初始化为零。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-torch-data",
+    "category": "PyTorch Data",
+    "category_i18n": { "zh": "PyTorch 数据" },
+    "icon": "database",
+    "collapsed": false,
+    "subgroups": {
+      "none": [],
+      "dataset": [
+        { "id": "py-torch-data-class-dataset", "icon": "database", "label": "class MyDataset(Dataset):", "code": "class MyDataset(Dataset):\n    def __init__(self):\n        super().__init__()\n    \n    def __len__(self):\n        return 0\n    \n    def __getitem__(self, idx):\n        return self.x[idx], self.y[idx]\n    ", "mode": "line", "desc": "Define a custom dataset skeleton.", "desc_i18n": { "zh": "定义自定义数据集模板。" } },
+        { "id": "py-torch-data-tensor-dataset", "icon": "database", "label": "dataset = TensorDataset(x, y)", "code": "dataset = TensorDataset(x, y)", "mode": "line", "desc": "Pack feature and label tensors into a dataset.", "desc_i18n": { "zh": "把特征和标签张量打包成数据集。" } },
+        { "id": "py-torch-data-len", "icon": "ruler-horizontal", "label": "len(dataset)", "code": "len(dataset)", "mode": "exp", "desc": "Count the number of samples in a dataset.", "desc_i18n": { "zh": "统计数据集样本数量。" } },
+        { "id": "py-torch-data-getitem", "icon": "search", "label": "dataset[0]", "code": "dataset[0]", "mode": "exp", "desc": "Read one sample from a dataset.", "desc_i18n": { "zh": "读取数据集中的一条样本。" } }
+      ],
+      "dataloader": [
+        { "id": "py-torch-data-loader", "icon": "list", "label": "loader = DataLoader(dataset, batch_size=32, shuffle=True)", "code": "loader = DataLoader(dataset, batch_size=32, shuffle=True)", "mode": "line", "desc": "Create a batched and shuffled data loader.", "desc_i18n": { "zh": "创建分批且打乱的数据加载器。" } },
+        { "id": "py-torch-data-for-loader", "icon": "redo", "label": "for x, y in loader:", "code": "for x, y in loader:\n    ", "mode": "line", "desc": "Iterate over batches from a data loader.", "desc_i18n": { "zh": "遍历数据加载器中的每个批次。" } },
+        { "id": "py-torch-data-next-batch", "icon": "forward", "label": "next(iter(loader))", "code": "next(iter(loader))", "mode": "exp", "desc": "Fetch one batch manually from a loader.", "desc_i18n": { "zh": "手动取出一个批次。" } }
+      ],
+      "transform": [
+        { "id": "py-torch-data-to-tensor", "icon": "exchange-alt", "label": "transform = transforms.ToTensor()", "code": "transform = transforms.ToTensor()", "mode": "line", "desc": "Create an image-to-tensor transform.", "desc_i18n": { "zh": "创建图像转张量的变换。" } },
+        { "id": "py-torch-data-normalize", "icon": "exchange-alt", "label": "transform = transforms.Normalize((0.5,), (0.5,))", "code": "transform = transforms.Normalize((0.5,), (0.5,))", "mode": "line", "desc": "Create a normalization transform.", "desc_i18n": { "zh": "创建标准化变换。" } },
+        { "id": "py-torch-data-compose", "icon": "exchange-alt", "label": "transform = transforms.Compose([...])", "code": "transform = transforms.Compose([transforms.ToTensor(), transforms.Normalize((0.5,), (0.5,))])", "mode": "line", "desc": "Compose multiple image transforms.", "desc_i18n": { "zh": "组合多个图像变换。" } },
+        { "id": "py-torch-data-mnist", "icon": "database", "label": "dataset = datasets.MNIST(...)", "code": "dataset = datasets.MNIST(root=\"./data\", train=True, download=True, transform=transform)", "mode": "line", "desc": "Load the MNIST dataset with a transform.", "desc_i18n": { "zh": "加载带变换的 MNIST 数据集。" } },
+        { "id": "py-torch-data-random-split", "icon": "cut", "label": "train_set, val_set = random_split(...)", "code": "train_set, val_set = random_split(dataset, [n_train, n_val])", "mode": "line", "desc": "Split a dataset into training and validation parts.", "desc_i18n": { "zh": "把数据集切成训练集和验证集。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-torch-train",
+    "category": "PyTorch Train",
+    "category_i18n": { "zh": "PyTorch 训练" },
+    "icon": "play",
+    "collapsed": false,
+    "subgroups": {
+      "none": [],
+      "optimizer": [
+        { "id": "py-torch-train-sgd", "icon": "tools", "label": "optimizer = optim.SGD(model.parameters(), lr=0.01)", "code": "optimizer = optim.SGD(model.parameters(), lr=0.01)", "mode": "line", "desc": "Create a stochastic gradient descent optimizer.", "desc_i18n": { "zh": "创建随机梯度下降优化器。" } },
+        { "id": "py-torch-train-adam", "icon": "tools", "label": "optimizer = optim.Adam(model.parameters(), lr=1e-3)", "code": "optimizer = optim.Adam(model.parameters(), lr=1e-3)", "mode": "line", "desc": "Create an Adam optimizer.", "desc_i18n": { "zh": "创建 Adam 优化器。" } },
+        { "id": "py-torch-train-scheduler", "icon": "tools", "label": "scheduler = optim.lr_scheduler.StepLR(...)", "code": "scheduler = optim.lr_scheduler.StepLR(optimizer, step_size=10, gamma=0.1)", "mode": "line", "desc": "Create a step learning-rate scheduler.", "desc_i18n": { "zh": "创建阶梯学习率调度器。" } }
+      ],
+      "loop": [
+        { "id": "py-torch-train-for-epoch", "icon": "redo", "label": "for epoch in range(epochs):", "code": "for epoch in range(epochs):\n    ", "mode": "line", "desc": "Loop over a fixed number of epochs.", "desc_i18n": { "zh": "按指定轮数循环训练。" } },
+        { "id": "py-torch-train-for-loader", "icon": "redo", "label": "for x, y in loader:", "code": "for x, y in loader:\n    ", "mode": "line", "desc": "Loop over batches in a data loader.", "desc_i18n": { "zh": "遍历数据加载器中的批次。" } },
+        { "id": "py-torch-train-to-device", "icon": "monitor", "label": "x, y = x.to(device), y.to(device)", "code": "x, y = x.to(device), y.to(device)", "mode": "line", "desc": "Move a batch to the chosen device.", "desc_i18n": { "zh": "把批次数据搬到指定设备。" } },
+        { "id": "py-torch-train-zero-grad", "icon": "circle", "label": "optimizer.zero_grad()", "code": "optimizer.zero_grad()", "mode": "line", "desc": "Clear gradients before backpropagation.", "desc_i18n": { "zh": "反向传播前清空梯度。" } },
+        { "id": "py-torch-train-outputs", "icon": "play", "label": "outputs = model(x)", "code": "outputs = model(x)", "mode": "line", "desc": "Run a forward pass on a batch.", "desc_i18n": { "zh": "对一个批次做前向计算。" } },
+        { "id": "py-torch-train-loss", "icon": "balance-scale", "label": "loss = criterion(outputs, y)", "code": "loss = criterion(outputs, y)", "mode": "line", "desc": "Compute the batch loss.", "desc_i18n": { "zh": "计算批次损失。" } },
+        { "id": "py-torch-train-backward", "icon": "sign-out-alt", "label": "loss.backward()", "code": "loss.backward()", "mode": "line", "desc": "Run backpropagation on the loss.", "desc_i18n": { "zh": "对损失做反向传播。" } },
+        { "id": "py-torch-train-step", "icon": "forward", "label": "optimizer.step()", "code": "optimizer.step()", "mode": "line", "desc": "Update model parameters with gradients.", "desc_i18n": { "zh": "用梯度更新模型参数。" } }
+      ],
+      "eval": [
+        { "id": "py-torch-train-eval-mode", "icon": "check", "label": "model.eval()", "code": "model.eval()", "mode": "line", "desc": "Switch the model to evaluation mode.", "desc_i18n": { "zh": "把模型切换到评估模式。" } },
+        { "id": "py-torch-train-no-grad", "icon": "bolt", "label": "with torch.no_grad():", "code": "with torch.no_grad():\n    ", "mode": "line", "desc": "Disable gradients during evaluation.", "desc_i18n": { "zh": "评估时关闭梯度记录。" } },
+        { "id": "py-torch-train-preds", "icon": "arrow-up", "label": "preds = outputs.argmax(dim=1)", "code": "preds = outputs.argmax(dim=1)", "mode": "line", "desc": "Convert model outputs into predicted classes.", "desc_i18n": { "zh": "把模型输出转成预测类别。" } },
+        { "id": "py-torch-train-correct", "icon": "check", "label": "correct = (preds == y).sum().item()", "code": "correct = (preds == y).sum().item()", "mode": "line", "desc": "Count correct predictions in a batch.", "desc_i18n": { "zh": "统计批次中预测正确的数量。" } },
+        { "id": "py-torch-train-accuracy", "icon": "calculator", "label": "accuracy = correct / len(dataset)", "code": "accuracy = correct / len(dataset)", "mode": "line", "desc": "Compute accuracy from correct count.", "desc_i18n": { "zh": "用正确数量计算准确率。" } }
+      ],
+      "save": [
+        { "id": "py-torch-train-save-state", "icon": "save", "label": "torch.save(model.state_dict(), \"model.pth\")", "code": "torch.save(model.state_dict(), \"model.pth\")", "mode": "line", "desc": "Save model parameters to a file.", "desc_i18n": { "zh": "把模型参数保存到文件。" } },
+        { "id": "py-torch-train-load-state", "icon": "upload", "label": "model.load_state_dict(torch.load(...))", "code": "model.load_state_dict(torch.load(\"model.pth\", map_location=device))", "mode": "line", "desc": "Load model parameters from a file.", "desc_i18n": { "zh": "从文件加载模型参数。" } },
+        { "id": "py-torch-train-save-ckpt", "icon": "save", "label": "torch.save({...}, \"ckpt.pth\")", "code": "torch.save({\"model\": model.state_dict(), \"optimizer\": optimizer.state_dict()}, \"ckpt.pth\")", "mode": "line", "desc": "Save model and optimizer checkpoint.", "desc_i18n": { "zh": "保存模型和优化器检查点。" } }
+      ],
+      "amp": [
+        { "id": "py-torch-train-amp-scaler", "icon": "bolt", "label": "scaler = torch.cuda.amp.GradScaler()", "code": "scaler = torch.cuda.amp.GradScaler()", "mode": "line", "desc": "Create a gradient scaler for mixed-precision training.", "desc_i18n": { "zh": "创建混合精度训练的梯度缩放器。" } },
+        { "id": "py-torch-train-amp-autocast", "icon": "bolt", "label": "with torch.cuda.amp.autocast():", "code": "with torch.cuda.amp.autocast():\n    ", "mode": "line", "desc": "Run forward computations in mixed precision inside a block.", "desc_i18n": { "zh": "在代码块内用混合精度执行前向计算。" } },
+        { "id": "py-torch-train-amp-backward", "icon": "sign-out-alt", "label": "scaler.scale(loss).backward()", "code": "scaler.scale(loss).backward()", "mode": "line", "desc": "Scale the loss and run backward for mixed precision.", "desc_i18n": { "zh": "缩放损失并反向传播，用于混合精度训练。" } },
+        { "id": "py-torch-train-amp-step", "icon": "forward", "label": "scaler.step(optimizer); scaler.update()", "code": "scaler.step(optimizer)\nscaler.update()", "mode": "line", "desc": "Step the optimizer and update the gradient scaler.", "desc_i18n": { "zh": "更新优化器并调整梯度缩放器。" } }
+      ],
+      "regularization": [
+        { "id": "py-torch-train-clip-grad", "icon": "cut", "label": "torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)", "code": "torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)", "mode": "line", "desc": "Clip gradient norms to stabilize training.", "desc_i18n": { "zh": "裁剪梯度范数，稳定训练。" } },
+        { "id": "py-torch-train-adamw", "icon": "tools", "label": "optimizer = optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)", "code": "optimizer = optim.AdamW(model.parameters(), lr=1e-3, weight_decay=0.01)", "mode": "line", "desc": "Create an AdamW optimizer with weight decay.", "desc_i18n": { "zh": "创建带权重衰减的 AdamW 优化器。" } }
+      ],
+      "earlystop": [
+        { "id": "py-torch-train-earlystop-class", "icon": "stop", "label": "EarlyStopping 早停类", "code": "class EarlyStopping:\n    def __init__(self, patience=5):\n        self.patience = patience\n        self.best = float(\"inf\")\n        self.counter = 0\n\n    def step(self, val_loss):\n        if val_loss < self.best:\n            self.best = val_loss\n            self.counter = 0\n            return False\n        self.counter += 1\n        return self.counter >= self.patience", "mode": "line", "desc": "Define an early-stopping helper that stops when validation loss stops improving.", "desc_i18n": { "zh": "定义早停辅助类，验证损失不再下降时停止训练。" } },
+        { "id": "py-torch-train-earlystop-use", "icon": "stop", "label": "if early_stopper.step(val_loss): break", "code": "if early_stopper.step(val_loss):\n    break", "mode": "line", "desc": "Break the training loop when early stopping triggers.", "desc_i18n": { "zh": "早停触发时跳出训练循环。" } }
+      ],
+      "checkpoint": [
+        { "id": "py-torch-train-load-ckpt", "icon": "upload", "label": "断点续训：加载检查点", "code": "ckpt = torch.load(\"ckpt.pth\", map_location=device)\nmodel.load_state_dict(ckpt[\"model\"])\noptimizer.load_state_dict(ckpt[\"optimizer\"])\nstart_epoch = ckpt[\"epoch\"] + 1", "mode": "line", "desc": "Resume training by loading model, optimizer and epoch from a checkpoint.", "desc_i18n": { "zh": "加载模型、优化器和 epoch，从检查点继续训练。" } },
+        { "id": "py-torch-train-save-epoch-ckpt", "icon": "save", "label": "断点续训：保存 epoch 检查点", "code": "torch.save({\"epoch\": epoch, \"model\": model.state_dict(), \"optimizer\": optimizer.state_dict()}, \"ckpt.pth\")", "mode": "line", "desc": "Save epoch, model and optimizer state for resuming training.", "desc_i18n": { "zh": "保存 epoch、模型和优化器状态，便于续训。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-torch-utils",
+    "category": "PyTorch Utils",
+    "category_i18n": { "zh": "PyTorch 工具" },
+    "icon": "tools",
+    "collapsed": false,
+    "subgroups": {
+      "none": [],
+      "device": [
+        { "id": "py-torch-utils-device", "icon": "monitor", "label": "device = torch.device(...)", "code": "device = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")", "mode": "line", "desc": "Choose CUDA when available, otherwise CPU.", "desc_i18n": { "zh": "有 CUDA 就用 GPU，否则用 CPU。" } },
+        { "id": "py-torch-utils-cuda-available", "icon": "check", "label": "torch.cuda.is_available()", "code": "torch.cuda.is_available()", "mode": "exp", "desc": "Check whether CUDA is available.", "desc_i18n": { "zh": "检查 CUDA 是否可用。" } },
+        { "id": "py-torch-utils-empty-cache", "icon": "trash", "label": "torch.cuda.empty_cache()", "code": "torch.cuda.empty_cache()", "mode": "line", "desc": "Release unused CUDA memory cache.", "desc_i18n": { "zh": "释放未使用的 GPU 显存缓存。" } }
+      ],
+      "seed": [
+        { "id": "py-torch-utils-seed", "icon": "star", "label": "torch.manual_seed(42)", "code": "torch.manual_seed(42)", "mode": "line", "desc": "Set the CPU random seed for reproducibility.", "desc_i18n": { "zh": "设置 CPU 随机种子以便复现。" } },
+        { "id": "py-torch-utils-cuda-seed", "icon": "star", "label": "torch.cuda.manual_seed_all(42)", "code": "torch.cuda.manual_seed_all(42)", "mode": "line", "desc": "Set the random seed for all GPUs.", "desc_i18n": { "zh": "设置所有 GPU 的随机种子。" } }
+      ],
+      "save": [
+        { "id": "py-torch-utils-save", "icon": "save", "label": "torch.save({\"model\": model.state_dict()}, \"model.pth\")", "code": "torch.save({\"model\": model.state_dict()}, \"model.pth\")", "mode": "line", "desc": "Save model state in a dictionary file.", "desc_i18n": { "zh": "用字典形式保存模型状态。" } },
+        { "id": "py-torch-utils-load", "icon": "upload", "label": "torch.load(\"model.pth\", map_location=device)", "code": "torch.load(\"model.pth\", map_location=device)", "mode": "exp", "desc": "Load a checkpoint onto a chosen device.", "desc_i18n": { "zh": "把检查点加载到指定设备。" } }
+      ],
+      "misc": [
+        { "id": "py-torch-utils-cudnn-benchmark", "icon": "tools", "label": "torch.backends.cudnn.benchmark = True", "code": "torch.backends.cudnn.benchmark = True", "mode": "line", "desc": "Let cuDNN choose faster convolution algorithms.", "desc_i18n": { "zh": "让 cuDNN 自动选择更快的卷积算法。" } },
+        { "id": "py-torch-utils-print-cuda", "icon": "print", "label": "print(torch.cuda.is_available())", "code": "print(torch.cuda.is_available())", "mode": "line", "desc": "Print whether CUDA is available.", "desc_i18n": { "zh": "打印 CUDA 是否可用。" } },
+        { "id": "py-torch-utils-set-grad", "icon": "bolt", "label": "torch.set_grad_enabled(True)", "code": "torch.set_grad_enabled(True)", "mode": "line", "desc": "Globally enable or disable gradient tracking.", "desc_i18n": { "zh": "全局开启或关闭梯度记录。" } }
+      ],
+      "logging": [
+        { "id": "py-torch-utils-tb-import", "icon": "file-import", "label": "from torch.utils.tensorboard import SummaryWriter", "code": "from torch.utils.tensorboard import SummaryWriter", "mode": "line", "desc": "Import TensorBoard SummaryWriter.", "desc_i18n": { "zh": "导入 TensorBoard 的 SummaryWriter。" } },
+        { "id": "py-torch-utils-tb-writer", "icon": "save", "label": "writer = SummaryWriter(\"runs/exp1\")", "code": "writer = SummaryWriter(\"runs/exp1\")", "mode": "line", "desc": "Create a TensorBoard writer for an experiment.", "desc_i18n": { "zh": "为实验创建 TensorBoard 写入器。" } },
+        { "id": "py-torch-utils-tb-scalar", "icon": "chart-line", "label": "writer.add_scalar(\"loss\", loss.item(), epoch)", "code": "writer.add_scalar(\"loss\", loss.item(), epoch)", "mode": "line", "desc": "Log a scalar value such as loss to TensorBoard.", "desc_i18n": { "zh": "把损失等标量记录到 TensorBoard。" } },
+        { "id": "py-torch-utils-tb-close", "icon": "x", "label": "writer.close()", "code": "writer.close()", "mode": "line", "desc": "Close the TensorBoard writer.", "desc_i18n": { "zh": "关闭 TensorBoard 写入器。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-torch-demo",
+    "category": "PyTorch Demo",
+    "category_i18n": { "zh": "PyTorch 示例" },
+    "icon": "file-code",
+    "collapsed": false,
+    "subgroups": {
+      "none": [],
+      "linear": [
+        { "id": "py-torch-demo-linear-full", "icon": "chart-line", "label": "线性回归：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nx = torch.randn(100, 1)\ny = 2 * x + 1\n\nmodel = nn.Linear(1, 1)\ncriterion = nn.MSELoss()\noptimizer = optim.SGD(model.parameters(), lr=0.01)\n\nfor epoch in range(100):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()\n\nprint(loss.item())", "mode": "line", "desc": "Run a complete linear-regression example.", "desc_i18n": { "zh": "运行完整线性回归示例。" } },
+        { "id": "py-torch-demo-linear-train", "icon": "redo", "label": "线性回归：训练循环片段", "code": "for epoch in range(100):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()", "mode": "line", "desc": "Insert the linear-regression training loop.", "desc_i18n": { "zh": "插入线性回归训练循环。" } }
+      ],
+      "mlp": [
+        { "id": "py-torch-demo-mlp-full", "icon": "cubes", "label": "MLP 分类：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass MLP(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(784, 128),\n            nn.ReLU(),\n            nn.Linear(128, 10),\n        )\n\n    def forward(self, x):\n        return self.net(x)\n\nx = torch.randn(64, 784)\ny = torch.randint(0, 10, (64,))\n\nmodel = MLP()\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\n\nfor epoch in range(10):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()\n\nprint(loss.item())", "mode": "line", "desc": "Run a complete MLP classification example.", "desc_i18n": { "zh": "运行完整 MLP 分类示例。" } },
+        { "id": "py-torch-demo-mlp-seq", "icon": "cubes", "label": "MLP：Sequential 简洁模型", "code": "model = nn.Sequential(\n    nn.Linear(784, 128),\n    nn.ReLU(),\n    nn.Linear(128, 10),\n)", "mode": "line", "desc": "Build a concise MLP with Sequential.", "desc_i18n": { "zh": "用 Sequential 构建简洁 MLP。" } }
+      ],
+      "cnn": [
+        { "id": "py-torch-demo-cnn-full", "icon": "monitor", "label": "CNN 图像分类：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass CNN(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.features = nn.Sequential(\n            nn.Conv2d(1, 8, 3, padding=1),\n            nn.ReLU(),\n            nn.MaxPool2d(2),\n        )\n        self.fc = nn.Linear(8 * 14 * 14, 10)\n\n    def forward(self, x):\n        x = self.features(x)\n        x = x.view(x.size(0), -1)\n        return self.fc(x)\n\nx = torch.randn(16, 1, 28, 28)\ny = torch.randint(0, 10, (16,))\n\nmodel = CNN()\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\n\nfor epoch in range(10):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()\n\nprint(loss.item())", "mode": "line", "desc": "Run a complete CNN image-classification example.", "desc_i18n": { "zh": "运行完整 CNN 图像分类示例。" } },
+        { "id": "py-torch-demo-cnn-block", "icon": "cubes", "label": "CNN：卷积块定义", "code": "features = nn.Sequential(\n    nn.Conv2d(1, 8, 3, padding=1),\n    nn.ReLU(),\n    nn.MaxPool2d(2),\n)", "mode": "line", "desc": "Define a simple convolutional block.", "desc_i18n": { "zh": "定义简单卷积块。" } }
+      ],
+      "lstm": [
+        { "id": "py-torch-demo-lstm-full", "icon": "wave-square", "label": "LSTM 序列分类：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass LSTMNet(nn.Module):\n    def __init__(self, input_size=10, hidden_size=32, num_classes=3):\n        super().__init__()\n        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)\n        self.fc = nn.Linear(hidden_size, num_classes)\n\n    def forward(self, x):\n        _, (h_n, _) = self.lstm(x)\n        return self.fc(h_n[-1])\n\nx = torch.randn(8, 20, 10)\ny = torch.randint(0, 3, (8,))\n\nmodel = LSTMNet()\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\n\nfor epoch in range(10):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()\n\nprint(loss.item())", "mode": "line", "desc": "Run a complete LSTM sequence-classification example.", "desc_i18n": { "zh": "运行完整 LSTM 序列分类示例。" } },
+        { "id": "py-torch-demo-lstm-model", "icon": "cubes", "label": "LSTM：模型定义", "code": "class LSTMNet(nn.Module):\n    def __init__(self, input_size=10, hidden_size=32, num_classes=3):\n        super().__init__()\n        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)\n        self.fc = nn.Linear(hidden_size, num_classes)\n\n    def forward(self, x):\n        _, (h_n, _) = self.lstm(x)\n        return self.fc(h_n[-1])", "mode": "line", "desc": "Define an LSTM sequence classifier.", "desc_i18n": { "zh": "定义 LSTM 序列分类模型。" } }
+      ],
+      "autoencoder": [
+        { "id": "py-torch-demo-ae-full", "icon": "exchange-alt", "label": "自编码器：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass AE(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.encoder = nn.Sequential(\n            nn.Linear(784, 128),\n            nn.ReLU(),\n        )\n        self.decoder = nn.Sequential(\n            nn.Linear(128, 784),\n            nn.Sigmoid(),\n        )\n\n    def forward(self, x):\n        return self.decoder(self.encoder(x))\n\nx = torch.randn(64, 784)\nmodel = AE()\ncriterion = nn.MSELoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\n\nfor epoch in range(10):\n    optimizer.zero_grad()\n    loss = criterion(model(x), x)\n    loss.backward()\n    optimizer.step()\n\nprint(loss.item())", "mode": "line", "desc": "Run a complete autoencoder example.", "desc_i18n": { "zh": "运行完整自编码器示例。" } },
+        { "id": "py-torch-demo-ae-block", "icon": "cubes", "label": "自编码器：编码器/解码器结构", "code": "class AE(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.encoder = nn.Sequential(\n            nn.Linear(784, 128),\n            nn.ReLU(),\n        )\n        self.decoder = nn.Sequential(\n            nn.Linear(128, 784),\n            nn.Sigmoid(),\n        )\n\n    def forward(self, x):\n        return self.decoder(self.encoder(x))", "mode": "line", "desc": "Define encoder and decoder structure.", "desc_i18n": { "zh": "定义编码器和解码器结构。" } }
+      ],
+      "gan": [
+        { "id": "py-torch-demo-gan-full", "icon": "bolt", "label": "GAN：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass Generator(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(16, 64),\n            nn.ReLU(),\n            nn.Linear(64, 1),\n        )\n\n    def forward(self, z):\n        return self.net(z)\n\nclass Discriminator(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.net = nn.Sequential(\n            nn.Linear(1, 64),\n            nn.ReLU(),\n            nn.Linear(64, 1),\n            nn.Sigmoid(),\n        )\n\n    def forward(self, x):\n        return self.net(x)\n\nG = Generator()\nD = Discriminator()\noptG = optim.Adam(G.parameters(), lr=1e-3)\noptD = optim.Adam(D.parameters(), lr=1e-3)\ncriterion = nn.BCELoss()\n\nfor step in range(100):\n    z = torch.randn(32, 16)\n    real = torch.ones(32, 1)\n    fake = torch.zeros(32, 1)\n\n    optD.zero_grad()\n    lossD = criterion(D(torch.randn(32, 1)), real) + criterion(D(G(z).detach()), fake)\n    lossD.backward()\n    optD.step()\n\n    optG.zero_grad()\n    lossG = criterion(D(G(z)), real)\n    lossG.backward()\n    optG.step()\n\nprint(lossG.item(), lossD.item())", "mode": "line", "desc": "Run a complete generative adversarial network example.", "desc_i18n": { "zh": "运行完整生成对抗网络示例。" } },
+        { "id": "py-torch-demo-gan-step", "icon": "forward", "label": "GAN：单步训练片段", "code": "z = torch.randn(32, 16)\nreal = torch.ones(32, 1)\nfake = torch.zeros(32, 1)\n\noptD.zero_grad()\nlossD = criterion(D(torch.randn(32, 1)), real) + criterion(D(G(z).detach()), fake)\nlossD.backward()\noptD.step()\n\noptG.zero_grad()\nlossG = criterion(D(G(z)), real)\nlossG.backward()\noptG.step()", "mode": "line", "desc": "Insert one GAN training step.", "desc_i18n": { "zh": "插入单步 GAN 训练。" } }
+      ],
+      "transformer": [
+        { "id": "py-torch-demo-transformer-full", "icon": "link", "label": "Transformer：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass TinyTransformer(nn.Module):\n    def __init__(self, vocab=100, d_model=32, nhead=2, num_layers=2):\n        super().__init__()\n        self.embedding = nn.Embedding(vocab, d_model)\n        layer = nn.TransformerEncoderLayer(d_model=d_model, nhead=nhead, batch_first=True)\n        self.encoder = nn.TransformerEncoder(layer, num_layers=num_layers)\n        self.fc = nn.Linear(d_model, vocab)\n\n    def forward(self, x):\n        h = self.embedding(x)\n        h = self.encoder(h)\n        return self.fc(h)\n\nx = torch.randint(0, 100, (8, 20))\ny = torch.randint(0, 100, (8, 20))\n\nmodel = TinyTransformer()\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\n\nfor epoch in range(5):\n    optimizer.zero_grad()\n    out = model(x)\n    loss = criterion(out.reshape(-1, 100), y.reshape(-1))\n    loss.backward()\n    optimizer.step()\n\nprint(loss.item())", "mode": "line", "desc": "Run a complete tiny Transformer example.", "desc_i18n": { "zh": "运行完整小型 Transformer 示例。" } },
+        { "id": "py-torch-demo-transformer-enc", "icon": "link", "label": "Transformer：编码器片段", "code": "layer = nn.TransformerEncoderLayer(d_model=32, nhead=2, batch_first=True)\nencoder = nn.TransformerEncoder(layer, num_layers=2)", "mode": "line", "desc": "Build a Transformer encoder stack.", "desc_i18n": { "zh": "构建 Transformer 编码器堆叠。" } }
+      ],
+      "diffusion": [
+        { "id": "py-torch-demo-diffusion-unet", "icon": "cubes", "label": "Diffusion：小型 U-Net 定义", "code": "class TinyUNet(nn.Module):\n    def __init__(self, in_ch=1, base=16):\n        super().__init__()\n        self.down1 = nn.Conv2d(in_ch, base, 3, padding=1)\n        self.down2 = nn.Conv2d(base, base * 2, 3, stride=2, padding=1)\n        self.mid = nn.Conv2d(base * 2, base * 2, 3, padding=1)\n        self.up1 = nn.ConvTranspose2d(base * 2, base, 2, stride=2)\n        self.out = nn.Conv2d(base, in_ch, 3, padding=1)\n        self.time_mlp = nn.Sequential(nn.Linear(1, base * 2), nn.ReLU())\n\n    def forward(self, x, t):\n        h1 = torch.relu(self.down1(x))\n        h2 = torch.relu(self.down2(h1))\n        h2 = h2 + self.time_mlp(t).view(-1, h2.shape[1], 1, 1)\n        h2 = torch.relu(self.mid(h2))\n        h = torch.relu(self.up1(h2))\n        h = h + h1[:, :, :h.shape[2], :h.shape[3]]\n        return self.out(h)", "mode": "line", "desc": "Define a tiny U-Net with time conditioning for diffusion.", "desc_i18n": { "zh": "定义带时间条件的小型 U-Net 扩散模型。" } },
+        { "id": "py-torch-demo-diffusion-schedule", "icon": "chart-line", "label": "Diffusion：噪声调度", "code": "timesteps = 100\ndevice = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\nbetas = torch.linspace(1e-4, 0.02, timesteps, device=device)\nalphas = 1.0 - betas\nalphas_cumprod = torch.cumprod(alphas, dim=0)\nalphas_cumprod_prev = torch.cat([torch.tensor([1.0], device=device), alphas_cumprod[:-1]])\nsqrt_alphas_cumprod = torch.sqrt(alphas_cumprod)\nsqrt_one_minus_alphas_cumprod = torch.sqrt(1.0 - alphas_cumprod)", "mode": "line", "desc": "Create beta and alpha schedules for a simple diffusion process.", "desc_i18n": { "zh": "为简单扩散过程创建 beta 和 alpha 调度。" } },
+        { "id": "py-torch-demo-diffusion-train-step", "icon": "forward", "label": "Diffusion：单步训练片段", "code": "x0 = torch.randn(32, 1, 16, 16, device=device)\nt = torch.randint(0, timesteps, (32,), device=device).float()\nnoise = torch.randn_like(x0)\nsqrt_ab = sqrt_alphas_cumprod[t.long()].view(-1, 1, 1, 1)\nsqrt_1mab = sqrt_one_minus_alphas_cumprod[t.long()].view(-1, 1, 1, 1)\nxt = sqrt_ab * x0 + sqrt_1mab * noise\n\npred_noise = unet(xt, t.view(-1, 1))\nloss = F.mse_loss(pred_noise, noise)\n\noptimizer.zero_grad()\nloss.backward()\noptimizer.step()", "mode": "line", "desc": "Insert one diffusion training step with noise prediction loss.", "desc_i18n": { "zh": "插入一步扩散训练，使用噪声预测损失。" } },
+        { "id": "py-torch-demo-diffusion-sample", "icon": "play", "label": "Diffusion：采样生成", "code": "x = torch.randn(8, 1, 16, 16, device=device)\nunet.eval()\nwith torch.no_grad():\n    for i in reversed(range(timesteps)):\n        t = torch.full((x.shape[0],), i, device=device, dtype=torch.float)\n        pred_noise = unet(x, t.view(-1, 1))\n        alpha = alphas[i]\n        alpha_bar = alphas_cumprod[i]\n        beta = betas[i]\n        if i > 0:\n            noise = torch.randn_like(x)\n        else:\n            noise = torch.zeros_like(x)\n        x = (1 / torch.sqrt(alpha)) * (x - ((1 - alpha) / torch.sqrt(1 - alpha_bar)) * pred_noise) + torch.sqrt(beta) * noise", "mode": "line", "desc": "Sample images by reversing the diffusion process.", "desc_i18n": { "zh": "通过反向扩散过程采样生成图像。" } },
+        { "id": "py-torch-demo-diffusion-full", "icon": "file-code", "label": "Diffusion + U-Net：完整可运行示例", "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport torch.optim as optim\n\ntorch.manual_seed(0)\ndevice = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\n\nclass TinyUNet(nn.Module):\n    def __init__(self, in_ch=1, base=16):\n        super().__init__()\n        self.down1 = nn.Conv2d(in_ch, base, 3, padding=1)\n        self.down2 = nn.Conv2d(base, base * 2, 3, stride=2, padding=1)\n        self.mid = nn.Conv2d(base * 2, base * 2, 3, padding=1)\n        self.up1 = nn.ConvTranspose2d(base * 2, base, 2, stride=2)\n        self.out = nn.Conv2d(base, in_ch, 3, padding=1)\n        self.time_mlp = nn.Sequential(nn.Linear(1, base * 2), nn.ReLU())\n\n    def forward(self, x, t):\n        h1 = torch.relu(self.down1(x))\n        h2 = torch.relu(self.down2(h1))\n        h2 = h2 + self.time_mlp(t).view(-1, h2.shape[1], 1, 1)\n        h2 = torch.relu(self.mid(h2))\n        h = torch.relu(self.up1(h2))\n        h = h + h1[:, :, :h.shape[2], :h.shape[3]]\n        return self.out(h)\n\ntimesteps = 100\nbetas = torch.linspace(1e-4, 0.02, timesteps, device=device)\nalphas = 1.0 - betas\nalphas_cumprod = torch.cumprod(alphas, dim=0)\nsqrt_alphas_cumprod = torch.sqrt(alphas_cumprod)\nsqrt_one_minus_alphas_cumprod = torch.sqrt(1.0 - alphas_cumprod)\n\nunet = TinyUNet().to(device)\noptimizer = optim.Adam(unet.parameters(), lr=1e-3)\n\nx0 = torch.randn(32, 1, 16, 16, device=device)\nfor step in range(200):\n    t = torch.randint(0, timesteps, (32,), device=device).float()\n    noise = torch.randn_like(x0)\n    sqrt_ab = sqrt_alphas_cumprod[t.long()].view(-1, 1, 1, 1)\n    sqrt_1mab = sqrt_one_minus_alphas_cumprod[t.long()].view(-1, 1, 1, 1)\n    xt = sqrt_ab * x0 + sqrt_1mab * noise\n    pred_noise = unet(xt, t.view(-1, 1))\n    loss = F.mse_loss(pred_noise, noise)\n    optimizer.zero_grad()\n    loss.backward()\n    optimizer.step()\n\nprint(loss.item())", "mode": "line", "desc": "Run a complete tiny diffusion model with U-Net training.", "desc_i18n": { "zh": "运行完整的小型扩散模型 U-Net 训练示例。" } },
+        { "id": "py-torch-demo-diffusion-loss", "icon": "balance-scale", "label": "Diffusion：噪声预测损失", "code": "loss = F.mse_loss(pred_noise, noise)", "mode": "line", "desc": "Compute mean squared error between predicted and true noise.", "desc_i18n": { "zh": "计算预测噪声与真实噪声的均方误差。" } }
+      ],
+      "transfer": [
+        { "id": "py-torch-demo-transfer-full", "icon": "exchange-alt", "label": "迁移学习：微调 ResNet18 完整示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\nfrom torchvision import models\n\nmodel = models.resnet18(weights=None)\nmodel.fc = nn.Linear(model.fc.in_features, 10)\nfor p in model.parameters():\n    p.requires_grad = False\nfor p in model.fc.parameters():\n    p.requires_grad = True\n\nx = torch.randn(4, 3, 64, 64)\ny = torch.randint(0, 10, (4,))\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.fc.parameters(), lr=1e-3)\nfor epoch in range(5):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()\nprint(loss.item())", "mode": "line", "desc": "Run a complete transfer-learning example by replacing the ResNet18 classifier head.", "desc_i18n": { "zh": "运行完整迁移学习示例，替换 ResNet18 分类头并只训练新头。" } },
+        { "id": "py-torch-demo-transfer-freeze", "icon": "cut", "label": "迁移学习：冻结主干并替换分类头", "code": "for p in model.parameters():\n    p.requires_grad = False\nmodel.fc = nn.Linear(model.fc.in_features, num_classes)\nfor p in model.fc.parameters():\n    p.requires_grad = True", "mode": "line", "desc": "Freeze backbone parameters and enable only the new classifier head.", "desc_i18n": { "zh": "冻结主干参数，只让新分类头参与训练。" } }
+      ],
+      "text": [
+        { "id": "py-torch-demo-text-full", "icon": "font", "label": "文本分类：Embedding + LSTM 完整示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass TextLSTM(nn.Module):\n    def __init__(self, vocab=100, emb=16, hidden=32, classes=2):\n        super().__init__()\n        self.emb = nn.Embedding(vocab, emb)\n        self.lstm = nn.LSTM(emb, hidden, batch_first=True)\n        self.fc = nn.Linear(hidden, classes)\n\n    def forward(self, x):\n        h = self.emb(x)\n        _, (h_n, _) = self.lstm(h)\n        return self.fc(h_n[-1])\n\nx = torch.randint(0, 100, (8, 20))\ny = torch.randint(0, 2, (8,))\nmodel = TextLSTM()\ncriterion = nn.CrossEntropyLoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\nfor epoch in range(10):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()\nprint(loss.item())", "mode": "line", "desc": "Run a complete text-classification example with Embedding, LSTM and a linear head.", "desc_i18n": { "zh": "运行完整文本分类示例：Embedding + LSTM + 全连接分类头。" } },
+        { "id": "py-torch-demo-text-model", "icon": "cubes", "label": "文本分类：LSTM 模型定义", "code": "class TextLSTM(nn.Module):\n    def __init__(self, vocab=100, emb=16, hidden=32, classes=2):\n        super().__init__()\n        self.emb = nn.Embedding(vocab, emb)\n        self.lstm = nn.LSTM(emb, hidden, batch_first=True)\n        self.fc = nn.Linear(hidden, classes)\n\n    def forward(self, x):\n        h = self.emb(x)\n        _, (h_n, _) = self.lstm(h)\n        return self.fc(h_n[-1])", "mode": "line", "desc": "Define an LSTM text-classification model.", "desc_i18n": { "zh": "定义 LSTM 文本分类模型。" } }
+      ],
+      "timeseries": [
+        { "id": "py-torch-demo-timeseries-full", "icon": "chart-line", "label": "时间序列预测：LSTM 回归完整示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass TSRegressor(nn.Module):\n    def __init__(self, input_size=1, hidden=32):\n        super().__init__()\n        self.lstm = nn.LSTM(input_size, hidden, batch_first=True)\n        self.fc = nn.Linear(hidden, 1)\n\n    def forward(self, x):\n        _, (h_n, _) = self.lstm(x)\n        return self.fc(h_n[-1])\n\nx = torch.randn(16, 20, 1)\ny = torch.randn(16, 1)\nmodel = TSRegressor()\ncriterion = nn.MSELoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\nfor epoch in range(10):\n    optimizer.zero_grad()\n    loss = criterion(model(x), y)\n    loss.backward()\n    optimizer.step()\nprint(loss.item())", "mode": "line", "desc": "Run a complete time-series regression example with an LSTM.", "desc_i18n": { "zh": "运行完整时间序列回归示例，使用 LSTM 输出连续值。" } },
+        { "id": "py-torch-demo-timeseries-model", "icon": "wave-square", "label": "时间序列：LSTM 回归模型定义", "code": "class TSRegressor(nn.Module):\n    def __init__(self, input_size=1, hidden=32):\n        super().__init__()\n        self.lstm = nn.LSTM(input_size, hidden, batch_first=True)\n        self.fc = nn.Linear(hidden, 1)\n\n    def forward(self, x):\n        _, (h_n, _) = self.lstm(x)\n        return self.fc(h_n[-1])", "mode": "line", "desc": "Define an LSTM regressor for time-series forecasting.", "desc_i18n": { "zh": "定义用于时间序列预测的 LSTM 回归模型。" } }
+      ],
+      "segmentation": [
+        { "id": "py-torch-demo-seg-full", "icon": "monitor", "label": "图像分割：小型 U-Net 完整示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\n\nclass SmallUNet(nn.Module):\n    def __init__(self, in_ch=1, base=8):\n        super().__init__()\n        self.down1 = nn.Conv2d(in_ch, base, 3, padding=1)\n        self.down2 = nn.Conv2d(base, base * 2, 3, stride=2, padding=1)\n        self.up1 = nn.ConvTranspose2d(base * 2, base, 2, stride=2)\n        self.out = nn.Conv2d(base, 1, 3, padding=1)\n\n    def forward(self, x):\n        h1 = torch.relu(self.down1(x))\n        h2 = torch.relu(self.down2(h1))\n        h = torch.relu(self.up1(h2))\n        h = h + h1[:, :, :h.shape[2], :h.shape[3]]\n        return self.out(h)\n\nx = torch.randn(8, 1, 16, 16)\nmask = (torch.rand(8, 1, 16, 16) > 0.5).float()\nmodel = SmallUNet()\ncriterion = nn.BCEWithLogitsLoss()\noptimizer = optim.Adam(model.parameters(), lr=1e-3)\nfor epoch in range(10):\n    optimizer.zero_grad()\n    loss = criterion(model(x), mask)\n    loss.backward()\n    optimizer.step()\nprint(loss.item())", "mode": "line", "desc": "Run a complete image-segmentation example with a small U-Net.", "desc_i18n": { "zh": "运行完整图像分割示例，使用小型 U-Net 和 BCE 损失。" } },
+        { "id": "py-torch-demo-seg-loss", "icon": "balance-scale", "label": "图像分割：BCEWithLogitsLoss 损失", "code": "loss = nn.BCEWithLogitsLoss()(model(x), mask)", "mode": "line", "desc": "Compute binary segmentation loss from logits and mask.", "desc_i18n": { "zh": "用 logits 和掩码计算二值分割损失。" } }
+      ],
+      "rl": [
+        { "id": "py-torch-demo-rl-full", "icon": "play", "label": "强化学习：DQN CartPole 完整示例", "code": "import torch\nimport torch.nn as nn\nimport torch.optim as optim\nimport random\nimport gym\n\nclass QNet(nn.Module):\n    def __init__(self, obs=4, act=2):\n        super().__init__()\n        self.net = nn.Sequential(nn.Linear(obs, 64), nn.ReLU(), nn.Linear(64, act))\n\n    def forward(self, x):\n        return self.net(x)\n\nenv = gym.make(\"CartPole-v1\")\nq = QNet()\ntarget = QNet()\ntarget.load_state_dict(q.state_dict())\noptimizer = optim.Adam(q.parameters(), lr=1e-3)\ncriterion = nn.MSELoss()\ngamma = 0.99\neps = 1.0\nbuffer = []\n\nfor step in range(500):\n    s, _ = env.reset()\n    done = False\n    while not done:\n        if random.random() < eps:\n            a = env.action_space.sample()\n        else:\n            a = q(torch.tensor(s, dtype=torch.float)).argmax().item()\n        s2, r, done, _, _ = env.step(a)\n        buffer.append((s, a, r, s2, done))\n        if len(buffer) > 1000:\n            buffer.pop(0)\n        if len(buffer) >= 32:\n            batch = random.sample(buffer, 32)\n            s_b = torch.tensor([b[0] for b in batch], dtype=torch.float)\n            a_b = torch.tensor([b[1] for b in batch])\n            r_b = torch.tensor([b[2] for b in batch], dtype=torch.float)\n            s2_b = torch.tensor([b[3] for b in batch], dtype=torch.float)\n            d_b = torch.tensor([b[4] for b in batch], dtype=torch.float)\n            q_val = q(s_b).gather(1, a_b.unsqueeze(1)).squeeze(1)\n            with torch.no_grad():\n                next_q = target(s2_b).max(1)[0]\n            target_val = r_b + gamma * next_q * (1 - d_b)\n            loss = criterion(q_val, target_val)\n            optimizer.zero_grad()\n            loss.backward()\n            optimizer.step()\n        s = s2\n    eps = max(0.05, eps * 0.99)\n    if step % 20 == 0:\n        target.load_state_dict(q.state_dict())\nprint(\"done\")", "mode": "line", "desc": "Run a complete DQN example on CartPole; requires the gym package.", "desc_i18n": { "zh": "在 CartPole 上运行完整 DQN 示例，需要安装 gym。" } },
+        { "id": "py-torch-demo-rl-step", "icon": "forward", "label": "强化学习：DQN 训练 step 片段", "code": "q_val = q(s_b).gather(1, a_b.unsqueeze(1)).squeeze(1)\nwith torch.no_grad():\n    next_q = target(s2_b).max(1)[0]\ntarget_val = r_b + gamma * next_q * (1 - d_b)\nloss = criterion(q_val, target_val)\noptimizer.zero_grad()\nloss.backward()\noptimizer.step()", "mode": "line", "desc": "Insert one DQN training step with target network.", "desc_i18n": { "zh": "插入一步 DQN 训练，使用目标网络计算目标值。" } }
+      ],
+      "deploy": [
+        { "id": "py-torch-demo-deploy-torchscript", "icon": "upload", "label": "部署：TorchScript 导出与加载", "code": "import torch\nimport torch.nn as nn\n\nclass Net(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.fc = nn.Linear(4, 2)\n\n    def forward(self, x):\n        return self.fc(x)\n\nmodel = Net()\nscripted = torch.jit.script(model)\nscripted.save(\"model.pt\")\nloaded = torch.jit.load(\"model.pt\")\nx = torch.randn(1, 4)\nprint(loaded(x))", "mode": "line", "desc": "Export a model with TorchScript and load it back for inference.", "desc_i18n": { "zh": "用 TorchScript 导出模型并重新加载推理。" } },
+        { "id": "py-torch-demo-deploy-onnx", "icon": "download", "label": "部署：导出 ONNX", "code": "torch.onnx.export(model, torch.randn(1, 4), \"model.onnx\", input_names=[\"x\"], output_names=[\"y\"])", "mode": "line", "desc": "Export a model to ONNX format; requires the onnx package.", "desc_i18n": { "zh": "把模型导出为 ONNX 格式，需要安装 onnx。" } }
+      ],
+      "py": []
+    }
+  }
+]

@@ -58,14 +58,16 @@
 四、积木对象（Block）
 ========================
 
-每个 <Block> 必须且只能包含以下字段：
+每个 <Block> 必须包含以下全部字段（desc / desc_i18n 用于悬停提示，生成时必须给出；编辑器对旧数据仍兼容缺省）：
 
 {
   "id":    string,   // 必填，全局唯一（跨分类、跨子类别都不能重复）
   "icon":  string,   // 必填，见 §五
   "label": string,   // 必填，非空，用于列表显示
   "code":  string,   // 必填，非空，插入到编辑器里的实际代码
-  "mode":  "line" | "exp"   // 必填，只允许这两个值
+  "mode":  "line" | "exp",  // 必填，只允许这两个值
+  "desc":  string,   // 必填，英文功能说明（单行），悬停积木时显示
+  "desc_i18n": { "zh": string }  // 必填，中文功能说明，只能有 "zh" 一个键
 }
 
 规则：
@@ -73,7 +75,17 @@
 - "label" 是给人看的简短描述，推荐 1 行、不超过 60 字符；可以含中文或英文。
 - "code" 是插入到编辑器的真实 Verilog 代码；多行代码用字面量 \n 分隔。
 - "code" 中如果包含双引号，必须写成 \"。
-- 不允许额外字段（例如 desc、hint、params 一律不允许）。
+- "desc" 与 "desc_i18n.zh" 都必须非空：一句话讲解该积木的功能或插入后的效果，悬停积木时显示。
+- 显示优先级：当前界面语言在 "desc_i18n" 中有非空翻译就用它，否则回退 "desc"。
+- 除 desc / desc_i18n 外不允许额外字段（例如 hint、params、description 一律不允许）。
+
+功能说明写法（desc / desc_i18n）：
+- "desc" 写英文，"desc_i18n.zh" 写中文，两者语义一致，不要一个说东一个说西。
+- 讲「这个积木做什么 / 插入后得到什么效果」，不要只复述 label 或 code（写 "assign y = a & b;" 不合格），也不要写「这是一个积木」这类废话。
+  正例：desc "Continuous assignment that drives net y with a & b." / desc_i18n.zh "连续赋值：用 a & b 的结果持续驱动线网 y。"
+- 每条说明一句话、单行（不含 \n），建议英文 15–120 字符、中文 10–60 字，最长不超过 160 字符。
+- 说明里尽量不要用双引号；必须用时按 JSON 规则转义为 \"。
+- 同一份配置内句式风格保持一致（统一动词开头或统一名词短语）。
 
 ========================
 五、图标白名单（icon）
@@ -163,7 +175,8 @@ arrow-left, rotate-left, redo, indent, outdent
 12. JSON 不合法（单引号、尾随逗号、注释、真实换行代替 \n 等）。
 13. 输出包含 JSON 以外的任何文字（包括 markdown 代码块围栏、解释、致谢）。
 14. 把纯数字语句放进 "va"，或把纯模拟语句放进 "v"。
-15. 输出的 JSON 被额外字段污染（description、author、version、type 等）。
+15. 输出的 JSON 被额外字段污染（除 desc / desc_i18n 外的 description、author、version、type 等）。
+16. Block 缺少 desc 或 desc_i18n，或 desc / desc_i18n.zh 为空、含换行、只复述 label；或 desc_i18n 出现 zh 以外的键。
 
 ========================
 十一、自检清单（输出前必须逐条核对）
@@ -174,7 +187,9 @@ arrow-left, rotate-left, redo, indent, outdent
 [ ] 顶层是数组，长度 ≥ 1
 [ ] 每个 Category 有且仅有 id / category / icon / collapsed / subgroups
 [ ] 每个 Category 的 subgroups 同时有 none / v / va
-[ ] 每个 Block 有且仅有 id / icon / label / code / mode
+[ ] 每个 Block 有且仅有 id / icon / label / code / mode / desc / desc_i18n
+[ ] 每个 Block 的 desc（英文）与 desc_i18n.zh（中文）都非空、单行、语义一致，且不是简单复述 label
+[ ] 每个 Block 的 desc_i18n 只有 zh 一个键
 [ ] 所有 mode 都是 "line" 或 "exp"
 [ ] 所有 icon 都在白名单内
 [ ] 所有 id 全局唯一（建议在脑内/草稿里维护一个集合，生成一个加一个）
