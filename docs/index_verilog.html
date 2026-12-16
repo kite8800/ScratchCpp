@@ -1540,6 +1540,24 @@ if (__bootError) {
             padding: 3px 5px;
             flex-shrink: 0;
         }
+        /* 手机窄屏 + 超精简：编辑器头部太窄，+ / − / = 三个按钮收进一个字体菜单 */
+        #fontMenuBtn { display: none; }
+        #foldActionsMenuBtn { display: none; }
+        @media (max-width: 480px) {
+            body.ultra-compact-toolbar #fontIncBtn,
+            body.ultra-compact-toolbar #fontDecBtn,
+            body.ultra-compact-toolbar #fontResetBtn { display: none; }
+            body.ultra-compact-toolbar #fontMenuBtn { display: inline-flex; }
+            /* 全部折叠 / 全部展开 也收进同一个头部菜单区 */
+            body.ultra-compact-toolbar #foldAllBtn,
+            body.ultra-compact-toolbar #unfoldAllBtn { display: none; }
+            body.ultra-compact-toolbar #foldActionsMenuBtn { display: inline-flex; }
+            /* 320px 最窄屏：自动填入开关让位给折叠菜单，保证头部仍单行 */
+            body.ultra-compact-toolbar #autoFillBtn { display: none; }
+            /* 头部收紧一档：省出约 12px，320px 宽也能保持单行 */
+            body.ultra-compact-toolbar .editor-header { padding: 4px 8px; gap: 4px; }
+            body.ultra-compact-toolbar .editor-header .title-area { min-width: 64px; }
+        }
         .header-divider {
             width: 1px;
             height: 16px;
@@ -1861,7 +1879,65 @@ if (__bootError) {
         .code-editor.show-ln #codeInput,
         .code-editor.show-ln .highlight-layer pre,
         .code-editor.show-ln .search-layer pre {
-            padding-left: calc(16px + var(--ln-width, 40px) + 8px);
+            padding-left: calc(var(--ln-width, 40px) + 8px);
+        }
+
+        /* ==================== 折叠列 ==================== */
+        /* 紧贴行号列右侧；行号隐藏时贴左边。只绘制视口内的折叠头箭头，其余区域点击穿透。 */
+        .fold-gutter {
+            position: absolute;
+            top: 0; left: 0;
+            width: 18px;
+            height: 100%;
+            overflow: hidden;
+            z-index: 5;
+            pointer-events: none;
+            user-select: none;
+            -webkit-user-select: none;
+            display: none;
+            box-sizing: border-box;
+        }
+        .code-editor.show-fold .fold-gutter { display: block; }
+        .code-editor.show-ln .fold-gutter { left: var(--ln-width, 40px); }
+        .fold-inner {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            will-change: transform;
+            pointer-events: none;
+        }
+        .fold-btn {
+            position: absolute;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            margin: 0; padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--gutter-text);
+            cursor: pointer;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 3px;
+        }
+        .fold-btn:hover { color: var(--text-primary); background: rgba(127, 127, 127, 0.2); }
+        .fold-btn svg { width: 12px; height: 12px; display: block; transition: transform 0.12s ease; }
+        /* 已折叠的箭头换强调色，和未折叠的灰色箭头区分开 */
+        .fold-btn.collapsed { color: var(--accent-soft); }
+        .fold-btn.collapsed:hover { color: var(--accent-light); background: rgba(127, 127, 127, 0.2); }
+        .fold-btn.collapsed svg { transform: rotate(-90deg); }
+
+        /* 折叠列显示时三层再让出折叠列宽度 */
+        .code-editor.show-fold #codeInput,
+        .code-editor.show-fold .highlight-layer pre,
+        .code-editor.show-fold .search-layer pre {
+            padding-left: calc(var(--fold-w, 18px) + 8px);
+        }
+        .code-editor.show-ln.show-fold #codeInput,
+        .code-editor.show-ln.show-fold .highlight-layer pre,
+        .code-editor.show-ln.show-fold .search-layer pre {
+            padding-left: calc(var(--ln-width, 40px) + var(--fold-w, 18px) + 8px);
         }
 
         /* ==================== 三层字体度量复位 ====================
@@ -2767,6 +2843,19 @@ if (__bootError) {
             <button class="ultra-menu-item" id="ultraSnapViewAllBtn"><svg class="icon"><use href="#icon-list"/></svg> <span data-i18n="btnSnapViewAll">查看全部快照</span></button>
             <button class="ultra-menu-item" id="ultraSnapSettingsBtn"><svg class="icon"><use href="#icon-settings"/></svg> <span data-i18n="btnSnapshotSettings">快照设置</span></button>
         </div>
+
+        <!-- 手机窄屏 + 超精简：字号菜单（替代 + / − / = 三个按钮） -->
+        <div class="ultra-menu" id="fontMenu">
+            <button class="ultra-menu-item" data-target="fontIncBtn"><svg class="icon"><use href="#icon-plus"/></svg> <span data-i18n="menuFontInc">放大字体</span></button>
+            <button class="ultra-menu-item" data-target="fontDecBtn"><svg class="icon"><use href="#icon-minus"/></svg> <span data-i18n="menuFontDec">缩小字体</span></button>
+            <button class="ultra-menu-item" data-target="fontResetBtn"><svg class="icon"><use href="#icon-equals"/></svg> <span data-i18n="menuFontReset">重置字号</span></button>
+        </div>
+
+        <!-- 手机窄屏 + 超精简：折叠操作菜单（替代全部折叠 / 全部展开按钮） -->
+        <div class="ultra-menu" id="foldActionsMenu">
+            <button class="ultra-menu-item" data-target="foldAllBtn"><svg class="icon"><use href="#icon-chevrons-up"/></svg> <span data-i18n="foldAllTitle">全部折叠</span></button>
+            <button class="ultra-menu-item" data-target="unfoldAllBtn"><svg class="icon"><use href="#icon-chevrons-down"/></svg> <span data-i18n="unfoldAllTitle">全部展开</span></button>
+        </div>
     </div>
 
     <div class="toolbar toolbar-second">
@@ -2848,11 +2937,16 @@ if (__bootError) {
                     <button class="header-btn icon-only-btn" id="fontIncBtn" data-i18n-title="fontIncTitle" title="放大字体 (Ctrl+=)"><svg class="icon"><use href="#icon-plus"/></svg></button>
                     <button class="header-btn icon-only-btn" id="fontDecBtn" data-i18n-title="fontDecTitle" title="缩小字体 (Ctrl+−)"><svg class="icon"><use href="#icon-minus"/></svg></button>
                     <button class="header-btn icon-only-btn" id="fontResetBtn" data-i18n-title="fontResetTitle" title="重置字号 (Ctrl+0)"><svg class="icon"><use href="#icon-equals"/></svg></button>
+                    <button class="header-btn icon-only-btn" id="fontMenuBtn" data-i18n-title="fontMenuTitle" title="字体大小"><svg class="icon"><use href="#icon-font"/></svg></button>
                     <span class="header-divider"></span>
                     <button class="header-btn" id="findBtn" data-i18n="btnFind" data-i18n-title="btnFindTitle" title="查找 (Ctrl+F)"><svg class="icon"><use href="#icon-search"/></svg> 查找</button>
                     <button class="header-btn" id="replaceBtn" data-i18n="btnReplace" data-i18n-title="btnReplaceTitle" title="替换 (Ctrl+H)"><svg class="icon"><use href="#icon-exchange-alt"/></svg> 替换</button>
                     <button class="header-btn icon-only-btn active" id="autoFillBtn" data-i18n-title="autoFillOnTitle" title="选中文本自动填入查找框（已开启，点击关闭）"><svg class="icon"><use href="#icon-magic"/></svg></button>
                     <button class="header-btn active" id="lineNumBtn" data-i18n-title="optLineNumbersTitle" title="显示 / 隐藏行号"><svg class="icon"><use href="#icon-list"/></svg></button>
+                    <button class="header-btn active" id="foldBtn" data-i18n-title="optCodeFoldTitle" title="显示 / 隐藏代码折叠"><svg class="icon"><use href="#icon-chevron-down"/></svg></button>
+                    <button class="header-btn icon-only-btn" id="foldAllBtn" data-i18n-title="foldAllTitle" title="全部折叠"><svg class="icon"><use href="#icon-chevrons-up"/></svg></button>
+                    <button class="header-btn icon-only-btn" id="unfoldAllBtn" data-i18n-title="unfoldAllTitle" title="全部展开"><svg class="icon"><use href="#icon-chevrons-down"/></svg></button>
+                    <button class="header-btn icon-only-btn" id="foldActionsMenuBtn" data-i18n-title="foldActionsTitle" title="折叠操作"><svg class="icon"><use href="#icon-chevrons-up"/></svg></button>
                     <button class="header-btn icon-only-btn" id="gotoLineBtn" data-i18n-title="btnGotoLineTitle" title="跳转到行 (Ctrl+G)"><svg class="icon"><use href="#icon-location-arrow"/></svg></button>
                     <span id="cursorPos">行 1, 列 1</span>
                 </div>
@@ -2878,6 +2972,9 @@ if (__bootError) {
             <div class="code-editor" id="codeEditorContainer">
                 <div class="line-numbers" id="lineNumbers">
                     <div class="ln-inner" id="lineNumbersInner"></div>
+                </div>
+                <div class="fold-gutter" id="foldGutter">
+                    <div class="fold-inner" id="foldInner"></div>
                 </div>
                 <div class="highlight-layer" id="highlightLayer">
                     <pre><code class="language-verilog" id="highlightCode"></code></pre>
@@ -3707,7 +3804,7 @@ if (__bootError) {
         /** 「设置」类 key：清了等于恢复出厂（语言 / 主题 / 字号 / 行号 / 缩进 / 快照设置 / 存储偏好） */
         const STORAGE_SETTINGS_KEYS = [
             'app-lang-v1', 'app-theme-v1', 'editor-language-v1', 'editor-font-size-v1',
-            'line-numbers-visible', 'auto-fill-find-v1', 'blocks-panel-hidden-v1',
+            'line-numbers-visible', 'code-folding-visible', 'auto-fill-find-v1', 'blocks-panel-hidden-v1',
             'compact-toolbar-v1', 'snapshot-settings-v1', STORAGE_PREF_KEY
         ];
 
@@ -4116,11 +4213,21 @@ if (__bootError) {
                 gotoLineInvalid: '请输入 1 ~ {n} 之间的行号，或 行号:列号',
                 optLineNumbers: '行号',
                 optLineNumbersTitle: '显示 / 隐藏行号',
+                optCodeFoldTitle: '显示 / 隐藏代码折叠',
+                foldCollapse: '折叠',
+                foldExpand: '展开',
+                foldAllTitle: '全部折叠',
+                unfoldAllTitle: '全部展开',
+                foldActionsTitle: '折叠操作',
                 autoFillOnTitle: '选中文本自动填入查找框（已开启，点击关闭）',
                 autoFillOffTitle: '选中文本自动填入查找框（已关闭，点击开启）',
                 fontDecTitle: '缩小字体 (Ctrl+−)',
                 fontIncTitle: '放大字体 (Ctrl+=)',
                 fontResetTitle: '重置字号 (Ctrl+0)',
+                fontMenuTitle: '字体大小',
+                menuFontInc: '放大字体',
+                menuFontDec: '缩小字体',
+                menuFontReset: '重置字号',
                 cursorPos: '行 {line}, 列 {col}',
                 // 搜索栏
                 searchPlaceholder: '查找...',
@@ -4434,11 +4541,21 @@ if (__bootError) {
                 gotoLineInvalid: 'Enter a line number between 1 and {n}, or line:col',
                 optLineNumbers: 'LineNum',
                 optLineNumbersTitle: 'Show / hide line numbers',
+                optCodeFoldTitle: 'Show / hide code folding',
+                foldCollapse: 'Collapse',
+                foldExpand: 'Expand',
+                foldAllTitle: 'Fold All',
+                unfoldAllTitle: 'Unfold All',
+                foldActionsTitle: 'Fold actions',
                 autoFillOnTitle: 'Auto-fill find box from selection (on, click to disable)',
                 autoFillOffTitle: 'Auto-fill find box from selection (off, click to enable)',
                 fontDecTitle: 'Decrease font size (Ctrl+−)',
                 fontIncTitle: 'Increase font size (Ctrl+=)',
                 fontResetTitle: 'Reset font size (Ctrl+0)',
+                fontMenuTitle: 'Font size',
+                menuFontInc: 'Increase font size',
+                menuFontDec: 'Decrease font size',
+                menuFontReset: 'Reset font size',
                 cursorPos: 'Ln {line}, Col {col}',
                 // Search bar
                 searchPlaceholder: 'Find...',
@@ -4865,6 +4982,7 @@ if (__bootError) {
             applyI18n();
             updateLangButton();
             refreshUiText();
+            if (typeof scheduleFoldPaint === 'function') scheduleFoldPaint();
         }
 
         // ==================== 插入模式（Line / Exp）====================
@@ -6719,6 +6837,7 @@ TODO: replace this sample with your own notes.
             searchPre.style.paddingRight = (16 + scrollbarWidth) + 'px';
             // 行号列高度对齐 textarea 内容区（不含水平滚动条），避免遮挡滚动条
             if (lnVisible) lineNumbers.style.height = clientHeight + 'px';
+            if (foldActive()) foldGutter.style.height = clientHeight + 'px';
         }
 
         /**
@@ -7112,6 +7231,7 @@ TODO: replace this sample with your own notes.
             updateDirtyState();
             const text = codeInput.value;
             renderLineNumbers(text);
+            scheduleFoldPaint();
             if (text === lastHighlightedText) {
                 if (now) flushHighlight();   // 文本没变也可能有上一轮排队没落地
                 return;
@@ -7174,6 +7294,9 @@ TODO: replace this sample with your own notes.
                     // 行号只做纵向偏移，横向不跟随
                     lineNumbersInner.style.transform = `translateY(${-scrollTop}px)`;
                 }
+                if (foldActive()) {
+                    foldInner.style.transform = `translateY(${-scrollTop}px)`;
+                }
                 scrollRaf = null;
             });
         }
@@ -7204,6 +7327,9 @@ TODO: replace this sample with your own notes.
         // 行数变化时数字会被重置，光靠数字就再也找不到那条旧高亮（残留）；
         // 用引用可以直接摘掉，O(1)，不用 querySelector 全扫。
         let lnCurEl = null;
+        // 折叠缺口后的行号恢复（counter-reset）记账
+        let lnFoldVer = -1;
+        let lnHasResets = false;
 
         // 行首偏移表：一次 O(n) 扫描同时供「行号总数 / 光标行列」用，文本没变就复用
         // （连续上下键只有光标动、文本不变，一次扫描都不做）。
@@ -7298,14 +7424,49 @@ TODO: replace this sample with your own notes.
                 lnLastActive = -1;
                 applyGutterWidth(count);
             }
+            applyFoldLineLabels();
             updateActiveLineNumber();
+        }
+
+        /** 折叠缺口后的行号恢复成文档真实行号（在缺口第一行写 counter-reset） */
+        function applyFoldLineLabels() {
+            if (!lnVisible) { lnFoldVer = foldVersion; return; }
+            if (lnFoldVer === foldVersion) return;
+            lnFoldVer = foldVersion;
+            const rows = lnRows;
+            const viewCount = rows.length;
+            if (!foldViewLines) {
+                if (lnHasResets) {
+                    for (let i = 0; i < viewCount; i++) {
+                        if (rows[i].style.counterReset) rows[i].style.counterReset = '';
+                    }
+                    lnHasResets = false;
+                }
+                return;
+            }
+            const vl = foldViewLines;
+            let any = false;
+            for (let i = 0; i < viewCount; i++) {
+                const docLine = i < vl.length ? vl[i] : i;
+                let reset = '';
+                if (i === 0) {
+                    if (docLine > 0) reset = 'line-num ' + docLine;
+                } else if (docLine !== vl[i - 1] + 1) {
+                    reset = 'line-num ' + docLine;
+                }
+                if (rows[i].style.counterReset !== reset) rows[i].style.counterReset = reset;
+                if (reset) any = true;
+            }
+            lnHasResets = any;
         }
 
         /** 按总行数位数计算行号列宽度：3 位 40px，4 位 48px ... */
         function applyGutterWidth(count) {
             // 每位数宽约 0.53em（15px 时 8px，与旧常量一致），字号放大后自动加宽
             const digitW = Math.max(6, Math.round(editorFontSize * 0.53));
-            const w = Math.max(40, String(count).length * digitW + 16);
+            // 折叠时按文档总行数算位数，避免折叠后列宽跳变
+            const total = ensureFoldDocStarts().length || count;
+            const w = Math.max(40, String(Math.max(total, 1)).length * digitW + 16);
             lnGutterWidth = w;
             codeEditorContainer.style.setProperty('--ln-width', w + 'px');
             lineNumbers.style.width = w + 'px';
@@ -7316,6 +7477,7 @@ TODO: replace this sample with your own notes.
             codeEditorContainer.classList.toggle('show-ln', lnVisible);
             lineNumBtn.classList.toggle('active', lnVisible);
             SafeStore.set(LN_STORAGE_KEY, lnVisible ? '1' : '0');
+            lnFoldVer = -1;
 
             if (lnVisible) {
                 if (!skipRender) renderLineNumbers(codeInput.value);
@@ -7325,6 +7487,7 @@ TODO: replace this sample with your own notes.
             // 左侧 padding 改变，需重新补偿滚动条宽度并同步层位置
             syncScrollbarWidth();
             syncScroll();
+            scheduleFoldPaint();
         }
 
         lineNumBtn.addEventListener('click', () => {
@@ -7333,6 +7496,872 @@ TODO: replace this sample with your own notes.
             applyLineNumberVisibility();
             codeInput.focus();
         });
+
+        // ==================== 代码折叠 ====================
+        // 结构：
+        //   - foldDocText 是完整文档（唯一数据源）；折叠时 codeInput.value 只放可见行（视图文本）。
+        //   - 没有折叠任何块时走恒等快路径：foldViewLines === null，docText === codeInput.value，
+        //     不映射、不 diff、不回写 textarea，现有行为完全不变。
+        //   - 折叠区间 = 定义层（白名单：def/class/function/module 等 + 顶层跨行变量）
+        //     + 受限关键字配对（仅定义类）+ 预处理条件块（#if / `ifdef）。
+        //   - 区间格式 { head, end }：文档行号 0 起、闭区间，隐藏 [head+1, end]。
+        const FOLD_STORAGE_KEY = 'code-folding-visible';
+        const FOLD_GUTTER_WIDTH = 18;
+        const FOLD_TAB_SIZE = 3;   // 与编辑器 tab-size 默认值一致
+
+        const K_CODE = 0, K_BLANK = 1, K_COMMENT = 2, K_PREPROC = 3, K_BRACE_OPEN = 4;
+
+        // 只保留「定义类」关键字配对；begin / fork / case 等流程块不再自动折叠
+        const FOLD_DEF_PAIRS_VERILOG = [
+            ['module', ['endmodule']],
+            ['macromodule', ['endmodule']],
+            ['interface', ['endinterface']],
+            ['package', ['endpackage']],
+            ['program', ['endprogram']],
+            ['class', ['endclass']],
+            ['function', ['endfunction']],
+            ['task', ['endtask']],
+            ['specify', ['endspecify']],
+            ['primitive', ['endprimitive']],
+            ['table', ['endtable']],
+            ['config', ['endconfig']],
+            ['clocking', ['endclocking']],
+            ['property', ['endproperty']],
+            ['sequence', ['endsequence']],
+            ['covergroup', ['endgroup']],
+            ['checker', ['endchecker']]
+        ];
+
+        // 每种语言一份配置：注释 / 块注释 / 预处理前缀 / 字符串引号。
+        // mode 统一为 'def'：只有命中「定义类 / 全局定义」规则的语句才产生折叠区间。
+        const FOLD_LANG_RULES = {
+            python: { comment: '#', block: null, preproc: null, quotes: '\'"', triple: true, mode: 'def' },
+            cpp: { comment: '//', block: ['/*', '*/'], preproc: '#', quotes: '\'"', braceOpen: true, mode: 'def' },
+            verilog: { comment: '//', block: ['/*', '*/'], preproc: '`', quotes: '"', mode: 'def', pairs: FOLD_DEF_PAIRS_VERILOG },
+            shell: { comment: '#', block: null, preproc: null, quotes: '\'"', mode: 'def' }
+        };
+
+        function foldLangRule(lang) {
+            return FOLD_LANG_RULES[lang || currentEditorLang] || null;
+        }
+
+        // ---- 1. 行记录：缩进列数 + 行种类 + 去注释/去字符串后的代码文本 ----
+        function foldLineMeta(text, rule) {
+            const lines = text.split('\n');
+            const n = lines.length;
+            const indents = new Uint32Array(n);
+            const kinds = new Uint8Array(n);
+            const codes = new Array(n);
+            const lineComment = rule.comment || null;
+            const blockStart = rule.block ? rule.block[0] : null;
+            const blockEnd = rule.block ? rule.block[1] : null;
+            const quotes = rule.quotes || '';
+            let inBlock = false;
+            let inTriple = null;
+            let preprocChar = rule.preproc || null;
+
+            for (let li = 0; li < n; li++) {
+                const raw = lines[li];
+                const len = raw.length;
+                // 缩进列数（tab 按列展开）
+                let col = 0, i = 0;
+                for (; i < len; i++) {
+                    const c = raw.charCodeAt(i);
+                    if (c === 32) col++;
+                    else if (c === 9) col = Math.floor(col / FOLD_TAB_SIZE + 1) * FOLD_TAB_SIZE;
+                    else break;
+                }
+                indents[li] = col;
+
+                let code = '';
+                let hasCode = false;
+                let hasString = false;
+                let commentOnlyStart = false;
+                const startInBlock = inBlock;
+                const startInTriple = inTriple;
+                let j = 0;
+                while (j < len) {
+                    if (inBlock) {
+                        const e = raw.indexOf(blockEnd, j);
+                        if (e === -1) { j = len; break; }
+                        inBlock = false;
+                        j = e + blockEnd.length;
+                        continue;
+                    }
+                    if (inTriple) {
+                        let k = j;
+                        let closed = false;
+                        while (k < len) {
+                            if (raw.charCodeAt(k) === 92) { k += 2; continue; }
+                            if (raw.startsWith(inTriple, k)) { k += 3; inTriple = null; closed = true; break; }
+                            k++;
+                        }
+                        if (!closed) { j = len; break; }
+                        j = k;
+                        hasString = true;
+                        code += ' ';
+                        continue;
+                    }
+                    const c = raw[j];
+                    if (c === ' ' || c === '\t' || c === '\r') { code += ' '; j++; continue; }
+                    if (lineComment && raw.startsWith(lineComment, j)) {
+                        if (!hasCode && !hasString) commentOnlyStart = true;
+                        j = len;
+                        break;
+                    }
+                    if (blockStart && raw.startsWith(blockStart, j)) {
+                        if (!hasCode && !hasString) commentOnlyStart = true;
+                        inBlock = true;
+                        j += blockStart.length;
+                        continue;
+                    }
+                    if (rule.triple && (raw.startsWith("'''", j) || raw.startsWith('"""', j))) {
+                        inTriple = raw.substr(j, 3);
+                        j += 3;
+                        hasString = true;
+                        continue;
+                    }
+                    if (quotes.indexOf(c) >= 0) {
+                        let k = j + 1;
+                        while (k < len) {
+                            if (raw.charCodeAt(k) === 92) { k += 2; continue; }
+                            if (raw[k] === c) { k++; break; }
+                            k++;
+                        }
+                        j = k;
+                        hasString = true;
+                        code += ' ';
+                        continue;
+                    }
+                    hasCode = true;
+                    code += c;
+                    j++;
+                }
+
+                const trimmed = raw.trim();
+                if (!trimmed) {
+                    kinds[li] = K_BLANK;
+                } else if (startInBlock || startInTriple || inBlock || inTriple ||
+                    (commentOnlyStart && !hasCode && !hasString)) {
+                    kinds[li] = K_COMMENT;
+                } else if (preprocChar && trimmed.charAt(0) === preprocChar) {
+                    kinds[li] = K_PREPROC;
+                } else if (rule.braceOpen && code.trim() === '{') {
+                    kinds[li] = K_BRACE_OPEN;
+                } else {
+                    kinds[li] = K_CODE;
+                }
+                codes[li] = code;
+            }
+            return { lines, indents, kinds, codes };
+        }
+
+        // ---- 2. 定义层（白名单：只有定义类 / 全局定义才折叠）----
+        // 规则：
+        //   1) Python: def / async def / class；顶层 NAME = ...（右值跨行）
+        //   2) C++   : class/struct/union/enum/namespace、函数定义（含多行签名）、顶层变量跨行初始化
+        //   3) Verilog: module/interface/package/function/task 等定义关键字（配对）与顶层跨行声明
+        //   4) Shell  : 函数定义 foo() { ... }，顶层数组赋值
+        // 逻辑行：括号未闭合或行尾反斜杠时合并多行；块头在逻辑行首行。
+        // 块尾：逻辑行之后缩进更深的结构行最后一行；顶层变量初始化则隐藏续行、保留闭合行。
+        function foldIsGlobalAssign(code, indent) {
+            if (indent !== 0) return false;
+            if (/^(?:if|for|while|switch|case|return|import|from|package|module|function|task|class|struct|enum|namespace|template)\b/.test(code)) return false;
+            if (/^[A-Za-z_$][\w$]*(?:\s*:\s*[^=]+)?\s*=(?!=)/.test(code)) return true;
+            if (/^[A-Za-z_][\w:<>,*&\s]*\s+[A-Za-z_][\w$]*\s*(?:\[[^\]]*\])?\s*=(?!=)/.test(code)) return true;
+            return false;
+        }
+
+        function foldDefinitionHead(lang, code, indent) {
+            const c = (code || '').trim();
+            if (!c) return false;
+            if (lang === 'python') {
+                return /^(?:async\s+)?(?:def|class)\b/.test(c) || foldIsGlobalAssign(c, indent);
+            }
+            if (lang === 'cpp') {
+                if (/^(?:if|for|while|switch|catch|do|else|return)\b/.test(c)) return false;
+                if (/^(?:class|struct|union|enum|namespace|template)\b/.test(c)) return true;
+                if (/^[A-Za-z_~][\w:<>,*&\s]*\([^;]*\)[^{;]*\{?$/.test(c)) return true;
+                return foldIsGlobalAssign(c, indent);
+            }
+            if (lang === 'verilog') {
+                return /^(?:module|macromodule|interface|package|program|class|function|task|checker|primitive|table|config|covergroup|property|sequence|specify)\b/.test(c)
+                    || foldIsGlobalAssign(c, indent);
+            }
+            if (lang === 'shell') {
+                return /^(?:function\s+)?[A-Za-z_][\w-]*\s*\(\s*\)\s*\{?$/.test(c)
+                    || /^function\s+[A-Za-z_][\w-]*\s*\{?$/.test(c)
+                    || foldIsGlobalAssign(c, indent);
+            }
+            return false;
+        }
+
+        /** 从 start 起合并括号 / 反斜杠续行，返回逻辑行结束行号 */
+        function foldLogicalEnd(meta, start, countBraces) {
+            const n = meta.kinds.length;
+            let d = 0;
+            let j = start;
+            for (;;) {
+                const code = meta.codes[j] || '';
+                for (let k = 0; k < code.length; k++) {
+                    const ch = code.charAt(k);
+                    if (ch === '(' || ch === '[' || (countBraces && ch === '{')) d++;
+                    else if (ch === ')' || ch === ']' || (countBraces && ch === '}')) { if (d > 0) d--; }
+                }
+                const cont = /\\\s*$/.test(meta.lines[j]);
+                if (d <= 0 && !cont) break;
+                j++;
+                if (j >= n) break;
+            }
+            return j;
+        }
+
+        function foldDefinitionRanges(meta, lang) {
+            const n = meta.kinds.length;
+            const out = [];
+            let i = 0;
+            while (i < n) {
+                if (meta.kinds[i] !== K_CODE) { i++; continue; }
+                const start = i;
+                const indent = meta.indents[i];
+                const code = meta.codes[start] || '';
+                const isGlobal = foldIsGlobalAssign((code || '').trim(), indent);
+                // 函数/类型定义行尾的 { 是块开始，不是续行；只有变量初始化（含 Python 字典）才数花括号
+                const logicalEnd = foldLogicalEnd(meta, start, lang === 'python' || isGlobal);
+                const logicalCode = meta.codes.slice(start, logicalEnd + 1).join(' ').trim();
+                if (foldDefinitionHead(lang, logicalCode, indent)) {
+                    let k = logicalEnd + 1;
+                    while (k < n && meta.kinds[k] !== K_CODE) k++;
+                    if (k < n && meta.indents[k] > indent) {
+                        // 定义块：块尾 = 缩进更深的结构行最后一行
+                        let end = k;
+                        for (let m = k; m < n; m++) {
+                            if (meta.kinds[m] !== K_CODE) continue;
+                            if (meta.indents[m] <= indent) break;
+                            end = m;
+                        }
+                        if (end > start) out.push({ head: start, end });
+                    } else if (logicalEnd > start && isGlobal) {
+                        // 顶层变量跨行初始化：隐藏续行，保留闭合行
+                        const end = logicalEnd - 1;
+                        if (end > start) out.push({ head: start, end });
+                    }
+                }
+                i = logicalEnd + 1;
+            }
+            return out;
+        }
+
+        // ---- 3. 关键字层：成对定义关键字（仅 Verilog）----
+        function foldPairsRanges(meta, rule) {
+            const openMap = new Map();
+            const closerSet = new Set();
+            for (const pair of rule.pairs) {
+                openMap.set(pair[0], new Set(pair[1]));
+                for (const c of pair[1]) closerSet.add(c);
+            }
+            const n = meta.kinds.length;
+            const out = [];
+            const stack = [];
+            const tokenRe = /[A-Za-z_][A-Za-z0-9_$]*|\{|\}/g;
+            for (let li = 0; li < n; li++) {
+                if (meta.kinds[li] !== K_CODE) continue;
+                const code = meta.codes[li] || '';
+                const toks = [];
+                tokenRe.lastIndex = 0;
+                let m;
+                while ((m = tokenRe.exec(code)) !== null) toks.push(m[0]);
+                for (let ti = 0; ti < toks.length; ti++) {
+                    const tok = toks[ti];
+                    if (closerSet.has(tok)) {
+                        let si = stack.length - 1;
+                        while (si >= 0 && !openMap.get(stack[si].open).has(tok)) si--;
+                        if (si >= 0) {
+                            while (stack.length - 1 > si) {
+                                const f = stack.pop();
+                                const e = li - 1;
+                                if (e > f.head) out.push({ head: f.head, end: e });
+                            }
+                            const f = stack.pop();
+                            const e = li - 1;
+                            if (e > f.head) out.push({ head: f.head, end: e });
+                        }
+                        continue;
+                    }
+                    if (openMap.has(tok)) stack.push({ head: li, open: tok });
+                }
+            }
+            return out;
+        }
+
+        // ---- 4. 关键字层：预处理条件块（#if/#ifdef/#ifndef ↔ #else/#elif/#endif）----
+        function foldPreprocRanges(meta, rule) {
+            const n = meta.kinds.length;
+            const out = [];
+            const stack = [];
+            const pc = rule.preproc === '`' ? '`' : '#';
+            const re = new RegExp('^\\s*' + (pc === '`' ? '`' : '#') + '\\s*(\\w+)');
+            for (let li = 0; li < n; li++) {
+                if (meta.kinds[li] !== K_PREPROC) continue;
+                const m = re.exec(meta.lines[li]);
+                if (!m) continue;
+                const d = m[1];
+                if (d === 'if' || d === 'ifdef' || d === 'ifndef') {
+                    stack.push({ cur: li });
+                } else if (d === 'else' || d === 'elif' || d === 'elsif') {
+                    if (stack.length) {
+                        const fr = stack[stack.length - 1];
+                        if (li - 1 > fr.cur) out.push({ head: fr.cur, end: li - 1 });
+                        fr.cur = li;
+                    }
+                } else if (d === 'endif') {
+                    if (stack.length) {
+                        const fr = stack.pop();
+                        if (li - 1 > fr.cur) out.push({ head: fr.cur, end: li - 1 });
+                    }
+                }
+            }
+            return out;
+        }
+
+        // ---- 6. 合并：同头取最大尾；内层头缩进必须大于外层头，否则丢弃 ----
+        function mergeFoldRanges(lists, meta) {
+            const byHead = new Map();
+            for (const list of lists) {
+                for (const r of list) {
+                    if (!r || r.end <= r.head) continue;
+                    const prev = byHead.get(r.head);
+                    if (!prev || r.end > prev.end) byHead.set(r.head, { head: r.head, end: r.end });
+                }
+            }
+            const arr = Array.from(byHead.values()).sort((a, b) => a.head - b.head || b.end - a.end);
+            const out = [];
+            const stack = [];
+            for (const r of arr) {
+                while (stack.length && stack[stack.length - 1].end < r.head) stack.pop();
+                if (stack.length) {
+                    const outer = stack[stack.length - 1];
+                    // 预处理块（#ifdef 等）允许与外层同缩进嵌套；普通结构行要求缩进严格更深
+                    const isPreproc = meta.kinds[r.head] === K_PREPROC;
+                    if (!isPreproc && meta.indents[r.head] <= meta.indents[outer.head]) continue;
+                    if (r.end > outer.end) r.end = outer.end;
+                    if (r.end <= r.head) continue;
+                }
+                out.push(r);
+                stack.push(r);
+            }
+            return out;
+        }
+
+        function foldAnalyze(text, lang) {
+            const rule = foldLangRule(lang);
+            if (!rule) return { ranges: [], meta: null };
+            const meta = foldLineMeta(text, rule);
+            const lists = [foldDefinitionRanges(meta, lang || currentEditorLang)];
+            try {
+                if (rule.mode === 'def' && rule.pairs) lists.push(foldPairsRanges(meta, rule));
+                if (rule.preproc) lists.push(foldPreprocRanges(meta, rule));
+            } catch (e) {
+                console.warn('[fold] 关键字层分析失败', e);
+            }
+            return { ranges: mergeFoldRanges(lists, meta), meta };
+        }
+
+        /** 纯函数：计算文本的折叠区间（测试直接调用） */
+        function computeFoldRanges(text, lang) {
+            return foldAnalyze(text, lang || currentEditorLang).ranges;
+        }
+
+        // ---- 7. 状态 ----
+        const foldGutter = document.getElementById('foldGutter');
+        const foldInner = document.getElementById('foldInner');
+        const foldBtn = document.getElementById('foldBtn');
+        const foldAllBtn = document.getElementById('foldAllBtn');
+        const unfoldAllBtn = document.getElementById('unfoldAllBtn');
+        const foldValueDesc = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value');
+
+        let foldVisible = SafeStore.get(FOLD_STORAGE_KEY) !== '0';
+        let foldRanges = [];
+        let foldHeadMap = new Map();
+        let foldCollapsed = new Set();     // 已折叠的文档行号（head）
+        let foldDocText = '';              // 完整文档
+        let foldLastView = '';             // 上次同步后的 textarea 文本（视图）
+        let foldViewLines = null;          // Uint32Array：视图行 → 文档行；null = 恒等
+        let foldDocStarts = null;          // 文档行首偏移表
+        let foldRangesDirty = true;
+        let foldVersion = 0;
+        let foldPaintRaf = null;
+        let foldBtns = [];
+
+        function foldActive() {
+            return foldVisible && !!foldLangRule();
+        }
+
+        function foldRawValue() {
+            return foldValueDesc.get.call(codeInput);
+        }
+
+        function foldRawSet(v) {
+            foldValueDesc.set.call(codeInput, v);
+        }
+
+        function ensureFoldDocStarts() {
+            if (foldDocStarts) return foldDocStarts;
+            const text = foldDocText;
+            const n = text.length;
+            let count = 1;
+            for (let i = 0; i < n; i++) if (text.charCodeAt(i) === 10) count++;
+            const starts = new Uint32Array(count);
+            let k = 1;
+            for (let i = 0; i < n; i++) if (text.charCodeAt(i) === 10) starts[k++] = i + 1;
+            foldDocStarts = starts;
+            return starts;
+        }
+
+        function foldEnsureRanges() {
+            if (!foldRangesDirty) return;
+            foldRangesDirty = false;
+            const rule = foldLangRule();
+            if (!foldVisible || !rule) {
+                foldRanges = [];
+                foldHeadMap = new Map();
+                updateFoldAllButtons();
+                return;
+            }
+            try {
+                foldRanges = computeFoldRanges(foldDocText, currentEditorLang);
+            } catch (e) {
+                console.warn('[fold] 区间分析失败', e);
+                foldRanges = [];
+            }
+            foldHeadMap = new Map();
+            for (const r of foldRanges) foldHeadMap.set(r.head, r.end);
+            updateFoldAllButtons();
+        }
+
+        /** 全部折叠 / 全部展开按钮状态：没有可折头或折叠功能关掉时禁用 */
+        function updateFoldAllButtons() {
+            const ok = foldActive() && foldHeadMap.size > 0;
+            if (foldAllBtn) foldAllBtn.disabled = !ok;
+            if (unfoldAllBtn) unfoldAllBtn.disabled = !ok || foldCollapsed.size === 0;
+        }
+
+        /** 完整文档文本（保存 / 快照 / 脏检查 / 跳转行用） */
+        function getDocText() {
+            return foldViewLines ? foldDocText : foldRawValue();
+        }
+
+        /** 视图偏移 → 文档偏移。isEnd=true 时行首边界取上一可见行行尾（不跨过隐藏行） */
+        function foldViewOffsetToDoc(off, isEnd) {
+            if (!foldViewLines) return off;
+            const vStarts = ensureLineStarts(foldRawValue());
+            let k = lineIndexOfOffset(vStarts, off);
+            if (k >= foldViewLines.length) k = foldViewLines.length - 1;
+            const col = off - vStarts[k];
+            if (isEnd && col === 0 && k > 0) {
+                return ensureFoldDocStarts()[foldViewLines[k - 1] + 1];
+            }
+            return ensureFoldDocStarts()[foldViewLines[k]] + col;
+        }
+
+        function foldViewLineIndex(docLine) {
+            const vl = foldViewLines;
+            if (!vl) return docLine;
+            let lo = 0, hi = vl.length - 1;
+            while (lo <= hi) {
+                const mid = (lo + hi) >> 1;
+                if (vl[mid] === docLine) return mid;
+                if (vl[mid] < docLine) lo = mid + 1; else hi = mid - 1;
+            }
+            return lo < vl.length ? lo : -1;
+        }
+
+        /** 文档偏移 → 视图偏移（隐藏行落到下一条可见行行首） */
+        function foldDocOffsetToView(off) {
+            if (!foldViewLines) return off;
+            const dStarts = ensureFoldDocStarts();
+            const docLine = lineIndexOfOffset(dStarts, off);
+            const col = off - dStarts[docLine];
+            const vStarts = ensureLineStarts(foldRawValue());
+            const vi = foldViewLineIndex(docLine);
+            if (vi >= 0 && foldViewLines[vi] === docLine) {
+                return vStarts[vi] + Math.min(col, vStarts[vi + 1] !== undefined ? vStarts[vi + 1] - 1 - vStarts[vi] : Infinity);
+            }
+            if (vi >= 0) return vStarts[vi];
+            return foldRawValue().length;
+        }
+
+        function getCaretDocLine() {
+            const docOff = foldViewOffsetToDoc(codeInput.selectionStart || 0, false);
+            return lineIndexOfOffset(ensureFoldDocStarts(), docOff) + 1;
+        }
+
+        /** 按当前 docText + foldCollapsed 重建视图映射与期望视图文本；会顺手剪掉失效的折叠 */
+        function foldBuildView() {
+            if (!foldActive() || foldCollapsed.size === 0) {
+                foldViewLines = null;
+                return foldDocText;
+            }
+            foldEnsureRanges();
+            let pruned = false;
+            for (const c of Array.from(foldCollapsed)) {
+                if (!foldHeadMap.has(c)) { foldCollapsed.delete(c); pruned = true; }
+            }
+            if (foldCollapsed.size === 0) {
+                foldViewLines = null;
+                if (pruned) foldVersion++;
+                return foldDocText;
+            }
+            const lineCount = ensureFoldDocStarts().length;
+            const hidden = new Uint8Array(lineCount);
+            let anyHidden = false;
+            for (const c of foldCollapsed) {
+                const end = foldHeadMap.get(c);
+                for (let l = c + 1; l <= end && l < lineCount; l++) {
+                    if (!hidden[l]) { hidden[l] = 1; anyHidden = true; }
+                }
+            }
+            if (!anyHidden) {
+                foldViewLines = null;
+                return foldDocText;
+            }
+            const lines = foldDocText.split('\n');
+            const vis = [];
+            for (let l = 0; l < lineCount; l++) if (!hidden[l]) vis.push(l);
+            foldViewLines = Uint32Array.from(vis);
+            const parts = new Array(vis.length);
+            for (let k = 0; k < vis.length; k++) parts[k] = lines[vis[k]];
+            return parts.join('\n');
+        }
+
+        /** 整篇替换文档（打开文件 / 快照恢复 / 清空 / 示例 / 撤销 / 初始化）：展开全部折叠 */
+        function foldSetDocument(text) {
+            foldCollapsed.clear();
+            foldDocText = text;
+            foldLastView = text;
+            foldDocStarts = null;
+            foldRangesDirty = true;
+            foldViewLines = null;
+            foldVersion++;
+            if (foldRawValue() !== text) foldRawSet(text);
+        }
+
+        /** 视图文本变化（输入 / 程序化写入）→ 映射回文档 → 重算并（必要时）重建视图 */
+        function foldApplyViewEdit(newView) {
+            const oldView = foldLastView;
+            if (newView === oldView) return;
+            if (!foldViewLines) {
+                // 恒等快路径：文档即视图（程序化写入时 raw 还没变，需要补写；原生输入时 raw 已是新值）
+                foldDocText = newView;
+                foldLastView = newView;
+                foldDocStarts = null;
+                foldRangesDirty = true;
+                if (foldRawValue() !== newView) foldRawSet(newView);
+                return;
+            }
+            const oldLen = oldView.length, newLen = newView.length;
+            const maxP = Math.min(oldLen, newLen);
+            let p = 0;
+            while (p < maxP && oldView.charCodeAt(p) === newView.charCodeAt(p)) p++;
+            let s = 0;
+            while (s < maxP - p && oldView.charCodeAt(oldLen - 1 - s) === newView.charCodeAt(newLen - 1 - s)) s++;
+            const oldEnd = oldLen - s;
+            const newSeg = newView.slice(p, newLen - s);
+
+            const oldDocStarts = ensureFoldDocStarts();
+            const oldLineCount = oldDocStarts.length;
+            const docStart = foldViewOffsetToDoc(p, false);
+            const docEnd = foldViewOffsetToDoc(oldEnd, true);
+            const startLine = lineIndexOfOffset(oldDocStarts, docStart);
+            const atLineStart = docStart === oldDocStarts[startLine];
+
+            if (docEnd - docStart !== oldEnd - p) {
+                // 改动跨过隐藏行：先全部展开，再在完整文档上应用编辑
+                foldCollapsed.clear();
+                foldDocText = foldDocText.slice(0, docStart) + newSeg + foldDocText.slice(docEnd);
+                foldDocStarts = null;
+                foldRangesDirty = true;
+                foldViewLines = null;
+                foldVersion++;
+                if (foldRawValue() !== foldDocText) foldRawSet(foldDocText);
+                foldLastView = foldDocText;
+                return;
+            }
+
+            foldDocText = foldDocText.slice(0, docStart) + newSeg + foldDocText.slice(docEnd);
+            foldDocStarts = null;
+            const newStarts = ensureFoldDocStarts();
+            const delta = newStarts.length - oldLineCount;
+            if (delta !== 0 && foldCollapsed.size) {
+                const shiftFrom = atLineStart ? startLine : startLine + 1;
+                const shifted = new Set();
+                for (const c of foldCollapsed) {
+                    if (c >= shiftFrom) {
+                        const nc = c + delta;
+                        if (nc >= 0) shifted.add(nc);
+                    } else {
+                        shifted.add(c);
+                    }
+                }
+                foldCollapsed.clear();
+                for (const c of shifted) foldCollapsed.add(c);
+            }
+            foldRangesDirty = true;
+            const scrollTop = codeInput.scrollTop;
+            const scrollLeft = codeInput.scrollLeft;
+            const expectedView = foldBuildView();
+            const curRaw = foldRawValue();
+            let rewrote = false;
+            if (expectedView !== curRaw) {
+                foldRawSet(expectedView);
+                rewrote = true;
+            }
+            foldLastView = expectedView;
+            foldVersion++;
+            if (rewrote) {
+                const caretDoc = docStart + newSeg.length;
+                const vc = foldDocOffsetToView(caretDoc);
+                try { codeInput.setSelectionRange(vc, vc); } catch (e) { }
+                codeInput.scrollTop = scrollTop;
+                codeInput.scrollLeft = scrollLeft;
+            }
+        }
+
+        /** input 事件：把 textarea 当前文本当作视图文本同步回文档 */
+        function foldHandleInput() {
+            const cur = foldRawValue();
+            if (cur === foldLastView) return;
+            foldApplyViewEdit(cur);
+        }
+
+        // 程序化写入（codeInput.value = ...）统一拦截：当作视图编辑映射回文档
+        Object.defineProperty(codeInput, 'value', {
+            configurable: true,
+            get() { return foldValueDesc.get.call(this); },
+            set(v) { foldApplyViewEdit(String(v)); }
+        });
+
+        /** 展开全部折叠（切语言 / 重排全文 / 撤销恢复前用） */
+        function foldUnfoldAll() {
+            if (!foldCollapsed.size) {
+                if (foldViewLines) { foldViewLines = null; foldVersion++; }
+                return false;
+            }
+            const docSelStart = foldViewOffsetToDoc(codeInput.selectionStart || 0, false);
+            const docSelEnd = foldViewOffsetToDoc(codeInput.selectionEnd || 0, true);
+            foldCollapsed.clear();
+            foldVersion++;
+            const view = foldBuildView();
+            if (view !== foldRawValue()) foldRawSet(view);
+            foldLastView = view;
+            try { codeInput.setSelectionRange(docSelStart, Math.max(docSelStart, docSelEnd)); } catch (e) { }
+            return true;
+        }
+
+        /** 展开包含指定文档行的折叠（跳转行用） */
+        function foldRevealDocLine(docLine) {
+            if (!foldViewLines) return false;
+            foldEnsureRanges();
+            let changed = false;
+            for (const c of Array.from(foldCollapsed)) {
+                const end = foldHeadMap.get(c);
+                if (end !== undefined && docLine > c && docLine <= end) {
+                    foldCollapsed.delete(c);
+                    changed = true;
+                }
+            }
+            if (!changed) return false;
+            foldVersion++;
+            const view = foldBuildView();
+            if (view !== foldRawValue()) foldRawSet(view);
+            foldLastView = view;
+            return true;
+        }
+
+        /** 折叠 / 展开某个文档行的块 */
+        function foldToggleLine(docLine) {
+            if (!foldActive()) return false;
+            foldEnsureRanges();
+            if (!foldHeadMap.has(docLine)) return false;
+            if (foldCollapsed.has(docLine)) foldCollapsed.delete(docLine);
+            else foldCollapsed.add(docLine);
+            foldApplyCollapseChange();
+            return true;
+        }
+
+        /** 全部折叠：把所有折叠头都记为已折叠（包括嵌套头） */
+        function foldAll() {
+            foldEnsureRanges();
+            if (!foldHeadMap.size) return;
+            foldCollapsed = new Set(foldHeadMap.keys());
+            foldApplyCollapseChange();
+        }
+
+        /** 全部展开：清空折叠状态，保留完整文档 */
+        function unfoldAll() {
+            if (!foldCollapsed.size) return;
+            foldCollapsed.clear();
+            foldApplyCollapseChange();
+        }
+
+        function foldApplyCollapseChange() {
+            const docSelStart = foldViewOffsetToDoc(codeInput.selectionStart || 0, false);
+            const docSelEnd = foldViewOffsetToDoc(codeInput.selectionEnd || 0, true);
+            const scrollTop = codeInput.scrollTop, scrollLeft = codeInput.scrollLeft;
+            foldVersion++;
+            const view = foldBuildView();
+            if (view !== foldRawValue()) foldRawSet(view);
+            foldLastView = view;
+            const vs = foldDocOffsetToView(docSelStart);
+            const ve = foldDocOffsetToView(docSelEnd);
+            try { codeInput.setSelectionRange(vs, Math.max(vs, ve)); } catch (e) { }
+            codeInput.scrollTop = scrollTop;
+            codeInput.scrollLeft = scrollLeft;
+            cancelHighlightSync();
+            cancelWorkerQueue();
+            lastHighlightedText = null;
+            updateHighlight(true);
+            updateCursorPositionNow();
+            syncScroll();
+            scheduleFoldPaint();
+            updateFoldAllButtons();
+            if (searchState.visible) performSearch();
+        }
+
+        if (foldAllBtn) foldAllBtn.addEventListener('click', () => { if (!foldAllBtn.disabled) foldAll(); });
+        if (unfoldAllBtn) unfoldAllBtn.addEventListener('click', () => { if (!unfoldAllBtn.disabled) unfoldAll(); });
+
+        // ---- 8. 折叠列绘制（只画视口内的折叠头箭头，按钮复用池）----
+        function scheduleFoldPaint() {
+            if (foldPaintRaf) return;
+            foldPaintRaf = requestAnimationFrame(() => {
+                foldPaintRaf = null;
+                paintFoldGutter();
+            });
+        }
+
+        function paintFoldGutter() {
+            if (!foldActive()) {
+                if (foldBtns.length) { foldInner.textContent = ''; foldBtns = []; }
+                return;
+            }
+            foldEnsureRanges();
+            if (!foldHeadMap.size) {
+                if (foldBtns.length) { foldInner.textContent = ''; foldBtns = []; }
+                return;
+            }
+            const lineH = editorLineHeight();
+            const scrollTop = codeInput.scrollTop;
+            const viewH = codeInput.clientHeight || 0;
+            const totalView = foldViewLines ? foldViewLines.length : ensureLineStarts(foldRawValue()).length;
+            let start = Math.floor((scrollTop - 16) / lineH) - 2;
+            let end = Math.ceil((scrollTop + viewH - 16) / lineH) + 2;
+            if (start < 0) start = 0;
+            if (end > totalView) end = totalView;
+            const items = [];
+            for (let v = start; v < end; v++) {
+                const dl = foldViewLines ? foldViewLines[v] : v;
+                if (foldHeadMap.has(dl)) items.push({ v, dl });
+            }
+            while (foldBtns.length < items.length) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'fold-btn';
+                b.tabIndex = -1;
+                b.setAttribute('aria-label', 'fold');
+                b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+                foldInner.appendChild(b);
+                foldBtns.push(b);
+            }
+            for (let i = 0; i < foldBtns.length; i++) {
+                const b = foldBtns[i];
+                if (i < items.length) {
+                    const it = items[i];
+                    const collapsed = foldCollapsed.has(it.dl);
+                    b.style.display = '';
+                    b.style.top = (16 + it.v * lineH + (lineH - 14) / 2) + 'px';
+                    b.dataset.line = String(it.dl);
+                    b.classList.toggle('collapsed', collapsed);
+                    const title = collapsed ? t('foldExpand') : t('foldCollapse');
+                    if (b.title !== title) b.title = title;
+                } else {
+                    b.style.display = 'none';
+                    b.dataset.line = '';
+                }
+            }
+        }
+
+        /** 把焦点还给编辑器但不让浏览器把滚动位置拉到光标处（折叠列点击后保持当前视野） */
+        function focusEditorKeepScroll() {
+            const st = codeInput.scrollTop, sl = codeInput.scrollLeft;
+            try { codeInput.focus({ preventScroll: true }); } catch (e) { codeInput.focus(); }
+            if (codeInput.scrollTop !== st) codeInput.scrollTop = st;
+            if (codeInput.scrollLeft !== sl) codeInput.scrollLeft = sl;
+            syncScroll();
+        }
+
+        foldGutter.addEventListener('click', (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest('.fold-btn') : null;
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const line = parseInt(btn.dataset.line, 10);
+            if (!isNaN(line)) foldToggleLine(line);
+            focusEditorKeepScroll();
+        });
+
+        /** 应用折叠开关：关闭时展开全部并隐藏折叠列 */
+        function applyFoldVisibility(skipPaint) {
+            const rule = foldLangRule();
+            const active = foldVisible && !!rule;
+            codeEditorContainer.classList.toggle('show-fold', active);
+            foldBtn.classList.toggle('active', active);
+            foldBtn.disabled = !rule;
+            SafeStore.set(FOLD_STORAGE_KEY, foldVisible ? '1' : '0');
+            if (!active) {
+                if (foldCollapsed.size) {
+                    const docSelStart = foldViewOffsetToDoc(codeInput.selectionStart || 0, false);
+                    foldCollapsed.clear();
+                    foldVersion++;
+                    foldViewLines = null;
+                    const view = foldDocText;
+                    if (view !== foldRawValue()) foldRawSet(view);
+                    foldLastView = view;
+                    try { codeInput.setSelectionRange(docSelStart, docSelStart); } catch (e) { }
+                    lastHighlightedText = null;
+                    updateHighlight(true);
+                    updateCursorPositionNow();
+                }
+                if (foldBtns.length) { foldInner.textContent = ''; foldBtns = []; }
+            } else {
+                foldGutter.style.height = codeInput.clientHeight + 'px';
+                foldInner.style.transform = `translateY(${-codeInput.scrollTop}px)`;
+                scheduleFoldPaint();
+            }
+            // 左侧 padding 变化：重算滚动条补偿并同步层位置
+            syncScrollbarWidth();
+            syncScroll();
+            updateFoldAllButtons();
+        }
+
+        foldBtn.addEventListener('click', () => {
+            foldVisible = !foldVisible;
+            applyFoldVisibility();
+            focusEditorKeepScroll();
+        });
+
+        // 折叠列宽度（JS 侧左侧留白计算用，与 CSS 规则保持一致）
+        function foldGutterPadLeft() {
+            const lnOn = lnVisible;
+            const foldOn = foldActive();
+            // 无行号 / 折叠列时保持默认 16px；有列时左侧留白 = 列宽 + 8px，
+            // 不再额外叠加 16px，否则列与代码之间会空出 24px 的缝
+            if (!lnOn && !foldOn) return 16;
+            let p = 8;
+            if (lnOn) p += lnGutterWidth;
+            if (foldOn) p += FOLD_GUTTER_WIDTH;
+            return p;
+        }
 
         // ==================== 代码区字号 ====================
         const FS_KEY = 'editor-font-size-v1';
@@ -7419,6 +8448,7 @@ TODO: replace this sample with your own notes.
             if (lnLastCount > 0) applyGutterWidth(lnLastCount);
             syncScrollbarWidth();
             syncScroll();
+            scheduleFoldPaint();
             if (searchState.visible) renderSearchLayer();
         }
 
@@ -7507,7 +8537,9 @@ TODO: replace this sample with your own notes.
             const start = codeInput.selectionStart;
             const starts = ensureLineStarts(text);
             const line0 = lineIndexOfOffset(starts, start);
-            cursorPos.textContent = t('cursorPos', { line: line0 + 1, col: start - starts[line0] + 1 });
+            // 状态栏显示文档真实行号（折叠隐藏的行不占号）
+            const docLine0 = (foldViewLines && line0 < foldViewLines.length) ? foldViewLines[line0] : line0;
+            cursorPos.textContent = t('cursorPos', { line: docLine0 + 1, col: start - starts[line0] + 1 });
             updateActiveLineNumber(line0 + 1);
         }
 
@@ -7523,8 +8555,8 @@ TODO: replace this sample with your own notes.
         };
 
         function pushHistory() {
-            const text = codeInput.value;
-            const caret = codeInput.selectionStart;
+            const text = getDocText();
+            const caret = foldViewOffsetToDoc(codeInput.selectionStart || 0, false);
             if (history.lastText === text) return;
             if (history.index < history.stack.length - 1) {
                 history.stack = history.stack.slice(0, history.index + 1);
@@ -7563,7 +8595,7 @@ TODO: replace this sample with your own notes.
         function applyHistoryState(state) {
             cancelHighlightSync();   // 丢掉排队中的旧分词（放在改文本之前，省掉一次白跑）
             cancelWorkerQueue();     // 同上：Worker 侧的排队也作废
-            codeInput.value = state.text;
+            foldSetDocument(state.text);
             updateHighlight(true);   // 撤销/重做要立刻看到着色
             codeInput.setSelectionRange(state.caret, state.caret);
             codeInput.focus();
@@ -7574,7 +8606,7 @@ TODO: replace this sample with your own notes.
 
         function undo() {
             if (history.index <= 0) return;
-            const currentText = codeInput.value;
+            const currentText = getDocText();
             if (history.lastText !== currentText) pushHistoryImmediate();
             if (history.index <= 0) return;
             history.index--;
@@ -8284,8 +9316,8 @@ TODO: replace this sample with your own notes.
         function getOffsetFromPoint(clientX, clientY) {
             const rect = codeInput.getBoundingClientRect();
             const paddingTop = 16;
-            // 行号可见时左侧留白 = 16 + 行号列宽 + 8（与 CSS padding-left 保持一致）
-            const paddingLeft = lnVisible ? (24 + lnGutterWidth) : 16;
+            // 左侧留白与 CSS padding-left 保持一致（行号 / 折叠列）
+            const paddingLeft = foldGutterPadLeft();
             const lineHeight = editorLineHeight();
             const charWidth = editorCharWidth();
 
@@ -8622,12 +9654,9 @@ TODO: replace this sample with your own notes.
         const gotoLineCancelBtn = document.getElementById('gotoLineCancelBtn');
         const gotoLineBtn = document.getElementById('gotoLineBtn');
 
-        /** 当前总行数（1 起） */
+        /** 当前总行数（1 起，按文档总行数算） */
         function totalLines() {
-            let n = 1;
-            const t = codeInput.value;
-            for (let i = 0; i < t.length; i++) if (t.charCodeAt(i) === 10) n++;
-            return n;
+            return ensureFoldDocStarts().length;
         }
 
         /** 主输入框亮红提示（三处非法输入共用） */
@@ -8642,7 +9671,7 @@ TODO: replace this sample with your own notes.
         function openGotoLine() {
             if (blockPickerState.visible) hideBlockPicker(false);
             const total = totalLines();
-            gotoLineInput.value = String(getCaretLine());
+            gotoLineInput.value = String(getCaretDocLine());
             gotoLineHint.textContent = t('gotoLineHint', { n: total });
             gotoLineHint.style.color = '';
             gotoLineModal.classList.add('show');
@@ -8663,7 +9692,6 @@ TODO: replace this sample with your own notes.
          * 列号超出该行长度时钳到行尾；行号非法时提示不关闭。
          */
         function submitGotoLine() {
-            const text = codeInput.value;
             const total = totalLines();
             const raw = gotoLineInput.value.trim();
 
@@ -8676,7 +9704,7 @@ TODO: replace this sample with your own notes.
                 const linePart = m[1];
                 const colPart = m[2];
                 if (!linePart && !colPart) { gotoLineError(total); return; }   // 只输入 ":"，非法
-                lineNo = linePart ? parseInt(linePart, 10) : getCaretLine();
+                lineNo = linePart ? parseInt(linePart, 10) : getCaretDocLine();
                 colNo = colPart ? parseInt(colPart, 10) : 1;
             } else if (/^\d+$/.test(raw)) {
                 lineNo = parseInt(raw, 10);
@@ -8690,32 +9718,35 @@ TODO: replace this sample with your own notes.
             if (isNaN(lineNo) || lineNo < 1 || lineNo > total) { gotoLineError(total); return; }
             if (isNaN(colNo) || colNo < 1) { gotoLineError(total); return; }
 
-            // 第 lineNo 行的起始 offset
-            let lineStart = 0;
-            let line = 1;
-            for (let i = 0; i < text.length && line < lineNo; i++) {
-                if (text.charCodeAt(i) === 10) { line++; lineStart = i + 1; }
-            }
-            // 该行长度（到 \n 或文本末尾）
-            let lineEnd = text.indexOf('\n', lineStart);
-            if (lineEnd === -1) lineEnd = text.length;
+            // 第 lineNo 行在完整文档里的起止偏移
+            const starts = ensureFoldDocStarts();
+            const lineStart = starts[lineNo - 1];
+            let lineEnd = lineNo < starts.length ? starts[lineNo] - 1 : foldDocText.length;
             const lineLen = lineEnd - lineStart;
 
             // 列号钳到 [1, lineLen + 1]（列 1 = 行首，列 lineLen+1 = 行尾光标位）
             const safeCol = Math.min(colNo, lineLen + 1);
-            const offset = lineStart + (safeCol - 1);
+            const docOffset = lineStart + (safeCol - 1);
 
             gotoLineModal.classList.remove('show');
             codeInput.focus();
-            codeInput.setSelectionRange(offset, offset);
-            // 滚到该行视口中央（纵向位置与行号列宽无关，padTop 与编辑器 padding 一致）
+            // 目标行被折叠隐藏时先展开
+            if (foldRevealDocLine(lineNo - 1)) {
+                lastHighlightedText = null;
+                updateHighlight(true);
+            }
+            const viewOffset = foldDocOffsetToView(docOffset);
+            codeInput.setSelectionRange(viewOffset, viewOffset);
+            // 滚到该行视口中央（按视图行位置算）
+            const viewLine = foldViewLines ? Math.max(0, foldViewLineIndex(lineNo - 1)) : (lineNo - 1);
             const lineHeight = editorLineHeight();
             const padTop = 16;
-            const targetTop = padTop + (lineNo - 1) * lineHeight;
+            const targetTop = padTop + viewLine * lineHeight;
             const viewH = codeInput.clientHeight;
             codeInput.scrollTop = Math.max(0, targetTop - viewH / 2 + lineHeight / 2);
             updateCursorPositionNow();
             syncScroll();
+            scheduleFoldPaint();
         }
 
         gotoLineBtn.addEventListener('click', openGotoLine);
@@ -8783,7 +9814,7 @@ TODO: replace this sample with your own notes.
             }
             cancelHighlightSync();
             cancelWorkerQueue();
-            codeInput.value = text;
+            foldSetDocument(text);
             updateHighlight(true);
             history.stack = [{ text, caret: 0 }];
             history.index = 0;
@@ -8808,7 +9839,7 @@ TODO: replace this sample with your own notes.
         }
 
         async function clipboardExport() {
-            const text = codeInput.value;
+            const text = getDocText();
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 try {
                     await navigator.clipboard.writeText(text);
@@ -10423,7 +11454,7 @@ TODO: replace this sample with your own notes.
             const lineHeight = editorLineHeight();
             const charWidth = editorCharWidth();
             const padTop = 16;
-            const padLeft = lnVisible ? (24 + lnGutterWidth) : 16;
+            const padLeft = foldGutterPadLeft();
             const rect = codeInput.getBoundingClientRect();
             return {
                 left: rect.left + padLeft + col * charWidth - codeInput.scrollLeft,
@@ -10866,7 +11897,7 @@ TODO: replace this sample with your own notes.
             const lastNl = pos > 0 ? src.lastIndexOf('\n', pos - 1) : -1;
             const col = pos - lastNl - 1;
             const rect = codeInput.getBoundingClientRect();
-            const padLeft = lnVisible ? (24 + lnGutterWidth) : 16;
+            const padLeft = foldGutterPadLeft();
             return {
                 left: rect.left + padLeft + col * editorCharWidth() - codeInput.scrollLeft,
                 top: rect.top + 16 + (line + 1) * editorLineHeight() - codeInput.scrollTop
@@ -11196,6 +12227,7 @@ TODO: replace this sample with your own notes.
         codeInput.addEventListener('compositionend', () => {
             editorComposing = false;
             codeInput.classList.remove('ime-composing');
+            foldHandleInput();   // 组字期间没同步的视图改动在这里一次性映射回文档
             // 组字结束补一次完整高亮（期间被跳过的那次）
             updateHighlight(true);
             updateCursorPositionNow();
@@ -11214,6 +12246,8 @@ TODO: replace this sample with your own notes.
                 syncScroll();
                 return;
             }
+            // 折叠视图 → 完整文档：先同步文本改动，再走原有流程
+            foldHandleInput();
             // 敲完 end / endmodule / endcase / join 等闭合关键字时自动反缩进（仅 Verilog）
             handleVerilogCloser();
             updateHighlight();
@@ -11228,6 +12262,7 @@ TODO: replace this sample with your own notes.
             // 高亮只画视口：滚进来的行在这里补写（内部有缓存比对，只写真变了的）。
             // 有 pending（新结果还没落地）时先不补，免得用旧内容刷一遍再被覆盖。
             if (hlLines && !pendingHl) schedulePaintVisible();
+            if (foldActive()) scheduleFoldPaint();
             // toolbar 打开的是居中弹，滚编辑器时不该跟着动；贴光标的入口才重定位。
             // 重定位不传 point：ctrl-click 的鼠标坐标滚动后已失效，统一按当前光标算。
             if (blockPickerState.visible && blockPickerState.source !== 'toolbar') {
@@ -11549,7 +12584,7 @@ TODO: replace this sample with your own notes.
 
         function updateDirtyState() {
             if (!dirtyTrackingEnabled) return;
-            const dirty = codeInput.value !== lastSavedSnapshot;
+            const dirty = getDocText() !== lastSavedSnapshot;
             if (dirty !== hasUnsavedChanges) {
                 hasUnsavedChanges = dirty;
                 const dot = document.getElementById('dirtyDot');
@@ -11561,7 +12596,7 @@ TODO: replace this sample with your own notes.
         }
 
         function markSaved() {
-            lastSavedSnapshot = codeInput.value;
+            lastSavedSnapshot = getDocText();
             updateDirtyState();
         }
 
@@ -11673,7 +12708,7 @@ TODO: replace this sample with your own notes.
          * 文件名被改过时不写回原文件，改走另存为（否则标题栏名字和实际文件对不上）。
          */
         async function saveFile(forceSaveAs) {
-            const content = codeInput.value;
+            const content = getDocText();
             const name = (titleInput.value || '').trim() || 'untitled.v';
 
             if (currentFileHandle && !forceSaveAs && name === currentFileHandle.name) {
@@ -11726,7 +12761,7 @@ TODO: replace this sample with your own notes.
         function applyLoadedFile(name, content, handle) {
             cancelHighlightSync();   // 丢掉上一份文件排队中的主线程分词
             cancelWorkerQueue();     // 同一份旧内容的 Worker 排队也作废
-            codeInput.value = content;
+            foldSetDocument(content);
             titleInput.value = name;
             currentFileHandle = handle || null;   // 只有选择器打开的文件才有句柄，可写回
             lastSavedSnapshot = content;          // 刚打开视为已保存
@@ -12047,7 +13082,7 @@ TODO: replace this sample with your own notes.
             const s = getSnapshotSettings();
             if (!manual && !s.enabled) return false;
 
-            const text = codeInput.value;
+            const text = getDocText();
             if (!manual && text.length < s.minChars) return false;
 
             const size = new Blob([text]).size;
@@ -12179,7 +13214,7 @@ TODO: replace this sample with your own notes.
             if (!confirm(t('snapRestoreConfirm'))) return;
             // 当前内容先强制存一条，避免恢复后丢失
             takeSnapshot(true);
-            codeInput.value = snap.text;
+            foldSetDocument(snap.text);
             lastHighlightedText = null;
             updateHighlight(true);
             updateCursorPositionNow();
@@ -12326,6 +13361,7 @@ TODO: replace this sample with your own notes.
 
         /** 重排全文：临时全选后用「弹窗当前缩进」重排，再恢复原选区 */
         function reindentAll() {
+            foldUnfoldAll();
             const before = codeInput.value;
             const selStart = codeInput.selectionStart;
             const selEnd = codeInput.selectionEnd;
@@ -12382,7 +13418,7 @@ TODO: replace this sample with your own notes.
         document.getElementById('clearBtn').addEventListener('click', () => {
             cancelHighlightSync();
             cancelWorkerQueue();
-            codeInput.value = '';
+            foldSetDocument('');
             lastHighlightedText = null;
             updateHighlight(true);
             updateCursorPositionNow();
@@ -12391,7 +13427,7 @@ TODO: replace this sample with your own notes.
         });
 
         document.getElementById('exampleBtn').addEventListener('click', () => {
-            codeInput.value = getExampleCode(currentEditorLang);
+            foldSetDocument(getExampleCode(currentEditorLang));
             updateHighlight(true);
             updateCursorPositionNow();
             pushHistoryImmediate();
@@ -12619,8 +13655,12 @@ TODO: replace this sample with your own notes.
         const ultraFileMenu = document.getElementById('ultraFileMenu');
         const ultraEditMenu = document.getElementById('ultraEditMenu');
         const ultraSnapshotMenu = document.getElementById('ultraSnapshotMenu');
-        const ULTRA_MENUS = [ultraFileMenu, ultraEditMenu, ultraSnapshotMenu].filter(Boolean);
-        const ULTRA_BTNS = [ultraFileBtn, ultraEditBtn, ultraSnapshotBtn].filter(Boolean);
+        const fontMenuBtn = document.getElementById('fontMenuBtn');
+        const fontMenu = document.getElementById('fontMenu');
+        const foldActionsMenuBtn = document.getElementById('foldActionsMenuBtn');
+        const foldActionsMenu = document.getElementById('foldActionsMenu');
+        const ULTRA_MENUS = [ultraFileMenu, ultraEditMenu, ultraSnapshotMenu, fontMenu, foldActionsMenu].filter(Boolean);
+        const ULTRA_BTNS = [ultraFileBtn, ultraEditBtn, ultraSnapshotBtn, fontMenuBtn, foldActionsMenuBtn].filter(Boolean);
 
         /**
          * 关闭所有 ultra 菜单。
@@ -12644,6 +13684,11 @@ TODO: replace this sample with your own notes.
             if (willOpen) {
                 positionUltraMenu(menu, btn);
                 menu.classList.add('show');
+                // 靠右的按钮（如字体菜单）菜单可能超出视口右边界，钳回视口内
+                const r = menu.getBoundingClientRect();
+                if (r.right > window.innerWidth - 8) {
+                    menu.style.left = Math.max(8, window.innerWidth - r.width - 8) + 'px';
+                }
             }
         }
 
@@ -12662,6 +13707,27 @@ TODO: replace this sample with your own notes.
                 toggleUltraMenu(ultraSnapshotMenu, ultraSnapshotBtn);
             });
         }
+        if (fontMenuBtn && fontMenu) {
+            fontMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // 打开前把各菜单项的禁用状态同步成对应字号按钮的状态
+                fontMenu.querySelectorAll('.ultra-menu-item').forEach(item => {
+                    const btn = document.getElementById(item.dataset.target);
+                    if (btn) item.disabled = btn.disabled;
+                });
+                toggleUltraMenu(fontMenu, fontMenuBtn);
+            });
+        }
+        if (foldActionsMenuBtn && foldActionsMenu) {
+            foldActionsMenuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                foldActionsMenu.querySelectorAll('.ultra-menu-item').forEach(item => {
+                    const btn = document.getElementById(item.dataset.target);
+                    if (btn) item.disabled = btn.disabled;
+                });
+                toggleUltraMenu(foldActionsMenu, foldActionsMenuBtn);
+            });
+        }
 
         // 点菜单外部关闭
         document.addEventListener('click', (e) => {
@@ -12671,8 +13737,8 @@ TODO: replace this sample with your own notes.
             if (!insideMenu && !insideBtn) closeAllUltraMenus();
         });
 
-        // 文件 / 编辑菜单：转发到原按钮（按钮 disabled 时跳过）
-        [ultraFileMenu, ultraEditMenu].forEach(menu => {
+        // 文件 / 编辑 / 字体 / 折叠菜单：转发到原按钮（按钮 disabled 时跳过）
+        [ultraFileMenu, ultraEditMenu, fontMenu, foldActionsMenu].forEach(menu => {
             if (!menu) return;
             menu.querySelectorAll('.ultra-menu-item').forEach(item => {
                 item.addEventListener('click', () => {
@@ -12754,10 +13820,13 @@ TODO: replace this sample with your own notes.
         function switchEditorLang(newLang) {
             if (EDITOR_LANGS.indexOf(newLang) < 0) newLang = DEFAULT_EDITOR_LANG;
             if (newLang === currentEditorLang) return;
+            foldUnfoldAll();   // 切语言前先展开全部折叠，保证文档与视图一致
             currentEditorLang = newLang;
             SafeStore.set(EDITOR_LANG_KEY, newLang);
             document.body.classList.toggle('lang-cpp', newLang === 'cpp');
             if (editorLangSelect) editorLangSelect.value = newLang;
+            foldRangesDirty = true;
+            applyFoldVisibility(true);
 
             // 1. 积木面板：该语言自己的存储 → 没有就用内置默认
             const saved = loadFromStorage();
@@ -12869,7 +13938,7 @@ TODO: replace this sample with your own notes.
             setLang(getLangPref(), { persist: false });   // 应用界面语言（首帧即生效，不会闪）
 
             const defaultCode = getDefaultCode(currentEditorLang);
-            codeInput.value = defaultCode;
+            foldSetDocument(defaultCode);
             // 高亮层按行渲染：首帧前清掉可能的残留（HTML 里 <code> 是空的，这里只是兜底）
             highlightCode.textContent = '';
             hlLineEls = [];
@@ -12900,6 +13969,7 @@ TODO: replace this sample with your own notes.
             updateFileAccept();
             renderAddBlockSubRadios('addBlockSubRadioGroup', BLOCKS[0] ? BLOCKS[0].id : null);
             applyLineNumberVisibility(true);
+            applyFoldVisibility(true);
             autoFillEnabled = getAutoFillPref();
             updateAutoFillBtn();
             syncTitleWidth();
