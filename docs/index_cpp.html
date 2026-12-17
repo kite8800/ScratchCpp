@@ -1017,7 +1017,7 @@ if (__bootError) {
         body.ultra-compact-toolbar .toolbar .ultra-only { display: inline-flex; }
         /* 第一行（:not(.toolbar-second)）只留 logo / 语言下拉 / 菜单挂载点 / spacer。
            必须排除 .ultra-only，否则同一条规则会把第二行的菜单按钮也吃掉。 */
-        body.ultra-compact-toolbar .toolbar:not(.toolbar-second) > :not(.ultra-only):not(#ultraLangSelect):not(.logo):not(.ultra-menu):not(.spacer) { display: none; }
+        body.ultra-compact-toolbar .toolbar:not(.toolbar-second) > :not(.ultra-only):not(#runBtn):not(#ultraLangSelect):not(.logo):not(.ultra-menu):not(.spacer) { display: none; }
         /* 第二行：积木栏开关 + 文件 / 编辑 靠左；语言 / 主题 / 帮助 / 精简 靠右（三档共用这一组按钮） */
         body.ultra-compact-toolbar .toolbar-second { display: flex; }
         body.ultra-compact-toolbar .toolbar-second > :not(.ultra-only):not(#toggleBlocksBtn):not(.spacer):not(#langToggleBtn):not(#themeToggleBtn):not(#helpBtn):not(#compactToggleBtn) { display: none; }
@@ -2077,6 +2077,12 @@ if (__bootError) {
         .highlight-layer .token.assign-left { color: var(--tok-number); }
         /* Shell：shebang 行（#!/bin/bash）Prism 标成 important（alias），按注释色处理 */
         .highlight-layer .token.important { color: var(--tok-comment); font-style: italic; }
+        /* JavaScript：Prism javascript grammar 额外产出 regex / property / constant 等 token；
+           template-string 内层已由 .token.string（含 template-punctuation）和 .token.punctuation 覆盖 */
+        .highlight-layer .token.regex { color: var(--tok-char); }
+        .highlight-layer .token.property { color: var(--tok-func); }
+        .highlight-layer .token.string-property { color: var(--tok-string); }
+        .highlight-layer .token.constant { color: var(--tok-number); }
 
         ::-webkit-scrollbar { width: 10px; height: 10px; }
         ::-webkit-scrollbar-track { background: var(--scroll-track); }
@@ -2824,10 +2830,12 @@ if (__bootError) {
         <button id="snapshotBtn" data-i18n="btnSnapshot" data-i18n-title="btnSnapshotTitle" title="查看并恢复代码快照"><svg class="icon"><use href="#icon-history"/></svg> 快照</button>
         <button id="snapshotTakeBtn" class="icon-only" data-i18n-title="btnSnapshotTakeTitle" title="立即拍摄快照"><svg class="icon"><use href="#icon-camera"/></svg></button>
         <span class="spacer"></span>
+        <button id="runBtn" class="icon-only" data-i18n-title="btnRunTitle" title="运行当前代码 (Ctrl+Enter)"><svg class="icon"><use href="#icon-play"/></svg></button>
         <select id="editorLangSelect" class="toolbar-select" data-i18n-title="editorLangTitle" title="编辑语言">
             <option value="verilog">Verilog</option>
             <option value="cpp">C++</option>
             <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
             <option value="shell">Shell</option>
             <option value="txt">Text</option>
         </select>
@@ -2837,6 +2845,7 @@ if (__bootError) {
             <option value="verilog">Verilog</option>
             <option value="cpp">C++</option>
             <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
             <option value="shell">Shell</option>
             <option value="txt">Text</option>
         </select>
@@ -3025,6 +3034,7 @@ if (__bootError) {
                     </div>
                 </div>
             </div>
+
         </div>
     </div>
 
@@ -4182,6 +4192,43 @@ if (__bootError) {
                 snapSizeHint: '超过此大小的代码不自动快照',
                 snapCharsHint: '内容太短不自动快照',
                 langToggleTitle: '切换语言 / Switch language',
+                btnRun: '运行',
+                btnRunTitle: '运行当前代码 (Ctrl+Enter)',
+                runStdout: '标准输出',
+                runStderr: '标准错误',
+                runStdin: '标准输入（可选）',
+                runStdinPlaceholder: '程序可通过 stdin 读取...',
+                runStatusRunning: '运行中…',
+                runStatusSuccess: '成功',
+                runStatusCompileError: '编译错误',
+                runStatusRuntimeError: '运行错误',
+                runStatusTimeout: '超时',
+                runStatusUnknown: '完成',
+                runTabTitle: 'ScratchCpp 运行结果',
+                runMetaLanguage: '语言',
+                runMetaFile: '文件',
+                runMetaTime: '耗时',
+                runMetaExit: '退出码',
+                runCopied: '已复制',
+                runEmptyStdout: '暂无输出',
+                runEmptyStderr: '暂无错误输出',
+                runStdinHint: '重新运行时传入',
+                runProxyLabel: 'CORS 代理',
+                runProxyPlaceholder: '留空 = 直连 UAPI；或填代理地址，支持 {url} 占位符',
+                runProxyHint: '留空直连；{url} 会替换为编码后的 UAPI 地址',
+                runProxyFailedHint: '代理请求失败。请检查 cors_proxy 地址、代理是否允许跨域以及网络。',
+                runThemeToLight: '切换到浅色主题',
+                runThemeToDark: '切换到深色主题',
+                btnRerun: '重新运行',
+                btnCopyStdout: '复制输出',
+                btnCopyStderr: '复制错误',
+                runClose: '关闭',
+                runPopupBlocked: '浏览器拦截了新标签页，请允许弹窗后重试。',
+                runUnsupported: '当前语言暂不支持云端运行，请切换到 Python、C++ 或 JavaScript。',
+                runTooLarge: '代码超过 65536 字节，无法提交运行。',
+                runDirectHint: '直连 UAPI 失败。请用 scratchcpp_srv.bat 或 scratchverilog.bat 启动浏览器；普通浏览器会因同源策略拦截跨域请求。',
+                runRequestFailed: '运行请求失败',
+                runTruncated: '输出已截断',
                 // 第二栏工具栏
                 btnUndo: '撤销',
                 btnUndoTitle: '撤销 (Ctrl+Z)',
@@ -4431,6 +4478,7 @@ if (__bootError) {
                 editorPlaceholder: '// 点击左侧积木或直接编写 Verilog...',
                 editorPlaceholderCpp: '// 点击左侧积木或直接编写 C++...',
                 editorPlaceholderPython: '# 点击左侧积木或直接编写 Python...',
+                editorPlaceholderJavascript: '// 点击左侧积木或直接编写 JavaScript...',
                 editorPlaceholderShell: '# 点击左侧积木或直接编写 Shell...',
                 editorPlaceholderTxt: '// 纯文本，无语法高亮',
                 themeTitleDark: '当前：深色（点击切换为浅色）',
@@ -4511,6 +4559,43 @@ if (__bootError) {
                 snapSizeHint: 'Code larger than this is not auto-snapshotted',
                 snapCharsHint: 'Content shorter than this is not auto-snapshotted',
                 langToggleTitle: '切换语言 / Switch language',
+                btnRun: 'Run',
+                btnRunTitle: 'Run current code (Ctrl+Enter)',
+                runStdout: 'Standard output',
+                runStderr: 'Standard error',
+                runStdin: 'Standard input (optional)',
+                runStdinPlaceholder: 'Your program can read from stdin...',
+                runStatusRunning: 'Running…',
+                runStatusSuccess: 'Success',
+                runStatusCompileError: 'Compile error',
+                runStatusRuntimeError: 'Runtime error',
+                runStatusTimeout: 'Timeout',
+                runStatusUnknown: 'Done',
+                runTabTitle: 'ScratchCpp run result',
+                runMetaLanguage: 'Language',
+                runMetaFile: 'File',
+                runMetaTime: 'Duration',
+                runMetaExit: 'Exit code',
+                runCopied: 'Copied',
+                runEmptyStdout: 'No output',
+                runEmptyStderr: 'No errors',
+                runStdinHint: 'Passed on rerun',
+                runProxyLabel: 'CORS proxy',
+                runProxyPlaceholder: 'Empty = direct UAPI; or proxy URL, supports {url}',
+                runProxyHint: 'Empty = direct; {url} is replaced by the encoded UAPI URL',
+                runProxyFailedHint: 'Proxy request failed. Check the cors_proxy URL, proxy CORS headers, and network.',
+                runThemeToLight: 'Switch to light theme',
+                runThemeToDark: 'Switch to dark theme',
+                btnRerun: 'Run again',
+                btnCopyStdout: 'Copy stdout',
+                btnCopyStderr: 'Copy stderr',
+                runClose: 'Close',
+                runPopupBlocked: 'The browser blocked the new tab. Allow pop-ups and try again.',
+                runUnsupported: 'Cloud execution is not available for this language. Switch to Python, C++, or JavaScript.',
+                runTooLarge: 'Code exceeds 65536 bytes and cannot be submitted.',
+                runDirectHint: 'Direct UAPI call failed. Launch the browser with scratchcpp_srv.bat or scratchverilog.bat; a normal browser blocks cross-origin requests.',
+                runRequestFailed: 'Run request failed',
+                runTruncated: 'Output truncated',
                 // Toolbar 2
                 btnUndo: 'Undo',
                 btnUndoTitle: 'Undo (Ctrl+Z)',
@@ -4760,6 +4845,7 @@ if (__bootError) {
                 editorPlaceholder: '// Click a block on the left, or just start typing Verilog...',
                 editorPlaceholderCpp: '// Click a block on the left, or just start typing C++...',
                 editorPlaceholderPython: '# Click a block on the left, or just start typing Python...',
+                editorPlaceholderJavascript: '// Click a block on the left, or just start typing JavaScript...',
                 editorPlaceholderShell: '# Click a block on the left, or just start typing Shell...',
                 editorPlaceholderTxt: '// Plain text, no syntax highlighting',
                 themeTitleDark: 'Current: dark (click for light)',
@@ -4928,6 +5014,7 @@ if (__bootError) {
         const EDITOR_PLACEHOLDER_KEY = {
             cpp: 'editorPlaceholderCpp',
             python: 'editorPlaceholderPython',
+            javascript: 'editorPlaceholderJavascript',
             shell: 'editorPlaceholderShell',
             txt: 'editorPlaceholderTxt'
             // verilog 不写，走默认
@@ -6376,6 +6463,341 @@ if (__bootError) {
         ];
 
         // ==================== 纯文本积木（最小可用集合）====================
+        // JavaScript 积木（11 类 / 206 个，含 desc / desc_i18n.zh）
+        const DEFAULT_BLOCKS_JS = [
+            {
+              "id": "cat-js-module",
+              "category": "Modules",
+              "category_i18n": { "zh": "模块" },
+              "icon": "file-import",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-import-default", "icon": "file-import", "label": "import fs from \"fs\";", "code": "import fs from \"fs\";", "mode": "line", "desc": "Import the default export of a module as fs.", "desc_i18n": { "zh": "导入模块的默认导出并命名为 fs。" } },
+                  { "id": "js-import-named", "icon": "file-import", "label": "import { readFile } from \"fs\";", "code": "import { readFile } from \"fs\";", "mode": "line", "desc": "Import the named export readFile from a module.", "desc_i18n": { "zh": "从模块中导入具名导出 readFile。" } },
+                  { "id": "js-import-all", "icon": "file-import", "label": "import * as path from \"path\";", "code": "import * as path from \"path\";", "mode": "line", "desc": "Import all exports of a module as the namespace path.", "desc_i18n": { "zh": "把模块的全部导出导入为命名空间对象 path。" } },
+                  { "id": "js-import-side", "icon": "file-import", "label": "import \"./setup.js\";", "code": "import \"./setup.js\";", "mode": "line", "desc": "Execute a module for its side effects only.", "desc_i18n": { "zh": "仅执行模块的副作用，不导入任何绑定。" } },
+                  { "id": "js-export-const", "icon": "upload", "label": "export const x = 1;", "code": "export const x = 1;", "mode": "line", "desc": "Export a constant binding from the current module.", "desc_i18n": { "zh": "从当前模块导出常量绑定 x。" } },
+                  { "id": "js-export-function", "icon": "upload", "label": "export function func() { ... }", "code": "export function func() {\n    \n}", "mode": "line", "desc": "Export a named function from the current module.", "desc_i18n": { "zh": "从当前模块导出具名函数 func。" } },
+                  { "id": "js-export-default", "icon": "upload", "label": "export default func;", "code": "export default func;", "mode": "line", "desc": "Export a value as the module default export.", "desc_i18n": { "zh": "把值作为模块的默认导出。" } },
+                  { "id": "js-export-list", "icon": "upload", "label": "export { a, b };", "code": "export { a, b };", "mode": "line", "desc": "Export existing local bindings a and b.", "desc_i18n": { "zh": "导出已存在的局部绑定 a 和 b。" } },
+                  { "id": "js-require", "icon": "file-import", "label": "const fs = require(\"fs\");", "code": "const fs = require(\"fs\");", "mode": "line", "desc": "CommonJS: load the fs module into a local constant.", "desc_i18n": { "zh": "CommonJS 方式：加载 fs 模块并保存到常量 fs。" } },
+                  { "id": "js-require-destructure", "icon": "file-import", "label": "const { readFile } = require(\"fs\");", "code": "const { readFile } = require(\"fs\");", "mode": "line", "desc": "CommonJS: destructure named exports while requiring a module.", "desc_i18n": { "zh": "CommonJS 方式：解构出模块的具名导出 readFile。" } },
+                  { "id": "js-module-exports", "icon": "upload", "label": "module.exports = func;", "code": "module.exports = func;", "mode": "line", "desc": "CommonJS: assign a single value as the module export.", "desc_i18n": { "zh": "CommonJS 方式：把单个值赋给 module.exports 作为模块导出。" } },
+                  { "id": "js-exports-prop", "icon": "upload", "label": "exports.name = value;", "code": "exports.name = value;", "mode": "line", "desc": "CommonJS: attach a named property to the module exports.", "desc_i18n": { "zh": "CommonJS 方式：在 exports 上挂一个具名属性。" } },
+                  { "id": "js-dynamic-import", "icon": "file-import", "label": "const mod = await import(\"./mod.js\");", "code": "const mod = await import(\"./mod.js\");", "mode": "line", "desc": "Dynamically import a module and await its namespace object.", "desc_i18n": { "zh": "动态导入模块并等待其命名空间对象。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-func",
+              "category": "Functions",
+              "category_i18n": { "zh": "函数" },
+              "icon": "code",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-function-empty", "icon": "code", "label": "function func() { ... }", "code": "function func() {\n    \n}", "mode": "line", "desc": "Define an empty function named func.", "desc_i18n": { "zh": "定义一个名为 func 的空函数。" } },
+                  { "id": "js-function-add", "icon": "code", "label": "function add(a, b) { return a + b; }", "code": "function add(a, b) {\n    return a + b;\n}", "mode": "line", "desc": "Define add(a, b) that returns the sum of a and b.", "desc_i18n": { "zh": "定义函数 add(a, b)，返回 a 与 b 的和。" } },
+                  { "id": "js-function-default", "icon": "equals", "label": "function func(a = 0) { ... }", "code": "function func(a = 0) {\n    \n}", "mode": "line", "desc": "Define a function with a default parameter value.", "desc_i18n": { "zh": "定义带默认参数值 a = 0 的函数。" } },
+                  { "id": "js-function-rest", "icon": "cubes", "label": "function func(...args) { ... }", "code": "function func(...args) {\n    \n}", "mode": "line", "desc": "Define a function that collects extra arguments into an array args.", "desc_i18n": { "zh": "定义函数，用剩余参数 ...args 收集多余实参。" } },
+                  { "id": "js-function-return", "icon": "sign-out-alt", "label": "return x;", "code": "return x;", "mode": "line", "desc": "Return the value of x from the current function.", "desc_i18n": { "zh": "从当前函数返回 x 的值。" } },
+                  { "id": "js-return-void", "icon": "sign-out-alt", "label": "return;", "code": "return;", "mode": "line", "desc": "Exit the current function early without a value.", "desc_i18n": { "zh": "立即结束当前函数，不返回值。" } },
+                  { "id": "js-arrow-block", "icon": "bolt", "label": "const func = () => { ... };", "code": "const func = () => {\n    \n};", "mode": "line", "desc": "Define an arrow function assigned to a constant with a block body.", "desc_i18n": { "zh": "定义箭头函数并赋给常量，使用语句块作为函数体。" } },
+                  { "id": "js-arrow-expr", "icon": "bolt", "label": "const add = (a, b) => a + b;", "code": "const add = (a, b) => a + b;", "mode": "line", "desc": "Define an arrow function with an expression body.", "desc_i18n": { "zh": "定义表达式体的箭头函数 add。" } },
+                  { "id": "js-arrow-single", "icon": "forward", "label": "x => x * 2", "code": "x => x * 2", "mode": "exp", "desc": "An arrow function taking one parameter and returning x * 2.", "desc_i18n": { "zh": "单参数箭头函数，返回 x * 2。" } },
+                  { "id": "js-call", "icon": "play", "label": "func();", "code": "func();", "mode": "line", "desc": "Call the function func with no arguments.", "desc_i18n": { "zh": "无参数调用函数 func。" } },
+                  { "id": "js-call-args", "icon": "play", "label": "func(a, b);", "code": "func(a, b);", "mode": "line", "desc": "Call func with arguments a and b.", "desc_i18n": { "zh": "以参数 a、b 调用函数 func。" } },
+                  { "id": "js-iife", "icon": "play", "label": "(function () { ... })();", "code": "(function () {\n    \n})();", "mode": "line", "desc": "Define and immediately invoke a function (IIFE).", "desc_i18n": { "zh": "定义并立即执行匿名函数（IIFE）。" } },
+                  { "id": "js-callback", "icon": "forward", "label": "items.forEach((item) => { ... });", "code": "items.forEach((item) => {\n    \n});", "mode": "line", "desc": "Iterate items and run a callback for each element.", "desc_i18n": { "zh": "遍历 items，对每个元素执行回调。" } },
+                  { "id": "js-generator", "icon": "rotate-left", "label": "function* gen() { yield 1; }", "code": "function* gen() {\n    yield 1;\n}", "mode": "line", "desc": "Define a generator function that yields values lazily.", "desc_i18n": { "zh": "定义生成器函数，通过 yield 惰性产出值。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-class",
+              "category": "Classes",
+              "category_i18n": { "zh": "类" },
+              "icon": "cubes",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-class-empty", "icon": "cubes", "label": "class Foo { ... }", "code": "class Foo {\n    \n}", "mode": "line", "desc": "Define an empty class named Foo.", "desc_i18n": { "zh": "定义一个名为 Foo 的空类。" } },
+                  { "id": "js-class-constructor", "icon": "cubes", "label": "class Foo { constructor(x) { ... } }", "code": "class Foo {\n    constructor(x) {\n        this.x = x;\n    }\n}", "mode": "line", "desc": "Define class Foo with a constructor storing x on the instance.", "desc_i18n": { "zh": "定义类 Foo，并在构造函数中把 x 保存到实例。" } },
+                  { "id": "js-class-method", "icon": "code", "label": "class Foo { method() { ... } }", "code": "class Foo {\n    method() {\n        \n    }\n}", "mode": "line", "desc": "Define class Foo with a regular instance method.", "desc_i18n": { "zh": "定义类 Foo 并添加一个普通实例方法。" } },
+                  { "id": "js-class-static", "icon": "bolt", "label": "static method() { ... }", "code": "static method() {\n    \n}", "mode": "line", "desc": "Define a static method called on the class itself.", "desc_i18n": { "zh": "定义静态方法，通过类本身调用。" } },
+                  { "id": "js-class-getter", "icon": "search", "label": "get value() { ... }", "code": "get value() {\n    return this._value;\n}", "mode": "line", "desc": "Define a getter that reads the property value.", "desc_i18n": { "zh": "定义读取属性 value 的 getter。" } },
+                  { "id": "js-class-setter", "icon": "edit-3", "label": "set value(v) { ... }", "code": "set value(v) {\n    this._value = v;\n}", "mode": "line", "desc": "Define a setter that assigns the property value.", "desc_i18n": { "zh": "定义写入属性 value 的 setter。" } },
+                  { "id": "js-class-extends", "icon": "cubes", "label": "class Foo extends Bar { ... }", "code": "class Foo extends Bar {\n    constructor() {\n        super();\n    }\n}", "mode": "line", "desc": "Define class Foo inheriting from Bar and calling the parent constructor.", "desc_i18n": { "zh": "定义继承自 Bar 的类 Foo，并调用父类构造函数。" } },
+                  { "id": "js-super", "icon": "arrow-up", "label": "super();", "code": "super();", "mode": "line", "desc": "Call the parent class constructor.", "desc_i18n": { "zh": "调用父类构造函数。" } },
+                  { "id": "js-super-method", "icon": "arrow-up", "label": "super.method();", "code": "super.method();", "mode": "line", "desc": "Call the overridden method on the parent class.", "desc_i18n": { "zh": "调用父类上被重写的方法。" } },
+                  { "id": "js-this-prop", "icon": "location-arrow", "label": "this.x = x;", "code": "this.x = x;", "mode": "line", "desc": "Assign the parameter x to the instance property this.x.", "desc_i18n": { "zh": "把参数 x 保存为实例属性 this.x。" } },
+                  { "id": "js-new", "icon": "plus", "label": "new Foo();", "code": "new Foo();", "mode": "exp", "desc": "Create a new instance of class Foo.", "desc_i18n": { "zh": "创建类 Foo 的新实例。" } },
+                  { "id": "js-instanceof", "icon": "balance-scale", "label": "x instanceof Foo", "code": "x instanceof Foo", "mode": "exp", "desc": "Check whether x is an instance of Foo.", "desc_i18n": { "zh": "判断 x 是否为 Foo 的实例。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-basic",
+              "category": "Basic / Comments",
+              "category_i18n": { "zh": "基础 / 注释" },
+              "icon": "comment",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-comment-line", "icon": "comment", "label": "// comment", "code": "// ", "mode": "line", "desc": "Write a single-line JavaScript comment.", "desc_i18n": { "zh": "写一行 JavaScript 单行注释。" } },
+                  { "id": "js-comment-block", "icon": "comment", "label": "/* comment */", "code": "/*  */", "mode": "line", "desc": "Write a block comment spanning multiple lines.", "desc_i18n": { "zh": "写一段可跨多行的块注释。" } },
+                  { "id": "js-todo", "icon": "check", "label": "// TODO: ...", "code": "// TODO: ", "mode": "line", "desc": "Insert a TODO comment to mark unfinished work.", "desc_i18n": { "zh": "插入 TODO 注释，标记待办事项。" } },
+                  { "id": "js-use-strict", "icon": "exclamation-triangle", "label": "'use strict';", "code": "'use strict';", "mode": "line", "desc": "Enable strict mode for the current script or function.", "desc_i18n": { "zh": "为当前脚本或函数启用严格模式。" } },
+                  { "id": "js-debugger", "icon": "stop", "label": "debugger;", "code": "debugger;", "mode": "line", "desc": "Pause execution in the browser debugger when DevTools is open.", "desc_i18n": { "zh": "打开开发者工具时在此处断点暂停执行。" } },
+                  { "id": "js-console-log", "icon": "print", "label": "console.log(\"Hello\");", "code": "console.log(\"Hello\");", "mode": "line", "desc": "Print a greeting message to the console.", "desc_i18n": { "zh": "向控制台输出一条问候消息。" } },
+                  { "id": "js-console-log-var", "icon": "print", "label": "console.log(x);", "code": "console.log(x);", "mode": "line", "desc": "Print the value of x to the console.", "desc_i18n": { "zh": "向控制台输出变量 x 的值。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-var",
+              "category": "Variables",
+              "category_i18n": { "zh": "变量" },
+              "icon": "database",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-let-num", "icon": "database", "label": "let x = 10;", "code": "let x = 10;", "mode": "line", "desc": "Declare a block-scoped variable x initialized to 10.", "desc_i18n": { "zh": "声明块级作用域变量 x，初始值为 10。" } },
+                  { "id": "js-const-num", "icon": "equals", "label": "const PI = 3.14;", "code": "const PI = 3.14;", "mode": "line", "desc": "Declare a block-scoped constant PI with value 3.14.", "desc_i18n": { "zh": "声明块级常量 PI，值为 3.14。" } },
+                  { "id": "js-var-num", "icon": "database", "label": "var x = 0;", "code": "var x = 0;", "mode": "line", "desc": "Declare a function-scoped variable x initialized to 0.", "desc_i18n": { "zh": "声明函数作用域变量 x，初始值为 0。" } },
+                  { "id": "js-let-str", "icon": "quote-left", "label": "let name = \"Alice\";", "code": "let name = \"Alice\";", "mode": "line", "desc": "Declare a string variable name with value Alice.", "desc_i18n": { "zh": "声明字符串变量 name，值为 Alice。" } },
+                  { "id": "js-let-bool", "icon": "check", "label": "let flag = true;", "code": "let flag = true;", "mode": "line", "desc": "Declare a boolean variable flag initialized to true.", "desc_i18n": { "zh": "声明布尔变量 flag，初始值为 true。" } },
+                  { "id": "js-let-null", "icon": "circle", "label": "let n = null;", "code": "let n = null;", "mode": "line", "desc": "Declare a variable explicitly set to null.", "desc_i18n": { "zh": "声明一个显式赋值为 null 的变量。" } },
+                  { "id": "js-let-undefined", "icon": "circle", "label": "let u = undefined;", "code": "let u = undefined;", "mode": "line", "desc": "Declare a variable with the value undefined.", "desc_i18n": { "zh": "声明一个值为 undefined 的变量。" } },
+                  { "id": "js-assign", "icon": "equals", "label": "x = 10;", "code": "x = 10;", "mode": "line", "desc": "Assign 10 to the existing variable x.", "desc_i18n": { "zh": "把 10 赋给已存在的变量 x。" } },
+                  { "id": "js-assign-add", "icon": "plus", "label": "x += 1;", "code": "x += 1;", "mode": "line", "desc": "Add 1 to x and store the result back in x.", "desc_i18n": { "zh": "把 x 加 1 后存回 x。" } },
+                  { "id": "js-assign-sub", "icon": "minus", "label": "x -= 1;", "code": "x -= 1;", "mode": "line", "desc": "Subtract 1 from x and store the result back in x.", "desc_i18n": { "zh": "把 x 减 1 后存回 x。" } },
+                  { "id": "js-assign-mul", "icon": "times", "label": "x *= 2;", "code": "x *= 2;", "mode": "line", "desc": "Multiply x by 2 and store the result back in x.", "desc_i18n": { "zh": "把 x 乘以 2 后存回 x。" } },
+                  { "id": "js-assign-div", "icon": "divide", "label": "x /= 2;", "code": "x /= 2;", "mode": "line", "desc": "Divide x by 2 and store the result back in x.", "desc_i18n": { "zh": "把 x 除以 2 后存回 x。" } },
+                  { "id": "js-inc", "icon": "plus", "label": "x++;", "code": "x++;", "mode": "line", "desc": "Increment x by 1.", "desc_i18n": { "zh": "让 x 自增 1。" } },
+                  { "id": "js-dec", "icon": "minus", "label": "x--;", "code": "x--;", "mode": "line", "desc": "Decrement x by 1.", "desc_i18n": { "zh": "让 x 自减 1。" } },
+                  { "id": "js-destructure-obj", "icon": "cubes", "label": "const { a, b } = obj;", "code": "const { a, b } = obj;", "mode": "line", "desc": "Extract properties a and b from obj into constants.", "desc_i18n": { "zh": "从对象 obj 中解构出属性 a、b 并声明为常量。" } },
+                  { "id": "js-destructure-arr", "icon": "list", "label": "const [a, b] = arr;", "code": "const [a, b] = arr;", "mode": "line", "desc": "Extract the first two elements of arr into constants.", "desc_i18n": { "zh": "从数组 arr 中解构出前两个元素为常量。" } },
+                  { "id": "js-multi-decl", "icon": "database", "label": "let a = 1, b = 2;", "code": "let a = 1, b = 2;", "mode": "line", "desc": "Declare and initialize two variables in one statement.", "desc_i18n": { "zh": "在一条语句中声明并初始化两个变量。" } },
+                  { "id": "js-typeof", "icon": "search", "label": "typeof x", "code": "typeof x", "mode": "exp", "desc": "Return the type name of x as a string.", "desc_i18n": { "zh": "返回 x 的类型名称字符串。" } },
+                  { "id": "js-number-convert", "icon": "exchange-alt", "label": "Number(\"42\")", "code": "Number(\"42\")", "mode": "exp", "desc": "Convert a value such as the string 42 to a number.", "desc_i18n": { "zh": "把值（如字符串 42）转换为数字。" } },
+                  { "id": "js-parseint", "icon": "exchange-alt", "label": "parseInt(\"42\")", "code": "parseInt(\"42\")", "mode": "exp", "desc": "Parse a string as an integer.", "desc_i18n": { "zh": "把字符串解析为整数。" } },
+                  { "id": "js-parsefloat", "icon": "exchange-alt", "label": "parseFloat(\"3.14\")", "code": "parseFloat(\"3.14\")", "mode": "exp", "desc": "Parse a string as a floating-point number.", "desc_i18n": { "zh": "把字符串解析为浮点数。" } },
+                  { "id": "js-isnan", "icon": "exclamation-triangle", "label": "Number.isNaN(x)", "code": "Number.isNaN(x)", "mode": "exp", "desc": "Check whether x is the special NaN value.", "desc_i18n": { "zh": "判断 x 是否为特殊的 NaN 值。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-container",
+              "category": "Arrays / Objects",
+              "category_i18n": { "zh": "数组 / 对象" },
+              "icon": "list",
+              "collapsed": false,
+              "subgroups": {
+                "array": [
+                  { "id": "js-array-literal", "icon": "list", "label": "const arr = [1, 2, 3];", "code": "const arr = [1, 2, 3];", "mode": "line", "desc": "Create an array containing 1, 2 and 3.", "desc_i18n": { "zh": "创建包含 1、2、3 的数组。" } },
+                  { "id": "js-array-push", "icon": "plus", "label": "arr.push(x);", "code": "arr.push(x);", "mode": "line", "desc": "Append x to the end of arr.", "desc_i18n": { "zh": "把 x 追加到数组末尾。" } },
+                  { "id": "js-array-pop", "icon": "minus", "label": "const last = arr.pop();", "code": "const last = arr.pop();", "mode": "line", "desc": "Remove and return the last element of arr.", "desc_i18n": { "zh": "移除并返回数组最后一个元素。" } },
+                  { "id": "js-array-shift", "icon": "arrow-up", "label": "const first = arr.shift();", "code": "const first = arr.shift();", "mode": "line", "desc": "Remove and return the first element of arr.", "desc_i18n": { "zh": "移除并返回数组第一个元素。" } },
+                  { "id": "js-array-unshift", "icon": "arrow-right", "label": "arr.unshift(x);", "code": "arr.unshift(x);", "mode": "line", "desc": "Insert x at the beginning of arr.", "desc_i18n": { "zh": "把 x 插入数组开头。" } },
+                  { "id": "js-array-length", "icon": "ruler-horizontal", "label": "arr.length", "code": "arr.length", "mode": "exp", "desc": "Get the number of elements in arr.", "desc_i18n": { "zh": "获取数组 arr 的元素个数。" } },
+                  { "id": "js-array-map", "icon": "forward", "label": "const doubled = arr.map(x => x * 2);", "code": "const doubled = arr.map(x => x * 2);", "mode": "line", "desc": "Create a new array by mapping each element with x * 2.", "desc_i18n": { "zh": "对每个元素执行 x * 2，返回新数组。" } },
+                  { "id": "js-array-filter", "icon": "search", "label": "const even = arr.filter(x => x % 2 === 0);", "code": "const even = arr.filter(x => x % 2 === 0);", "mode": "line", "desc": "Create a new array with elements matching the predicate.", "desc_i18n": { "zh": "筛选满足条件的元素并返回新数组。" } },
+                  { "id": "js-array-reduce", "icon": "cubes", "label": "const total = arr.reduce((a, b) => a + b, 0);", "code": "const total = arr.reduce((a, b) => a + b, 0);", "mode": "line", "desc": "Reduce arr to a single value using a reducer and initial value 0.", "desc_i18n": { "zh": "用归约函数把数组折叠为单个值，初始值为 0。" } },
+                  { "id": "js-array-foreach", "icon": "forward", "label": "arr.forEach((x, i) => { ... });", "code": "arr.forEach((x, i) => {\n    \n});", "mode": "line", "desc": "Run a callback for each element of arr.", "desc_i18n": { "zh": "遍历数组，对每个元素执行回调。" } },
+                  { "id": "js-array-find", "icon": "search", "label": "const found = arr.find(x => x > 0);", "code": "const found = arr.find(x => x > 0);", "mode": "line", "desc": "Return the first element satisfying the predicate.", "desc_i18n": { "zh": "返回第一个满足条件的元素。" } },
+                  { "id": "js-array-findindex", "icon": "search", "label": "const idx = arr.findIndex(x => x > 0);", "code": "const idx = arr.findIndex(x => x > 0);", "mode": "line", "desc": "Return the index of the first element satisfying the predicate.", "desc_i18n": { "zh": "返回第一个满足条件的元素下标。" } },
+                  { "id": "js-array-includes", "icon": "check", "label": "arr.includes(x)", "code": "arr.includes(x)", "mode": "exp", "desc": "Check whether arr contains x.", "desc_i18n": { "zh": "判断数组是否包含 x。" } },
+                  { "id": "js-array-indexof", "icon": "search", "label": "arr.indexOf(x)", "code": "arr.indexOf(x)", "mode": "exp", "desc": "Return the index of x in arr, or -1 if absent.", "desc_i18n": { "zh": "返回 x 在数组中的下标，不存在返回 -1。" } },
+                  { "id": "js-array-slice", "icon": "cut", "label": "arr.slice(1, 3)", "code": "arr.slice(1, 3)", "mode": "exp", "desc": "Return a shallow copy of arr from index 1 up to 3.", "desc_i18n": { "zh": "返回数组从下标 1 到 3（不含 3）的浅拷贝。" } },
+                  { "id": "js-array-splice", "icon": "trash", "label": "arr.splice(1, 1);", "code": "arr.splice(1, 1);", "mode": "line", "desc": "Remove one element at index 1 from arr in place.", "desc_i18n": { "zh": "从下标 1 起原地删除 1 个元素。" } },
+                  { "id": "js-array-sort", "icon": "sort", "label": "arr.sort((a, b) => a - b);", "code": "arr.sort((a, b) => a - b);", "mode": "line", "desc": "Sort arr numerically in ascending order.", "desc_i18n": { "zh": "按数值升序对数组原地排序。" } },
+                  { "id": "js-array-reverse", "icon": "rotate-left", "label": "arr.reverse();", "code": "arr.reverse();", "mode": "line", "desc": "Reverse arr in place.", "desc_i18n": { "zh": "原地反转数组。" } },
+                  { "id": "js-array-join", "icon": "link", "label": "arr.join(\",\")", "code": "arr.join(\",\")", "mode": "exp", "desc": "Join all elements into a string separated by commas.", "desc_i18n": { "zh": "用逗号把数组元素连接成字符串。" } },
+                  { "id": "js-array-concat", "icon": "cubes", "label": "arr.concat(other)", "code": "arr.concat(other)", "mode": "exp", "desc": "Concatenate arr with another array into a new array.", "desc_i18n": { "zh": "把 arr 与另一个数组拼接成新数组。" } },
+                  { "id": "js-array-from", "icon": "exchange-alt", "label": "Array.from(xs)", "code": "Array.from(xs)", "mode": "exp", "desc": "Create an array from an iterable or array-like object.", "desc_i18n": { "zh": "从可迭代对象或类数组对象创建数组。" } },
+                  { "id": "js-array-isarray", "icon": "check", "label": "Array.isArray(x)", "code": "Array.isArray(x)", "mode": "exp", "desc": "Check whether x is an array.", "desc_i18n": { "zh": "判断 x 是否为数组。" } },
+                  { "id": "js-array-spread", "icon": "cubes", "label": "const copy = [...arr];", "code": "const copy = [...arr];", "mode": "line", "desc": "Copy arr into a new array using spread syntax.", "desc_i18n": { "zh": "用展开语法复制数组得到新数组。" } },
+                  { "id": "js-array-some", "icon": "check", "label": "arr.some(x => x > 0)", "code": "arr.some(x => x > 0)", "mode": "exp", "desc": "Check whether at least one element matches the predicate.", "desc_i18n": { "zh": "判断是否至少有一个元素满足条件。" } },
+                  { "id": "js-array-every", "icon": "check", "label": "arr.every(x => x > 0)", "code": "arr.every(x => x > 0)", "mode": "exp", "desc": "Check whether every element matches the predicate.", "desc_i18n": { "zh": "判断是否所有元素都满足条件。" } }
+                ],
+                "object": [
+                  { "id": "js-object-literal", "icon": "cubes", "label": "const obj = { a: 1, b: 2 };", "code": "const obj = {\n    a: 1,\n    b: 2\n};", "mode": "line", "desc": "Create an object with properties a and b.", "desc_i18n": { "zh": "创建包含属性 a、b 的对象。" } },
+                  { "id": "js-object-access", "icon": "arrow-right", "label": "obj.a", "code": "obj.a", "mode": "exp", "desc": "Read the property a from obj using dot notation.", "desc_i18n": { "zh": "用点号读取对象 obj 的属性 a。" } },
+                  { "id": "js-object-bracket", "icon": "arrow-right", "label": "obj[\"a\"]", "code": "obj[\"a\"]", "mode": "exp", "desc": "Read the property a from obj using bracket notation.", "desc_i18n": { "zh": "用方括号读取对象 obj 的属性 a。" } },
+                  { "id": "js-object-set", "icon": "equals", "label": "obj.a = 10;", "code": "obj.a = 10;", "mode": "line", "desc": "Assign 10 to the property a of obj.", "desc_i18n": { "zh": "把对象 obj 的属性 a 设为 10。" } },
+                  { "id": "js-object-add", "icon": "plus", "label": "obj.newKey = value;", "code": "obj.newKey = value;", "mode": "line", "desc": "Add or update a property newKey on obj.", "desc_i18n": { "zh": "在对象 obj 上新增或更新属性 newKey。" } },
+                  { "id": "js-object-delete", "icon": "trash", "label": "delete obj.a;", "code": "delete obj.a;", "mode": "line", "desc": "Delete the property a from obj.", "desc_i18n": { "zh": "删除对象 obj 的属性 a。" } },
+                  { "id": "js-object-keys", "icon": "list", "label": "Object.keys(obj)", "code": "Object.keys(obj)", "mode": "exp", "desc": "Return an array of the enumerable property names of obj.", "desc_i18n": { "zh": "返回对象 obj 的可枚举属性名数组。" } },
+                  { "id": "js-object-values", "icon": "list", "label": "Object.values(obj)", "code": "Object.values(obj)", "mode": "exp", "desc": "Return an array of the enumerable property values of obj.", "desc_i18n": { "zh": "返回对象 obj 的可枚举属性值数组。" } },
+                  { "id": "js-object-entries", "icon": "list", "label": "Object.entries(obj)", "code": "Object.entries(obj)", "mode": "exp", "desc": "Return an array of key-value pairs from obj.", "desc_i18n": { "zh": "返回对象 obj 的键值对数组。" } },
+                  { "id": "js-object-assign", "icon": "copy", "label": "Object.assign({}, obj)", "code": "Object.assign({}, obj)", "mode": "exp", "desc": "Copy the properties of obj into a new object.", "desc_i18n": { "zh": "把 obj 的属性复制到一个新对象。" } },
+                  { "id": "js-object-spread", "icon": "cubes", "label": "const copy = { ...obj, c: 3 };", "code": "const copy = { ...obj, c: 3 };", "mode": "line", "desc": "Copy obj with spread syntax and add property c.", "desc_i18n": { "zh": "用展开语法复制 obj 并添加属性 c。" } },
+                  { "id": "js-object-freeze", "icon": "stop", "label": "Object.freeze(obj);", "code": "Object.freeze(obj);", "mode": "line", "desc": "Prevent any further changes to obj.", "desc_i18n": { "zh": "冻结对象 obj，阻止后续修改。" } },
+                  { "id": "js-object-in", "icon": "search", "label": "\"a\" in obj", "code": "\"a\" in obj", "mode": "exp", "desc": "Check whether obj has the property a.", "desc_i18n": { "zh": "判断对象 obj 是否包含属性 a。" } },
+                  { "id": "js-optional-chain", "icon": "arrow-right", "label": "obj?.a?.b", "code": "obj?.a?.b", "mode": "exp", "desc": "Safely read nested properties; stop with undefined when a link is null or undefined.", "desc_i18n": { "zh": "安全读取嵌套属性，遇到 null 或 undefined 时返回 undefined。" } },
+                  { "id": "js-nullish-access", "icon": "arrow-right", "label": "obj?.a ?? 0", "code": "obj?.a ?? 0", "mode": "exp", "desc": "Read obj.a safely and fall back to 0 when it is null or undefined.", "desc_i18n": { "zh": "安全读取 obj.a，为 null 或 undefined 时回退到 0。" } },
+                  { "id": "js-object-from-entries", "icon": "exchange-alt", "label": "Object.fromEntries(entries)", "code": "Object.fromEntries(entries)", "mode": "exp", "desc": "Build an object from an array of key-value pairs.", "desc_i18n": { "zh": "从键值对数组构造对象。" } }
+                ],
+                "json": [
+                  { "id": "js-json-stringify", "icon": "exchange-alt", "label": "JSON.stringify(obj)", "code": "JSON.stringify(obj)", "mode": "exp", "desc": "Convert obj to a JSON string.", "desc_i18n": { "zh": "把对象 obj 转换为 JSON 字符串。" } },
+                  { "id": "js-json-parse", "icon": "exchange-alt", "label": "JSON.parse(str)", "code": "JSON.parse(str)", "mode": "exp", "desc": "Parse a JSON string into a JavaScript value.", "desc_i18n": { "zh": "把 JSON 字符串解析为 JavaScript 值。" } },
+                  { "id": "js-json-pretty", "icon": "exchange-alt", "label": "JSON.stringify(obj, null, 2)", "code": "JSON.stringify(obj, null, 2)", "mode": "exp", "desc": "Convert obj to a pretty-printed JSON string with 2-space indent.", "desc_i18n": { "zh": "把对象转换为缩进 2 空格的美化 JSON 字符串。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-operator",
+              "category": "Operators",
+              "category_i18n": { "zh": "运算符" },
+              "icon": "calculator",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-op-add", "icon": "plus", "label": "a + b", "code": "a + b", "mode": "exp", "desc": "Add a and b.", "desc_i18n": { "zh": "求 a 与 b 的和。" } },
+                  { "id": "js-op-sub", "icon": "minus", "label": "a - b", "code": "a - b", "mode": "exp", "desc": "Subtract b from a.", "desc_i18n": { "zh": "求 a 减 b 的差。" } },
+                  { "id": "js-op-mul", "icon": "times", "label": "a * b", "code": "a * b", "mode": "exp", "desc": "Multiply a by b.", "desc_i18n": { "zh": "求 a 与 b 的积。" } },
+                  { "id": "js-op-div", "icon": "divide", "label": "a / b", "code": "a / b", "mode": "exp", "desc": "Divide a by b.", "desc_i18n": { "zh": "求 a 除以 b 的商。" } },
+                  { "id": "js-op-mod", "icon": "percent", "label": "a % b", "code": "a % b", "mode": "exp", "desc": "Remainder of a divided by b.", "desc_i18n": { "zh": "求 a 除以 b 的余数。" } },
+                  { "id": "js-op-pow", "icon": "superscript", "label": "a ** b", "code": "a ** b", "mode": "exp", "desc": "Raise a to the power of b.", "desc_i18n": { "zh": "求 a 的 b 次幂。" } },
+                  { "id": "js-op-eq", "icon": "equals", "label": "a === b", "code": "a === b", "mode": "exp", "desc": "Strict equality: true when a and b have the same value and type.", "desc_i18n": { "zh": "严格相等：a 与 b 值和类型都相同时为真。" } },
+                  { "id": "js-op-neq", "icon": "equals", "label": "a !== b", "code": "a !== b", "mode": "exp", "desc": "Strict inequality: true when a and b differ in value or type.", "desc_i18n": { "zh": "严格不等：a 与 b 值或类型不同时为真。" } },
+                  { "id": "js-op-loose-eq", "icon": "equals", "label": "a == b", "code": "a == b", "mode": "exp", "desc": "Loose equality with type coercion.", "desc_i18n": { "zh": "带类型转换的宽松相等比较。" } },
+                  { "id": "js-op-loose-neq", "icon": "equals", "label": "a != b", "code": "a != b", "mode": "exp", "desc": "Loose inequality with type coercion.", "desc_i18n": { "zh": "带类型转换的宽松不等比较。" } },
+                  { "id": "js-op-gt", "icon": "arrow-right", "label": "a > b", "code": "a > b", "mode": "exp", "desc": "True when a is greater than b.", "desc_i18n": { "zh": "a 大于 b 时为真。" } },
+                  { "id": "js-op-lt", "icon": "arrow-down", "label": "a < b", "code": "a < b", "mode": "exp", "desc": "True when a is less than b.", "desc_i18n": { "zh": "a 小于 b 时为真。" } },
+                  { "id": "js-op-geq", "icon": "arrow-right", "label": "a >= b", "code": "a >= b", "mode": "exp", "desc": "True when a is greater than or equal to b.", "desc_i18n": { "zh": "a 大于或等于 b 时为真。" } },
+                  { "id": "js-op-leq", "icon": "arrow-down", "label": "a <= b", "code": "a <= b", "mode": "exp", "desc": "True when a is less than or equal to b.", "desc_i18n": { "zh": "a 小于或等于 b 时为真。" } },
+                  { "id": "js-op-and", "icon": "code-branch", "label": "a && b", "code": "a && b", "mode": "exp", "desc": "Logical AND: true only when both a and b are truthy.", "desc_i18n": { "zh": "逻辑与：a 与 b 都为真时结果为真。" } },
+                  { "id": "js-op-or", "icon": "code-branch", "label": "a || b", "code": "a || b", "mode": "exp", "desc": "Logical OR: true when either a or b is truthy.", "desc_i18n": { "zh": "逻辑或：a 或 b 任一为真时结果为真。" } },
+                  { "id": "js-op-not", "icon": "exclamation-triangle", "label": "!a", "code": "!a", "mode": "exp", "desc": "Logical NOT of a.", "desc_i18n": { "zh": "对 a 做逻辑取反。" } },
+                  { "id": "js-op-nullish", "icon": "equals", "label": "a ?? b", "code": "a ?? b", "mode": "exp", "desc": "Return a when it is not null or undefined, otherwise b.", "desc_i18n": { "zh": "a 不为 null 或 undefined 时返回 a，否则返回 b。" } },
+                  { "id": "js-op-ternary", "icon": "code-branch", "label": "cond ? a : b", "code": "cond ? a : b", "mode": "exp", "desc": "Return a when cond is true, otherwise b.", "desc_i18n": { "zh": "cond 为真时返回 a，否则返回 b。" } },
+                  { "id": "js-op-bit-and", "icon": "equals", "label": "a & b", "code": "a & b", "mode": "exp", "desc": "Bitwise AND of a and b.", "desc_i18n": { "zh": "对 a 与 b 做按位与。" } },
+                  { "id": "js-op-bit-or", "icon": "equals", "label": "a | b", "code": "a | b", "mode": "exp", "desc": "Bitwise OR of a and b.", "desc_i18n": { "zh": "对 a 与 b 做按位或。" } },
+                  { "id": "js-op-bit-xor", "icon": "equals", "label": "a ^ b", "code": "a ^ b", "mode": "exp", "desc": "Bitwise XOR of a and b.", "desc_i18n": { "zh": "对 a 与 b 做按位异或。" } },
+                  { "id": "js-op-bit-not", "icon": "minus", "label": "~a", "code": "~a", "mode": "exp", "desc": "Bitwise NOT of a.", "desc_i18n": { "zh": "对 a 按位取反。" } },
+                  { "id": "js-op-shl", "icon": "rotate-left", "label": "a << 1", "code": "a << 1", "mode": "exp", "desc": "Shift the bits of a left by 1 position.", "desc_i18n": { "zh": "把 a 的二进制位左移 1 位。" } },
+                  { "id": "js-op-shr", "icon": "arrow-right", "label": "a >> 1", "code": "a >> 1", "mode": "exp", "desc": "Shift the bits of a right by 1 position with sign extension.", "desc_i18n": { "zh": "把 a 的二进制位右移 1 位（保留符号）。" } },
+                  { "id": "js-op-ushr", "icon": "arrow-right", "label": "a >>> 1", "code": "a >>> 1", "mode": "exp", "desc": "Shift the bits of a right by 1 position with zero fill.", "desc_i18n": { "zh": "把 a 的二进制位无符号右移 1 位。" } },
+                  { "id": "js-op-optional", "icon": "search", "label": "obj?.prop", "code": "obj?.prop", "mode": "exp", "desc": "Read obj.prop safely when obj may be null or undefined.", "desc_i18n": { "zh": "在 obj 可能为 null 或 undefined 时安全读取 obj.prop。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-string",
+              "category": "Strings",
+              "category_i18n": { "zh": "字符串" },
+              "icon": "quote-left",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-string-literal", "icon": "quote-left", "label": "const s = \"hello\";", "code": "const s = \"hello\";", "mode": "line", "desc": "Create a string constant s with value hello.", "desc_i18n": { "zh": "创建字符串常量 s，值为 hello。" } },
+                  { "id": "js-string-template", "icon": "quote-left", "label": "const s = `Hello, ${name}!`;", "code": "const s = `Hello, ${name}!`;", "mode": "line", "desc": "Create a template literal with interpolated name.", "desc_i18n": { "zh": "创建带插值 ${name} 的模板字符串。" } },
+                  { "id": "js-string-length", "icon": "ruler-horizontal", "label": "s.length", "code": "s.length", "mode": "exp", "desc": "Get the number of characters in s.", "desc_i18n": { "zh": "获取字符串 s 的字符个数。" } },
+                  { "id": "js-string-upper", "icon": "arrow-up", "label": "s.toUpperCase()", "code": "s.toUpperCase()", "mode": "exp", "desc": "Return s converted to uppercase.", "desc_i18n": { "zh": "返回 s 的大写形式。" } },
+                  { "id": "js-string-lower", "icon": "arrow-down", "label": "s.toLowerCase()", "code": "s.toLowerCase()", "mode": "exp", "desc": "Return s converted to lowercase.", "desc_i18n": { "zh": "返回 s 的小写形式。" } },
+                  { "id": "js-string-trim", "icon": "cut", "label": "s.trim()", "code": "s.trim()", "mode": "exp", "desc": "Return s with leading and trailing whitespace removed.", "desc_i18n": { "zh": "返回去掉首尾空白后的字符串。" } },
+                  { "id": "js-string-split", "icon": "cut", "label": "s.split(\",\")", "code": "s.split(\",\")", "mode": "exp", "desc": "Split s into an array using comma as separator.", "desc_i18n": { "zh": "用逗号分隔 s，返回数组。" } },
+                  { "id": "js-string-replace", "icon": "exchange-alt", "label": "s.replace(a, b)", "code": "s.replace(a, b)", "mode": "exp", "desc": "Replace the first occurrence of a in s with b.", "desc_i18n": { "zh": "把 s 中第一次出现的 a 替换为 b。" } },
+                  { "id": "js-string-replaceall", "icon": "exchange-alt", "label": "s.replaceAll(a, b)", "code": "s.replaceAll(a, b)", "mode": "exp", "desc": "Replace all occurrences of a in s with b.", "desc_i18n": { "zh": "把 s 中所有 a 替换为 b。" } },
+                  { "id": "js-string-indexof", "icon": "search", "label": "s.indexOf(\"sub\")", "code": "s.indexOf(\"sub\")", "mode": "exp", "desc": "Return the first index of sub in s, or -1 if absent.", "desc_i18n": { "zh": "返回子串 sub 在 s 中的首次下标，不存在返回 -1。" } },
+                  { "id": "js-string-includes", "icon": "check", "label": "s.includes(\"sub\")", "code": "s.includes(\"sub\")", "mode": "exp", "desc": "Check whether s contains the substring sub.", "desc_i18n": { "zh": "判断 s 是否包含子串 sub。" } },
+                  { "id": "js-string-startswith", "icon": "arrow-right", "label": "s.startsWith(\"pre\")", "code": "s.startsWith(\"pre\")", "mode": "exp", "desc": "Check whether s starts with the prefix pre.", "desc_i18n": { "zh": "判断 s 是否以 pre 开头。" } },
+                  { "id": "js-string-endswith", "icon": "arrow-down", "label": "s.endsWith(\"suf\")", "code": "s.endsWith(\"suf\")", "mode": "exp", "desc": "Check whether s ends with the suffix suf.", "desc_i18n": { "zh": "判断 s 是否以 suf 结尾。" } },
+                  { "id": "js-string-slice", "icon": "cut", "label": "s.slice(0, 5)", "code": "s.slice(0, 5)", "mode": "exp", "desc": "Return the substring from index 0 up to 5.", "desc_i18n": { "zh": "返回从下标 0 到 5（不含 5）的子串。" } },
+                  { "id": "js-string-substring", "icon": "cut", "label": "s.substring(0, 5)", "code": "s.substring(0, 5)", "mode": "exp", "desc": "Return the substring between index 0 and 5.", "desc_i18n": { "zh": "返回下标 0 到 5 之间的子串。" } },
+                  { "id": "js-string-charat", "icon": "search", "label": "s.charAt(0)", "code": "s.charAt(0)", "mode": "exp", "desc": "Return the character at index 0 of s.", "desc_i18n": { "zh": "返回 s 在位置 0 处的字符。" } },
+                  { "id": "js-string-charcodeat", "icon": "hashtag", "label": "s.charCodeAt(0)", "code": "s.charCodeAt(0)", "mode": "exp", "desc": "Return the UTF-16 code unit at index 0 of s.", "desc_i18n": { "zh": "返回 s 在位置 0 处的 UTF-16 编码。" } },
+                  { "id": "js-string-string", "icon": "exchange-alt", "label": "String(x)", "code": "String(x)", "mode": "exp", "desc": "Convert x to a string.", "desc_i18n": { "zh": "把 x 转换为字符串。" } },
+                  { "id": "js-string-repeat", "icon": "rotate-left", "label": "s.repeat(3)", "code": "s.repeat(3)", "mode": "exp", "desc": "Return a new string with s repeated 3 times.", "desc_i18n": { "zh": "返回把 s 重复 3 次的新字符串。" } },
+                  { "id": "js-string-padstart", "icon": "arrow-right", "label": "s.padStart(5, \"0\")", "code": "s.padStart(5, \"0\")", "mode": "exp", "desc": "Pad s at the start with 0 until length 5.", "desc_i18n": { "zh": "在 s 开头补 0 直到长度为 5。" } },
+                  { "id": "js-string-padend", "icon": "arrow-down", "label": "s.padEnd(5, \" \")", "code": "s.padEnd(5, \" \")", "mode": "exp", "desc": "Pad s at the end with spaces until length 5.", "desc_i18n": { "zh": "在 s 末尾补空格直到长度为 5。" } },
+                  { "id": "js-string-match", "icon": "search", "label": "s.match(/re/)", "code": "s.match(/re/)", "mode": "exp", "desc": "Match s against a regular expression and return the result.", "desc_i18n": { "zh": "用正则表达式匹配 s 并返回结果。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-control",
+              "category": "Control Flow",
+              "category_i18n": { "zh": "控制流" },
+              "icon": "code-branch",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-if", "icon": "code-branch", "label": "if (cond) { ... }", "code": "if (cond) {\n    \n}", "mode": "line", "desc": "Execute the block only when cond is true.", "desc_i18n": { "zh": "仅当 cond 为真时执行该块。" } },
+                  { "id": "js-if-else", "icon": "code-branch", "label": "if (cond) { ... } else { ... }", "code": "if (cond) {\n    \n} else {\n    \n}", "mode": "line", "desc": "Execute one of two blocks depending on cond.", "desc_i18n": { "zh": "根据 cond 的真假在两个块中选择其一执行。" } },
+                  { "id": "js-if-elseif", "icon": "code-branch", "label": "if (c1) ... else if (c2) ... else ...", "code": "if (c1) {\n    \n} else if (c2) {\n    \n} else {\n    \n}", "mode": "line", "desc": "Choose among multiple branches by testing c1 then c2.", "desc_i18n": { "zh": "依次判断 c1、c2，在多个分支中选择执行。" } },
+                  { "id": "js-switch", "icon": "code-branch", "label": "switch (x) { case ... }", "code": "switch (x) {\n    case 1:\n        \n        break;\n    default:\n        \n}", "mode": "line", "desc": "Multi-way branch matching x against case values.", "desc_i18n": { "zh": "把 x 与各 case 值比较，多路选择执行。" } },
+                  { "id": "js-case", "icon": "code-branch", "label": "case 1: ... break;", "code": "case 1:\n    \n    break;", "mode": "line", "desc": "A case branch inside a switch statement.", "desc_i18n": { "zh": "switch 语句中的一个 case 分支。" } },
+                  { "id": "js-for", "icon": "rotate-left", "label": "for (let i = 0; i < n; i++) { ... }", "code": "for (let i = 0; i < n; i++) {\n    \n}", "mode": "line", "desc": "Loop i from 0 to n-1, executing the block each iteration.", "desc_i18n": { "zh": "让 i 从 0 递增到 n-1，每轮执行一次该块。" } },
+                  { "id": "js-for-of", "icon": "forward", "label": "for (const x of arr) { ... }", "code": "for (const x of arr) {\n    \n}", "mode": "line", "desc": "Iterate over the values of an iterable such as an array.", "desc_i18n": { "zh": "遍历可迭代对象（如数组）中的每个值。" } },
+                  { "id": "js-for-in", "icon": "forward", "label": "for (const k in obj) { ... }", "code": "for (const k in obj) {\n    \n}", "mode": "line", "desc": "Iterate over the enumerable property names of an object.", "desc_i18n": { "zh": "遍历对象 obj 的可枚举属性名。" } },
+                  { "id": "js-while", "icon": "rotate-left", "label": "while (cond) { ... }", "code": "while (cond) {\n    \n}", "mode": "line", "desc": "Loop while cond is true.", "desc_i18n": { "zh": "当 cond 为真时反复执行该块。" } },
+                  { "id": "js-do-while", "icon": "rotate-left", "label": "do { ... } while (cond);", "code": "do {\n    \n} while (cond);", "mode": "line", "desc": "Execute the block once, then repeat while cond is true.", "desc_i18n": { "zh": "先执行一次该块，再在 cond 为真时重复执行。" } },
+                  { "id": "js-break", "icon": "stop", "label": "break;", "code": "break;", "mode": "line", "desc": "Exit the innermost loop or switch early.", "desc_i18n": { "zh": "提前跳出最内层循环或 switch。" } },
+                  { "id": "js-continue", "icon": "forward", "label": "continue;", "code": "continue;", "mode": "line", "desc": "Skip to the next iteration of the innermost loop.", "desc_i18n": { "zh": "跳到最内层循环的下一次迭代。" } },
+                  { "id": "js-try-catch", "icon": "exclamation-triangle", "label": "try { ... } catch (e) { ... }", "code": "try {\n    \n} catch (e) {\n    \n}", "mode": "line", "desc": "Run code and handle any thrown error in catch.", "desc_i18n": { "zh": "运行代码并在 catch 中捕获处理抛出的错误。" } },
+                  { "id": "js-try-finally", "icon": "exclamation-triangle", "label": "try { ... } catch (e) { ... } finally { ... }", "code": "try {\n    \n} catch (e) {\n    \n} finally {\n    \n}", "mode": "line", "desc": "Handle errors and run cleanup code in finally.", "desc_i18n": { "zh": "捕获处理错误，并在 finally 中执行收尾代码。" } },
+                  { "id": "js-throw", "icon": "exclamation-triangle", "label": "throw new Error(\"msg\");", "code": "throw new Error(\"msg\");", "mode": "line", "desc": "Throw a new Error with the given message.", "desc_i18n": { "zh": "抛出带指定消息的新 Error 对象。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-async",
+              "category": "Async",
+              "category_i18n": { "zh": "异步" },
+              "icon": "bolt",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-async-function", "icon": "bolt", "label": "async function fetchData() { ... }", "code": "async function fetchData() {\n    \n}", "mode": "line", "desc": "Define an async function that returns a Promise.", "desc_i18n": { "zh": "定义返回 Promise 的异步函数。" } },
+                  { "id": "js-await-fetch", "icon": "forward", "label": "const data = await fetch(url);", "code": "const data = await fetch(url);", "mode": "line", "desc": "Await a fetch call and store the response in data.", "desc_i18n": { "zh": "等待 fetch 请求完成并把响应保存到 data。" } },
+                  { "id": "js-await", "icon": "forward", "label": "await promise;", "code": "await promise;", "mode": "line", "desc": "Wait for a Promise to settle inside an async function.", "desc_i18n": { "zh": "在异步函数中等待 Promise 完成。" } },
+                  { "id": "js-promise-resolve", "icon": "check", "label": "Promise.resolve(x)", "code": "Promise.resolve(x)", "mode": "exp", "desc": "Create a Promise resolved with x.", "desc_i18n": { "zh": "创建以 x 兑现的 Promise。" } },
+                  { "id": "js-promise-reject", "icon": "x", "label": "Promise.reject(err)", "code": "Promise.reject(err)", "mode": "exp", "desc": "Create a Promise rejected with err.", "desc_i18n": { "zh": "创建以 err 拒绝的 Promise。" } },
+                  { "id": "js-new-promise", "icon": "cubes", "label": "new Promise((resolve, reject) => { ... });", "code": "new Promise((resolve, reject) => {\n    \n});", "mode": "line", "desc": "Create a new Promise with resolve and reject callbacks.", "desc_i18n": { "zh": "用 resolve 与 reject 回调创建新的 Promise。" } },
+                  { "id": "js-then", "icon": "forward", "label": "promise.then(result => { ... });", "code": "promise.then(result => {\n    \n});", "mode": "line", "desc": "Run a callback when the Promise fulfills.", "desc_i18n": { "zh": "Promise 兑现后执行回调。" } },
+                  { "id": "js-catch", "icon": "exclamation-triangle", "label": "promise.catch(err => { ... });", "code": "promise.catch(err => {\n    \n});", "mode": "line", "desc": "Run a callback when the Promise rejects.", "desc_i18n": { "zh": "Promise 拒绝后执行回调。" } },
+                  { "id": "js-finally", "icon": "check", "label": "promise.finally(() => { ... });", "code": "promise.finally(() => {\n    \n});", "mode": "line", "desc": "Run a callback regardless of whether the Promise fulfills or rejects.", "desc_i18n": { "zh": "无论 Promise 兑现还是拒绝都执行回调。" } },
+                  { "id": "js-promise-all", "icon": "cubes", "label": "Promise.all([p1, p2])", "code": "Promise.all([p1, p2])", "mode": "exp", "desc": "Wait for all Promises and return their results as an array.", "desc_i18n": { "zh": "等待全部 Promise 完成并返回结果数组。" } },
+                  { "id": "js-promise-race", "icon": "bolt", "label": "Promise.race([p1, p2])", "code": "Promise.race([p1, p2])", "mode": "exp", "desc": "Settle with the first Promise that fulfills or rejects.", "desc_i18n": { "zh": "以最先兑现或拒绝的 Promise 结果为准。" } },
+                  { "id": "js-promise-allsettled", "icon": "list", "label": "Promise.allSettled([p1, p2])", "code": "Promise.allSettled([p1, p2])", "mode": "exp", "desc": "Wait for all Promises and report each outcome.", "desc_i18n": { "zh": "等待全部 Promise 结束并返回每个结果状态。" } },
+                  { "id": "js-settimeout", "icon": "circle", "label": "setTimeout(() => { ... }, 1000);", "code": "setTimeout(() => {\n    \n}, 1000);", "mode": "line", "desc": "Run a callback once after 1000 milliseconds.", "desc_i18n": { "zh": "1000 毫秒后执行一次回调。" } },
+                  { "id": "js-setinterval", "icon": "rotate-left", "label": "setInterval(() => { ... }, 1000);", "code": "setInterval(() => {\n    \n}, 1000);", "mode": "line", "desc": "Run a callback repeatedly every 1000 milliseconds.", "desc_i18n": { "zh": "每隔 1000 毫秒重复执行回调。" } },
+                  { "id": "js-cleartimeout", "icon": "stop", "label": "clearTimeout(id);", "code": "clearTimeout(id);", "mode": "line", "desc": "Cancel a timer created by setTimeout.", "desc_i18n": { "zh": "取消由 setTimeout 创建的定时器。" } },
+                  { "id": "js-clearinterval", "icon": "stop", "label": "clearInterval(id);", "code": "clearInterval(id);", "mode": "line", "desc": "Stop a timer created by setInterval.", "desc_i18n": { "zh": "停止由 setInterval 创建的定时器。" } },
+                  { "id": "js-microtask", "icon": "forward", "label": "queueMicrotask(() => { ... });", "code": "queueMicrotask(() => {\n    \n});", "mode": "line", "desc": "Queue a callback to run after the current task finishes.", "desc_i18n": { "zh": "把回调排入微任务队列，在当前任务结束后执行。" } }
+                ]
+              }
+            },
+            {
+              "id": "cat-js-console",
+              "category": "Console / I/O",
+              "category_i18n": { "zh": "控制台 / 输入输出" },
+              "icon": "terminal",
+              "collapsed": false,
+              "subgroups": {
+                "none": [
+                  { "id": "js-console-error", "icon": "exclamation-triangle", "label": "console.error(\"Error\");", "code": "console.error(\"Error\");", "mode": "line", "desc": "Print an error message to the console error stream.", "desc_i18n": { "zh": "向控制台错误流输出错误消息。" } },
+                  { "id": "js-console-warn", "icon": "exclamation-triangle", "label": "console.warn(\"Warning\");", "code": "console.warn(\"Warning\");", "mode": "line", "desc": "Print a warning message to the console.", "desc_i18n": { "zh": "向控制台输出警告消息。" } },
+                  { "id": "js-console-info", "icon": "print", "label": "console.info(\"Info\");", "code": "console.info(\"Info\");", "mode": "line", "desc": "Print an informational message to the console.", "desc_i18n": { "zh": "向控制台输出提示信息。" } },
+                  { "id": "js-console-table", "icon": "list", "label": "console.table(arr);", "code": "console.table(arr);", "mode": "line", "desc": "Display an array or object as a table in the console.", "desc_i18n": { "zh": "在控制台以表格形式显示数组或对象。" } },
+                  { "id": "js-console-time", "icon": "circle", "label": "console.time(\"t\");", "code": "console.time(\"t\");", "mode": "line", "desc": "Start a named timer for measuring elapsed time.", "desc_i18n": { "zh": "启动名为 t 的计时器用于测量耗时。" } },
+                  { "id": "js-console-timeend", "icon": "circle", "label": "console.timeEnd(\"t\");", "code": "console.timeEnd(\"t\");", "mode": "line", "desc": "Stop the named timer and print the elapsed time.", "desc_i18n": { "zh": "停止名为 t 的计时器并输出耗时。" } },
+                  { "id": "js-stdout-write", "icon": "terminal", "label": "process.stdout.write(\"...\");", "code": "process.stdout.write(\"...\");", "mode": "line", "desc": "Write a string directly to standard output without a newline.", "desc_i18n": { "zh": "直接向标准输出写入字符串（不自动换行）。" } },
+                  { "id": "js-stderr-write", "icon": "terminal", "label": "process.stderr.write(\"...\");", "code": "process.stderr.write(\"...\");", "mode": "line", "desc": "Write a string directly to standard error without a newline.", "desc_i18n": { "zh": "直接向标准错误写入字符串（不自动换行）。" } },
+                  { "id": "js-process-argv", "icon": "terminal", "label": "process.argv", "code": "process.argv", "mode": "exp", "desc": "The array of command-line arguments for the current process.", "desc_i18n": { "zh": "当前进程的命令行参数数组。" } },
+                  { "id": "js-process-argv-2", "icon": "terminal", "label": "process.argv[2]", "code": "process.argv[2]", "mode": "exp", "desc": "Get the first user-supplied command-line argument.", "desc_i18n": { "zh": "获取第一个用户传入的命令行参数。" } },
+                  { "id": "js-process-exit", "icon": "sign-out-alt", "label": "process.exit(0);", "code": "process.exit(0);", "mode": "line", "desc": "Exit the Node.js process with status code 0.", "desc_i18n": { "zh": "以状态码 0 退出 Node.js 进程。" } },
+                  { "id": "js-process-env", "icon": "globe", "label": "process.env", "code": "process.env", "mode": "exp", "desc": "The object containing the process environment variables.", "desc_i18n": { "zh": "包含进程环境变量的对象。" } },
+                  { "id": "js-stdin-data", "icon": "keyboard", "label": "process.stdin.on(\"data\", (chunk) => { ... });", "code": "process.stdin.on(\"data\", (chunk) => {\n    \n});", "mode": "line", "desc": "Listen for chunks of data arriving on standard input.", "desc_i18n": { "zh": "监听标准输入到达的数据块。" } }
+                ]
+              }
+            }
+        ];
+
         // txt 不追求「语法积木」，只给一份打开就能用的文本积木：
         // 注释 / 分隔线 / 标题 / TODO / Note，加日期 / 列表 / 任务 / 代码块。
         // 用户照常增删改序、建自定义分类与子类别；「恢复默认积木」重置为这一份，不是空。
@@ -6418,6 +6840,7 @@ if (__bootError) {
             verilog: DEFAULT_BLOCKS_VERILOG,
             cpp: DEFAULT_BLOCKS_CPP,
             python: DEFAULT_BLOCKS_PYTHON,
+            javascript: DEFAULT_BLOCKS_JS,
             shell: DEFAULT_BLOCKS_SH,
             txt: DEFAULT_BLOCKS_TXT
         };
@@ -6480,6 +6903,20 @@ def main():
 
 if __name__ == "__main__":
     main()
+`,
+            javascript: `// JavaScript example
+function greet(name) {
+    console.log("Hello, " + name + "!");
+}
+
+function main() {
+    greet("World");
+    for (let i = 0; i < 3; i++) {
+        console.log(i);
+    }
+}
+
+main();
 `,
             shell: `#!/bin/bash
 set -e
@@ -6662,6 +7099,68 @@ try:
 except ZeroDivisionError:
     print("Cannot divide by zero")
 `,
+            javascript: `// ===== Basic =====
+console.log("Hello, World!");
+
+// ===== Variables =====
+let x = 10;
+const PI = 3.14;
+const name = "Alice";
+const flag = true;
+
+// ===== Template String =====
+console.log(\`Hello, \${name}! x = \${x}\`);
+
+// ===== Array / Object =====
+const nums = [1, 2, 3, 4, 5];
+const user = { name: "Alice", age: 20 };
+const { age } = user;
+const doubled = nums.map(n => n * 2);
+console.log(doubled.join(", "), age);
+
+// ===== Control =====
+for (const n of nums) {
+    if (n % 2 === 0) {
+        console.log(n + " is even");
+    } else {
+        console.log(n + " is odd");
+    }
+}
+
+// ===== Function =====
+function add(a, b) {
+    return a + b;
+}
+const square = x => x * x;
+console.log(add(3, 4), square(5));
+
+// ===== Class =====
+class Point {
+    constructor(x, y) {
+        this.x = x;
+        this.y = y;
+    }
+    dist() {
+        return Math.sqrt(this.x * this.x + this.y * this.y);
+    }
+}
+const p = new Point(3, 4);
+console.log(p.dist());
+
+// ===== Try / Catch =====
+try {
+    throw new Error("something went wrong");
+} catch (err) {
+    console.error(err.message);
+}
+
+// ===== Async =====
+async function fetchData() {
+    const res = await fetch("https://example.com/api");
+    return await res.json();
+}
+fetchData().then(data => console.log(data)).catch(err => console.error(err));
+`,
             shell: `#!/bin/bash
 # ===== Header =====
 set -euo pipefail
@@ -6742,11 +7241,11 @@ TODO: replace this sample with your own notes.
         const TOUCH_DRAG_ANGLE = 30;      // 横向 ±30° 内算拖拽，其余算纵向滚动
         const LONG_PRESS_MS = 500;        // 长按打开编辑弹窗
 
-        // ==================== 编辑语言（Verilog / C++ / Python / Text）====================
+        // ==================== 编辑语言（Verilog / C++ / Python / JavaScript / Shell / Text）====================
         // 与界面语言（app-lang-v1：zh/en）无关，这里只决定编辑器处理哪种代码。
         // txt 是「纯文本模式」：没有语法高亮，但积木 / 缩进 / 查找替换 / 保存打开一样不少。
         const EDITOR_LANG_KEY = 'editor-language-v1';
-        const EDITOR_LANGS = ['verilog', 'cpp', 'python', 'shell', 'txt'];
+        const EDITOR_LANGS = ['verilog', 'cpp', 'python', 'javascript', 'shell', 'txt'];
         let currentEditorLang = 'verilog';   // 由 init() 从存储恢复
 
         // 语言相关存储键统一用 `{base}.{lang}` 形式
@@ -6908,6 +7407,7 @@ TODO: replace this sample with your own notes.
             txt: null,
             cpp: 'cpp',
             python: 'python',
+            javascript: 'javascript',   // prism.min.js 核心已内置 javascript grammar
             shell: 'bash'   // sh / bash / csh 都用 bash 高亮
         };
 
@@ -7575,6 +8075,7 @@ TODO: replace this sample with your own notes.
             python: { comment: '#', block: null, preproc: null, quotes: '\'"', triple: true, mode: 'def' },
             cpp: { comment: '//', block: ['/*', '*/'], preproc: '#', quotes: '\'"', braceOpen: true, mode: 'def' },
             verilog: { comment: '//', block: ['/*', '*/'], preproc: '`', quotes: '"', mode: 'def', pairs: FOLD_DEF_PAIRS_VERILOG },
+            javascript: { comment: '//', block: ['/*', '*/'], preproc: null, quotes: '\'"', braceOpen: true, mode: 'def' },
             shell: { comment: '#', block: null, preproc: null, quotes: '\'"', mode: 'def' }
         };
 
@@ -7699,7 +8200,8 @@ TODO: replace this sample with your own notes.
         //   1) Python: def / async def / class；顶层 NAME = ...（右值跨行）
         //   2) C++   : class/struct/union/enum/namespace、函数定义（含多行签名）、顶层变量跨行初始化
         //   3) Verilog: module/interface/package/function/task 等定义关键字（配对）与顶层跨行声明
-        //   4) Shell  : 函数定义 foo() { ... }，顶层数组赋值
+        //   4) JavaScript: function / class / export / 箭头函数，顶层 const/let/var 跨行初始化
+        //   5) Shell  : 函数定义 foo() { ... }，顶层数组赋值
         // 逻辑行：括号未闭合或行尾反斜杠时合并多行；块头在逻辑行首行。
         // 块尾：逻辑行之后缩进更深的结构行最后一行；顶层变量初始化则隐藏续行、保留闭合行。
         function foldIsGlobalAssign(code, indent) {
@@ -7725,6 +8227,18 @@ TODO: replace this sample with your own notes.
             if (lang === 'verilog') {
                 return /^(?:module|macromodule|interface|package|program|class|function|task|checker|primitive|table|config|covergroup|property|sequence|specify)\b/.test(c)
                     || foldIsGlobalAssign(c, indent);
+            }
+            if (lang === 'javascript') {
+                // 控制流不折叠（虽然它们也带 { }）
+                if (/^(?:if|for|while|switch|catch|do|else|return|try|finally)\b/.test(c)) return false;
+                if (/^(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:function|class)\b/.test(c)) return true;
+                // 箭头函数赋值：const f = (...) => { / const f = x => x * 2
+                if (/^(?:export\s+)?(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*(?:async\s+)?(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>/.test(c)) return true;
+                // CommonJS 导出函数
+                if (/^(?:module\.)?exports\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)/.test(c)) return true;
+                // 类方法 / 对象方法简写：method() { / async method() { / static method() { / get value() {
+                if (/^(?:(?:static|async|get|set)\s+)?#?[A-Za-z_$][\w$]*\s*\([^)]*\)\s*\{?$/.test(c)) return true;
+                return foldIsGlobalAssign(c, indent);
             }
             if (lang === 'shell') {
                 return /^(?:function\s+)?[A-Za-z_][\w-]*\s*\(\s*\)\s*\{?$/.test(c)
@@ -8756,6 +9270,15 @@ TODO: replace this sample with your own notes.
                     { matchPrev: /\{\s*$/, delta: 1 }     // 上一行 { 结尾 → 进一级
                 ]
             },
+            // JavaScript：与 C 相同的大括号缩进语义（} else { / } catch (e) { 同级）
+            javascript: {
+                indentUnit: '    ',
+                rules: [
+                    { match: /^\}.*\{\s*$/, delta: 0 },
+                    { match: /^\}/, delta: -1 },
+                    { matchPrev: /\{\s*$/, delta: 1 }
+                ]
+            },
             // Python 规则：靠「行尾冒号」开块，靠缩进层级闭合，没有闭合符号。
             // else / elif / except / finally 与其对应的 if / try 同级，所以本行退一级。
             python: {
@@ -8798,7 +9321,7 @@ TODO: replace this sample with your own notes.
             }
         };
         // 编辑语言 → LANG_RULES 里的键。C++ 复用 C 的缩进规则（大括号语义相同）
-        const LANG_RULE_KEY = { verilog: 'verilog', cpp: 'c', python: 'python', shell: 'shell', txt: 'txt' };
+        const LANG_RULE_KEY = { verilog: 'verilog', cpp: 'c', python: 'python', javascript: 'javascript', shell: 'shell', txt: 'txt' };
 
         function getLangRules() {
             const key = LANG_RULE_KEY[currentEditorLang] || 'verilog';
@@ -9127,6 +9650,7 @@ TODO: replace this sample with your own notes.
         // shell 不需要：then / do 后面紧跟闭合词的情况极少，行内拆分 shell 块不常见。
         const ENTER_CLOSER_CHECK = {
             cpp: (rest) => rest.startsWith('}'),
+            javascript: (rest) => rest.startsWith('}'),
             verilog: (rest) => /^(end|endmodule|endcase|endfunction|endtask|endgenerate|endprimitive|join|join_any|join_none)\b/.test(rest)
         };
 
@@ -9836,12 +10360,38 @@ TODO: replace this sample with your own notes.
             verilog: '.v,.va,.vams,.sv,.svh,.vh,.txt',
             cpp: '.cpp,.cc,.cxx,.c,.h,.hpp,.hxx,.txt',
             python: '.py,.pyw,.pyi,.txt',
+            javascript: '.js,.mjs,.cjs,.jsx,.txt',
             shell: '.sh,.bash,.zsh,.csh,.tcsh,.ksh,.txt',
             txt: '.txt,.log,.md,.csv,.json,.xml,.yml,.yaml,.ini,.conf,.cfg,.text'
+        };
+        // 切换语言时使用的默认后缀
+        const DEFAULT_EXT_BY_LANG = {
+            verilog: '.v',
+            cpp: '.cpp',
+            python: '.py',
+            javascript: '.js',
+            shell: '.sh',
+            txt: '.txt'
         };
 
         function updateFileAccept() {
             openFileInput.accept = FILE_EXTS_BY_LANG[currentEditorLang] || FILE_EXTS_BY_LANG.verilog;
+        }
+
+        /** 切换编辑语言时把文件名后缀换成对应默认后缀；没有后缀就追加。 */
+        function updateFileNameForLang(lang) {
+            const input = document.getElementById('titleInput');
+            if (!input) return;
+            const ext = DEFAULT_EXT_BY_LANG[lang] || DEFAULT_EXT_BY_LANG.verilog;
+            const name = (input.value || '').trim();
+            if (!name) {
+                input.value = 'main' + ext;
+                return;
+            }
+            const slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
+            const dot = name.lastIndexOf('.');
+            if (dot > slash && dot > 0) input.value = name.slice(0, dot) + ext;
+            else input.value = name + ext;
         }
 
         document.getElementById('openBtn').addEventListener('click', () => openFileWithPicker());
@@ -10001,6 +10551,9 @@ TODO: replace this sample with your own notes.
             verilog: ['v', 'va'],
             cpp: ['c', 'cpp'],
             python: ['py'],
+            // JavaScript 的内置子组 array / object / json 属于细分分组（走 custom 色），
+            // 语言默认子类别保留 js，与 Python 的 py 对齐。
+            javascript: ['js'],
             // shell 的默认子类别就 sh / csh 两个：内置数据里那些 sh-set / csh-cond / file / net
             // 属于细分分组，不在语言表里 → 标签走 custom 色，弹窗里也不单列 radio
             //（要往里加积木就在「自定义」里填同一个键名）。
@@ -12432,7 +12985,7 @@ TODO: replace this sample with your own notes.
                 handleEnter();
                 return;
             }
-            if (currentEditorLang === 'cpp' && e.key === '}' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            if ((currentEditorLang === 'cpp' || currentEditorLang === 'javascript') && e.key === '}' && !e.ctrlKey && !e.metaKey && !e.altKey) {
                 e.preventDefault();
                 handleCloseBrace();
                 return;
@@ -12589,6 +13142,7 @@ TODO: replace this sample with your own notes.
             verilog: ['.v', '.va', '.vams', '.sv', '.svh', '.vh', '.txt'],
             cpp: ['.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.hxx', '.txt'],
             python: ['.py', '.pyw', '.pyi', '.txt'],
+            javascript: ['.js', '.mjs', '.cjs', '.jsx', '.txt'],
             shell: ['.sh', '.bash', '.zsh', '.csh', '.tcsh', '.ksh', '.txt'],
             txt: ['.txt', '.log', '.md', '.csv', '.json', '.xml', '.yml', '.yaml', '.ini', '.conf', '.cfg']
         };
@@ -13076,6 +13630,756 @@ TODO: replace this sample with your own notes.
                 statusFlashTimer = null;
             }, 2600);
         }
+
+        // ==================== 云端运行（浏览器直连 UAPI，结果在新标签页） ====================
+        // 编辑语言 → UAPI language。verilog / shell / txt 暂无云端执行环境。
+        const RUN_LANG_BY_EDITOR = {
+            python: 'python',
+            cpp: 'cpp',
+            c: 'c',
+            javascript: 'javascript',
+            typescript: 'typescript',
+            go: 'go'
+        };
+        const RUN_STATUS_I18N = {
+            success: 'runStatusSuccess',
+            compile_error: 'runStatusCompileError',
+            runtime_error: 'runStatusRuntimeError',
+            timeout: 'runStatusTimeout'
+        };
+        const RUN_MSG_TYPE = 'scratchcpp-run-result-v1';
+        const RUN_READY_MSG_TYPE = 'scratchcpp-run-result-ready-v1';
+        const RUN_PROXY_MSG_TYPE = 'scratchcpp-run-proxy-v1';
+        const runResultWindows = new Map();
+        const runBtn = document.getElementById('runBtn');
+
+        function runApiUrl() {
+            return 'https://uapis.cn/api/v1/execution/run';
+        }
+
+        function readInitialCorsProxy() {
+            try {
+                const raw = new URLSearchParams(window.location.search).get('cors_proxy');
+                return raw ? raw.trim() : '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        let runCorsProxy = readInitialCorsProxy();
+
+        /** 空 = 直连 UAPI；含 {url} 则替换为编码后的 UAPI 地址，否则把代理地址本身作为请求地址。 */
+        function resolveRunUrl(proxy) {
+            const target = runApiUrl();
+            const p = String(proxy == null ? '' : proxy).trim();
+            if (!p) return target;
+            if (p.indexOf('{url}') >= 0) return p.split('{url}').join(encodeURIComponent(target));
+            return p;
+        }
+
+        function runLabels() {
+            return {
+                title: t('runTabTitle'),
+                stdout: t('runStdout'),
+                stderr: t('runStderr'),
+                stdin: t('runStdin'),
+                stdinPlaceholder: t('runStdinPlaceholder'),
+                stdinHint: t('runStdinHint'),
+                running: t('runStatusRunning'),
+                success: t('runStatusSuccess'),
+                compile_error: t('runStatusCompileError'),
+                runtime_error: t('runStatusRuntimeError'),
+                timeout: t('runStatusTimeout'),
+                unknown: t('runStatusUnknown'),
+                truncated: t('runTruncated'),
+                rerun: t('btnRerun'),
+                copyOut: t('btnCopyStdout'),
+                copyErr: t('btnCopyStderr'),
+                close: t('runClose'),
+                failed: t('runRequestFailed'),
+                directHint: t('runDirectHint'),
+                proxyHint: t('runProxyFailedHint'),
+                proxyLabel: t('runProxyLabel'),
+                proxyPlaceholder: t('runProxyPlaceholder'),
+                proxyFieldHint: t('runProxyHint'),
+                unsupported: t('runUnsupported'),
+                copied: t('runCopied'),
+                emptyOut: t('runEmptyStdout'),
+                emptyErr: t('runEmptyStderr'),
+                metaLanguage: t('runMetaLanguage'),
+                metaFile: t('runMetaFile'),
+                metaTime: t('runMetaTime'),
+                metaExit: t('runMetaExit'),
+                themeToLight: t('runThemeToLight'),
+                themeToDark: t('runThemeToDark')
+            };
+        }
+
+        /** 生成一个自包含的结果页，用 Blob URL 在新标签页打开。 */
+        function buildRunResultHtml(payload, initialResult) {
+            const langNames = {
+                python: 'Python',
+                cpp: 'C++',
+                javascript: 'JavaScript',
+                verilog: 'Verilog',
+                shell: 'Shell',
+                txt: 'Text'
+            };
+            const titleInput = document.getElementById('titleInput');
+            const pageLang = document.documentElement.getAttribute('lang') || 'zh-CN';
+            const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const init = JSON.stringify({
+                type: RUN_MSG_TYPE,
+                readyType: RUN_READY_MSG_TYPE,
+                proxyType: RUN_PROXY_MSG_TYPE,
+                api: runApiUrl(),
+                payload: payload,
+                initialResult: initialResult || null,
+                labels: runLabels(),
+                meta: {
+                    language: langNames[payload.language] || '',
+                    fileName: titleInput ? String(titleInput.value || '').trim() : '',
+                    corsProxy: runCorsProxy
+                }
+            }).replace(/</g, '\\u003c');
+            return `<!DOCTYPE html>
+<html lang="${pageLang}" data-theme="${theme}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScratchCpp</title>
+<style>
+:root { color-scheme: dark; }
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12131f;
+  --bg-glow-1: rgba(108, 92, 231, .22);
+  --bg-glow-2: rgba(52, 152, 219, .14);
+  --panel: #1d1e2f;
+  --panel-2: #24253a;
+  --panel-head: #202136;
+  --border: #343650;
+  --border-soft: #2b2d45;
+  --text: #eef0ff;
+  --text-2: #c3c7e2;
+  --muted: #8d91b0;
+  --accent: #6c5ce7;
+  --accent-2: #8e7dff;
+  --accent-text: #b7abff;
+  --accent-soft: rgba(108, 92, 231, .18);
+  --success: #00c9a7;
+  --success-soft: rgba(0, 201, 167, .14);
+  --success-border: rgba(0, 201, 167, .25);
+  --danger: #ff8585;
+  --danger-soft: rgba(255, 133, 133, .14);
+  --danger-border: rgba(255, 133, 133, .25);
+  --warn: #fdcb6e;
+  --warn-soft: rgba(253, 203, 110, .14);
+  --warn-border: rgba(253, 203, 110, .25);
+  --term-bg: #11121d;
+  --term-text: #e8ebff;
+  --term-muted: #7f84a8;
+  --term-caret: #ffffff;
+  --selection-bg: rgba(108, 92, 231, .45);
+  --btn-bg: #2a2b44;
+  --btn-hover: #383a5e;
+  --btn-border: #44476c;
+  --shadow: 0 24px 70px rgba(0, 0, 0, .45);
+  --scroll: #4d4d73;
+  --scroll-hover: #6c5ce7;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5fb;
+  --bg-glow-1: rgba(108, 92, 231, .12);
+  --bg-glow-2: rgba(52, 152, 219, .10);
+  --panel: #ffffff;
+  --panel-2: #f8f9ff;
+  --panel-head: #f4f5fc;
+  --border: #dfe2f0;
+  --border-soft: #e9ebf5;
+  --text: #1b1c2e;
+  --text-2: #4b4e6a;
+  --muted: #7a7e99;
+  --accent: #5b4de0;
+  --accent-2: #7c6cf2;
+  --accent-text: #4b3fd0;
+  --accent-soft: rgba(91, 77, 224, .10);
+  --success: #0f9d7a;
+  --success-soft: rgba(15, 157, 122, .10);
+  --success-border: rgba(15, 157, 122, .22);
+  --danger: #d63031;
+  --danger-soft: rgba(214, 48, 49, .10);
+  --danger-border: rgba(214, 48, 49, .20);
+  --warn: #b7791f;
+  --warn-soft: rgba(183, 121, 31, .12);
+  --warn-border: rgba(183, 121, 31, .22);
+  --term-bg: #fbfcff;
+  --term-text: #1b1c2e;
+  --term-muted: #8a8fa8;
+  --term-caret: #1b1c2e;
+  --selection-bg: rgba(91, 77, 224, .18);
+  --btn-bg: #ffffff;
+  --btn-hover: #f0f1fa;
+  --btn-border: #d3d6e8;
+  --shadow: 0 20px 60px rgba(27, 28, 46, .12);
+  --scroll: #c4c7dc;
+  --scroll-hover: #8e7dff;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  padding: 30px 20px 40px;
+  background:
+    radial-gradient(900px 500px at 8% -10%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(800px 480px at 100% 0%, var(--bg-glow-2), transparent 55%),
+    var(--bg);
+  color: var(--text);
+  font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, textarea { font-family: inherit; }
+.shell { max-width: 1040px; margin: 0 auto; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+.topbar { display: flex; align-items: center; gap: 14px; padding: 18px 22px; border-bottom: 1px solid var(--border-soft); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.brand-icon { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 13px; color: #fff; background: linear-gradient(135deg, var(--accent), #3498db); box-shadow: 0 8px 22px rgba(108, 92, 231, .35); }
+.brand-icon svg { width: 20px; height: 20px; }
+.brand-text { flex: 1; min-width: 0; }
+h1 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 700; letter-spacing: .2px; }
+.subtitle { margin: 3px 0 0; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 10px; flex: none; }
+.status { display: inline-flex; align-items: center; gap: 8px; max-width: 360px; padding: 6px 12px; border-radius: 999px; border: 1px solid transparent; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.status.status-running { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-border); }
+.status.status-success { color: var(--success); background: var(--success-soft); border-color: var(--success-border); }
+.status.status-error { color: var(--danger); background: var(--danger-soft); border-color: var(--danger-border); }
+.status.status-running .dot { animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.72); } }
+.icon-btn { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2); color: var(--text-2); font-size: 18px; line-height: 1; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s; }
+.icon-btn:hover { background: var(--btn-hover); border-color: var(--btn-border); color: var(--text); transform: translateY(-1px); }
+#themeToggle svg { width: 17px; height: 17px; }
+html[data-theme="dark"] #themeToggle .icon-moon { display: none; }
+html[data-theme="light"] #themeToggle .icon-sun { display: none; }
+.meta-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--border-soft); background: var(--panel-2); }
+.meta-item { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 11px 22px; border-right: 1px solid var(--border-soft); }
+.meta-item:last-child { border-right: 0; }
+.meta-label { font-size: 11px; color: var(--muted); letter-spacing: .4px; }
+.meta-value { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+main { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px 4px; }
+.panel { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--panel-2); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-bottom: 1px solid var(--border-soft); background: var(--panel-head); }
+.tabs { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border: 1px solid var(--border-soft); border-radius: 9px; background: var(--panel); }
+.tab { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+.tab:hover { color: var(--text); }
+.tab.active { background: var(--accent-soft); color: var(--accent-text); }
+.tab .count { min-width: 18px; padding: 1px 6px; border-radius: 999px; background: var(--panel-head); color: var(--muted); font-size: 10px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.tab.active .count { background: var(--panel); color: var(--accent-text); }
+.tab.has-error .count { background: var(--danger-soft); color: var(--danger); }
+.tab.has-error.active { color: var(--danger); background: var(--danger-soft); }
+.panel-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.hint { font-size: 11px; font-weight: 400; color: var(--muted); }
+.terminal { background: var(--term-bg); }
+.terminal.hidden { display: none; }
+.terminal textarea, #stdin { display: block; width: 100%; border: 0; outline: 0; resize: vertical; background: transparent; color: var(--term-text); caret-color: var(--term-caret); font: 13px/1.65 "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace; tab-size: 4; }
+.terminal textarea::selection, #stdin::selection { background: var(--selection-bg); }
+.terminal textarea { min-height: 250px; height: clamp(220px, 42vh, 420px); padding: 14px 16px; white-space: pre; overflow: auto; }
+.terminal textarea::placeholder, #stdin::placeholder { color: var(--term-muted); }
+.terminal textarea:focus, #stdin:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+.terminal textarea::-webkit-scrollbar, #stdin::-webkit-scrollbar { width: 10px; height: 10px; }
+.terminal textarea::-webkit-scrollbar-thumb, #stdin::-webkit-scrollbar-thumb { background: var(--scroll); border: 2px solid var(--term-bg); border-radius: 999px; }
+.terminal textarea::-webkit-scrollbar-thumb:hover, #stdin::-webkit-scrollbar-thumb:hover { background: var(--scroll-hover); }
+#stdin { min-height: 70px; padding: 12px 16px; font-size: 12px; background: var(--term-bg); }
+#corsProxy { display: block; width: 100%; border: 0; outline: 0; padding: 12px 16px; background: var(--term-bg); color: var(--term-text); caret-color: var(--term-caret); font: 12px/1.5 "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+#corsProxy::placeholder { color: var(--term-muted); }
+#corsProxy::selection { background: var(--selection-bg); }
+#corsProxy:focus { box-shadow: inset 0 0 0 1px var(--accent); }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 22px 20px; }
+.footer-hint { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.footer-hint .sep { margin: 0 4px; opacity: .55; }
+kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--panel-2); color: var(--text-2); font: inherit; font-size: 10px; line-height: 1.5; }
+.footer-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border: 1px solid var(--btn-border); border-radius: 9px; background: var(--btn-bg); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s, box-shadow .15s; }
+.btn svg { width: 14px; height: 14px; flex: none; }
+.btn:hover:not(:disabled) { background: var(--btn-hover); border-color: var(--accent); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
+.btn:disabled { opacity: .42; cursor: not-allowed; }
+.btn.primary { border-color: transparent; color: #fff; background: linear-gradient(135deg, var(--accent), #4f8ef7); box-shadow: 0 7px 18px rgba(108, 92, 231, .30); }
+.btn.primary:hover:not(:disabled) { background: linear-gradient(135deg, var(--accent-2), #6aa2ff); border-color: transparent; }
+.btn.copied { border-color: var(--success); color: var(--success); }
+@media (max-width: 760px) {
+  body { padding: 16px 12px 24px; }
+  .topbar { padding: 14px 16px; gap: 10px 11px; flex-wrap: wrap; }
+  .brand-icon { width: 38px; height: 38px; border-radius: 11px; }
+  h1 { font-size: 16px; }
+  .top-actions { flex: 1 1 100%; gap: 8px; }
+  #themeToggle { margin-left: auto; }
+  .meta-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .meta-item { padding: 9px 16px; }
+  .meta-item:nth-child(2) { border-right: 0; }
+  .meta-item:nth-child(-n+2) { border-bottom: 1px solid var(--border-soft); }
+  main { padding: 14px 14px 2px; }
+  footer { padding: 14px 16px 16px; flex-direction: column; align-items: stretch; }
+  .footer-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+  .footer-actions .btn { width: 100%; padding: 8px 8px; }
+  .status { flex: 1 1 auto; min-width: 0; max-width: none; font-size: 11px; padding: 5px 9px; }
+  .title-prefix { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <header class="topbar">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1><span class="title-prefix" id="titlePrefix"></span><span id="titleText"></span></h1>
+        <p class="subtitle" id="subtitle"></p>
+      </div>
+      <div class="top-actions">
+        <span id="status" class="status status-running"><span class="dot"></span><span id="statusText"></span></span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="closeTop" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+    </header>
+    <div class="meta-bar">
+      <div class="meta-item"><span class="meta-label" id="metaLangLbl"></span><span class="meta-value" id="metaLang">—</span></div>
+      <div class="meta-item"><span class="meta-label" id="metaFileLbl"></span><span class="meta-value" id="metaFile">—</span></div>
+      <div class="meta-item"><span class="meta-label" id="metaTimeLbl"></span><span class="meta-value" id="metaTime">—</span></div>
+      <div class="meta-item"><span class="meta-label" id="metaExitLbl"></span><span class="meta-value" id="metaExit">—</span></div>
+    </div>
+    <main>
+      <section class="panel output-panel">
+        <div class="panel-head">
+          <div class="tabs" role="tablist">
+            <button class="tab active" id="outTab" data-tab="out" type="button" role="tab" aria-selected="true"><span id="outLbl"></span><span class="count" id="outCount">0</span></button>
+            <button class="tab" id="errTab" data-tab="err" type="button" role="tab" aria-selected="false"><span id="errLbl"></span><span class="count" id="errCount">0</span></button>
+          </div>
+        </div>
+        <div class="terminal" id="outPane">
+          <textarea id="out" readonly spellcheck="false" aria-labelledby="outLbl"></textarea>
+        </div>
+        <div class="terminal hidden" id="errPane">
+          <textarea id="err" readonly spellcheck="false" aria-labelledby="errLbl"></textarea>
+        </div>
+      </section>
+      <section class="panel stdin-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span id="stdinLbl"></span><span class="hint" id="stdinHint"></span></div>
+        </div>
+        <textarea id="stdin" spellcheck="false"></textarea>
+      </section>
+      <section class="panel proxy-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span id="proxyLbl"></span><span class="hint" id="proxyHint"></span></div>
+        </div>
+        <input id="corsProxy" type="text" spellcheck="false" autocomplete="off" autocapitalize="off">
+      </section>
+    </main>
+    <footer>
+      <div class="footer-hint">
+        <kbd>Ctrl</kbd><span>+</span><kbd>Enter</kbd><span id="hintRerun"></span>
+        <span class="sep">·</span>
+        <kbd>Esc</kbd><span id="hintClose"></span>
+      </div>
+      <div class="footer-actions">
+        <button id="copyOut" class="btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copyOutText"></span></button>
+        <button id="copyErr" class="btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span id="copyErrText"></span></button>
+        <button id="rerun" class="btn primary" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg><span id="rerunText"></span></button>
+        <button id="close" class="btn" type="button"><span id="closeText"></span></button>
+      </div>
+    </footer>
+  </div>
+</div>
+<script>
+(function () {
+  var INIT = ${init};
+  var L = INIT.labels;
+  var META = INIT.meta || {};
+  var api = INIT.api;
+  var payload = INIT.payload || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var activeTab = 'out';
+
+  function resolveRunUrl(proxy) {
+    var p = String(proxy == null ? '' : proxy).trim();
+    if (!p) return api;
+    if (p.indexOf('{url}') >= 0) return p.split('{url}').join(encodeURIComponent(api));
+    return p;
+  }
+  function currentProxy() {
+    return $('corsProxy').value.trim();
+  }
+
+  var titleParts = String(L.title || '').split(' ');
+  if (titleParts.length > 1) {
+    $('titlePrefix').textContent = titleParts[0] + ' ';
+    $('titleText').textContent = titleParts.slice(1).join(' ');
+  } else {
+    $('titleText').textContent = L.title || '';
+  }
+  $('outLbl').textContent = L.stdout;
+  $('errLbl').textContent = L.stderr;
+  $('stdinLbl').textContent = L.stdin;
+  $('stdinHint').textContent = L.stdinHint;
+  $('stdin').placeholder = L.stdinPlaceholder;
+  $('proxyLbl').textContent = L.proxyLabel;
+  $('proxyHint').textContent = L.proxyFieldHint;
+  $('corsProxy').placeholder = L.proxyPlaceholder;
+  $('corsProxy').value = META.corsProxy || '';
+  $('copyOutText').textContent = L.copyOut;
+  $('copyErrText').textContent = L.copyErr;
+  $('rerunText').textContent = L.rerun;
+  $('closeText').textContent = L.close;
+  $('closeTop').title = L.close;
+  $('closeTop').setAttribute('aria-label', L.close);
+  function syncThemeToggle() {
+    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    var label = isLight ? L.themeToDark : L.themeToLight;
+    var btn = $('themeToggle');
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+    btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+  }
+  $('themeToggle').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    syncThemeToggle();
+  });
+  syncThemeToggle();
+  $('hintRerun').textContent = L.rerun;
+  $('hintClose').textContent = L.close;
+  $('metaLangLbl').textContent = L.metaLanguage;
+  $('metaFileLbl').textContent = L.metaFile;
+  $('metaTimeLbl').textContent = L.metaTime;
+  $('metaExitLbl').textContent = L.metaExit;
+  $('metaLang').textContent = META.language || '—';
+  $('metaFile').textContent = META.fileName || '—';
+  $('out').placeholder = L.emptyOut;
+  $('err').placeholder = L.emptyErr;
+  var subParts = [];
+  if (META.language) subParts.push(META.language);
+  if (META.fileName) subParts.push(META.fileName);
+  $('subtitle').textContent = subParts.join(' · ') || L.title;
+
+  function lineCount(text) {
+    if (!text) return 0;
+    return String(text).replace(/\\n$/, '').split('\\n').length;
+  }
+
+  function statusText(d) {
+    d = d || {};
+    var key = d.status || 'unknown';
+    var label = key === 'error' ? L.failed : (L[key] || L.unknown);
+    var bits = [label];
+    if (typeof d.total_ms === 'number') bits.push(Math.round(d.total_ms) + ' ms');
+    if (d.exit_code !== undefined && d.exit_code !== null) bits.push('exit ' + d.exit_code);
+    if (d.stdout_truncated || d.stderr_truncated) bits.push(L.truncated);
+    return bits.join(' · ');
+  }
+
+  function statusClass(d) {
+    var key = d && d.status;
+    if (key === 'success') return 'status-success';
+    if (key === 'running') return 'status-running';
+    return 'status-error';
+  }
+
+  var tabs = document.querySelectorAll('.tab');
+  function showTab(name) {
+    activeTab = name;
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-tab') === name;
+      tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    $('outPane').classList.toggle('hidden', name !== 'out');
+    $('errPane').classList.toggle('hidden', name !== 'err');
+  }
+  for (var ti = 0; ti < tabs.length; ti++) {
+    tabs[ti].addEventListener('click', function () {
+      showTab(this.getAttribute('data-tab'));
+    });
+  }
+
+  function render(d) {
+    d = d || {};
+    var s = statusText(d);
+    var st = $('status');
+    st.className = 'status ' + statusClass(d);
+    $('statusText').textContent = s;
+    var out = d.stdout || '';
+    var err = d.stderr || '';
+    if (!err && d.error) err = String(d.error);
+    $('out').value = out;
+    $('err').value = err;
+    var outLines = lineCount(out);
+    var errLines = lineCount(err);
+    $('outCount').textContent = String(outLines);
+    $('errCount').textContent = String(errLines);
+    $('errTab').classList.toggle('has-error', errLines > 0);
+    $('metaTime').textContent = typeof d.total_ms === 'number' ? Math.round(d.total_ms) + ' ms' : '—';
+    $('metaExit').textContent = (d.exit_code !== undefined && d.exit_code !== null) ? String(d.exit_code) : '—';
+    $('copyOut').disabled = !out;
+    $('copyErr').disabled = !err;
+    var running = d.status === 'running';
+    $('rerun').disabled = running || !payload.language;
+    $('rerunText').textContent = running ? L.running : L.rerun;
+    $('rerun').title = !payload.language ? L.unsupported : '';
+    if (running) {
+      showTab('out');
+    } else if (d.status && d.status !== 'success' && err) {
+      showTab('err');
+    }
+    document.title = L.title + ' · ' + s;
+  }
+
+  window.addEventListener('message', function (e) {
+    if (!e || !e.data || e.data.type !== INIT.type) return;
+    if (e.data.payload) payload = e.data.payload;
+    render(e.data.result);
+  });
+
+  function fallbackCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+
+  function flashCopied(btn, labelEl, original) {
+    labelEl.textContent = L.copied;
+    btn.classList.add('copied');
+    if (btn.__copyTimer) clearTimeout(btn.__copyTimer);
+    btn.__copyTimer = setTimeout(function () {
+      labelEl.textContent = original;
+      btn.classList.remove('copied');
+      btn.__copyTimer = null;
+    }, 1400);
+  }
+
+  function copyText(txt, btn, labelEl, original) {
+    if (!txt) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        flashCopied(btn, labelEl, original);
+      }, function () {
+        fallbackCopy(txt);
+        flashCopied(btn, labelEl, original);
+      });
+      return;
+    }
+    fallbackCopy(txt);
+    flashCopied(btn, labelEl, original);
+  }
+
+  $('copyOut').addEventListener('click', function () {
+    copyText($('out').value, this, $('copyOutText'), L.copyOut);
+  });
+  $('copyErr').addEventListener('click', function () {
+    copyText($('err').value, this, $('copyErrText'), L.copyErr);
+  });
+
+  function syncProxyToOpener() {
+    var proxy = currentProxy();
+    try {
+      if (window.opener) window.opener.postMessage({ type: INIT.proxyType, proxy: proxy }, '*');
+    } catch (e) {}
+    return proxy;
+  }
+  $('corsProxy').addEventListener('change', syncProxyToOpener);
+
+  function doRun() {
+    if (!payload.language) return;
+    var p = {};
+    for (var k in payload) {
+      if (Object.prototype.hasOwnProperty.call(payload, k)) p[k] = payload[k];
+    }
+    var stdin = $('stdin').value;
+    if (stdin) p.stdin = stdin; else delete p.stdin;
+    $('stdin').blur();
+    var proxy = syncProxyToOpener();
+    var requestUrl = resolveRunUrl(proxy);
+    render({ status: 'running' });
+    fetch(requestUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p)
+    }).then(function (r) {
+      return r.json().then(function (j) { return { r: r, j: j }; }, function () { return { r: r, j: null }; });
+    }).then(function (x) {
+      if (!x.r.ok) {
+        var detail = x.j && (x.j.message || x.j.error);
+        render({ status: 'error', stderr: (detail || L.failed) + ' (HTTP ' + x.r.status + ')' });
+        return;
+      }
+      if (!x.j || typeof x.j.status !== 'string') {
+        render({ status: 'error', stderr: L.failed + ' (HTTP ' + x.r.status + ')' });
+        return;
+      }
+      render(x.j);
+    }).catch(function (e) {
+      var msg = String(e && e.message || e);
+      if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) msg += '\\n' + (proxy ? L.proxyHint : L.directHint);
+      render({ status: 'error', stderr: msg });
+    });
+  }
+
+  $('rerun').addEventListener('click', doRun);
+
+  function closeTab() {
+    try { window.close(); } catch (e) {}
+  }
+  $('close').addEventListener('click', closeTab);
+  $('closeTop').addEventListener('click', closeTab);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeTab(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (!$('rerun').disabled) doRun();
+    }
+  });
+
+  render(INIT.initialResult || { status: 'running' });
+  try {
+    if (window.opener) window.opener.postMessage({ type: INIT.readyType }, '*');
+  } catch (e) {}
+})();
+<\/script>
+</body>
+</html>`;
+        }
+
+        function postRunResult(win, packet) {
+            try { win.postMessage(packet, '*'); } catch (e) { }
+        }
+
+        function openRunResultTab(payload, initialResult) {
+            const url = URL.createObjectURL(new Blob([buildRunResultHtml(payload, initialResult)], { type: 'text/html;charset=utf-8' }));
+            const win = window.open(url, '_blank');
+            if (!win) {
+                URL.revokeObjectURL(url);
+                flashStatus(t('runPopupBlocked'));
+                return null;
+            }
+            runResultWindows.set(win, { ready: false, latest: null });
+            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { } }, 60000);
+            return win;
+        }
+
+        function sendRunResult(win, payload, result) {
+            if (!win) return;
+            const packet = { type: RUN_MSG_TYPE, payload: payload, result: result };
+            let state = runResultWindows.get(win);
+            if (!state) {
+                state = { ready: false, latest: null };
+                runResultWindows.set(win, state);
+            }
+            state.latest = packet;
+            if (state.ready) {
+                state.latest = null;
+                postRunResult(win, packet);
+            }
+        }
+
+        window.addEventListener('message', (e) => {
+            if (!e || !e.data) return;
+            if (e.data.type === RUN_PROXY_MSG_TYPE) {
+                if (!e.source || runResultWindows.has(e.source)) runCorsProxy = String(e.data.proxy || '').trim();
+                return;
+            }
+            if (e.data.type !== RUN_READY_MSG_TYPE) return;
+            const source = e.source;
+            const entries = source && runResultWindows.has(source)
+                ? [[source, runResultWindows.get(source)]]
+                : Array.from(runResultWindows.entries());
+            entries.forEach(([win, state]) => {
+                state.ready = true;
+                const latest = state.latest;
+                state.latest = null;
+                if (latest) postRunResult(win, latest);
+            });
+        });
+
+        function runErrorResult(msg) {
+            return { status: 'error', stdout: '', stderr: msg, error: msg };
+        }
+
+        async function runCurrentCode() {
+            const lang = RUN_LANG_BY_EDITOR[currentEditorLang];
+            if (!lang) {
+                const msg = t('runUnsupported');
+                const empty = { language: '', code: '', timeout_ms: 30000 };
+                openRunResultTab(empty, runErrorResult(msg));
+                flashStatus(msg);
+                return;
+            }
+
+            const code = getDocText();
+            const bytes = new TextEncoder().encode(code).length;
+            if (bytes > 65536) {
+                const msg = t('runTooLarge');
+                const empty = { language: lang, code: '', timeout_ms: 30000 };
+                openRunResultTab(empty, runErrorResult(msg));
+                flashStatus(msg);
+                return;
+            }
+
+            const payload = {
+                language: lang,
+                code: code,
+                network: { mode: 'internal' },
+                timeout_ms: 30000
+            };
+            const resultWindow = openRunResultTab(payload);
+            if (!resultWindow) return;
+
+            if (runBtn) runBtn.disabled = true;
+            const requestUrl = resolveRunUrl(runCorsProxy);
+            try {
+                const res = await fetch(requestUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                let data = null;
+                try { data = await res.json(); } catch (e) { data = null; }
+                if (!res.ok) {
+                    const detail = data && (data.message || data.error);
+                    throw new Error(detail ? (detail + ' (HTTP ' + res.status + ')') : ('HTTP ' + res.status));
+                }
+                if (!data || typeof data.status !== 'string') {
+                    throw new Error(t('runRequestFailed') + ' (HTTP ' + res.status + ', invalid response)');
+                }
+                sendRunResult(resultWindow, payload, data);
+                flashStatus(t(RUN_STATUS_I18N[data.status] || 'runStatusUnknown'));
+            } catch (err) {
+                const msg = err && err.message ? err.message : String(err);
+                const full = /Failed to fetch|NetworkError|Load failed/i.test(msg)
+                    ? msg + '\n' + t(runCorsProxy ? 'runProxyFailedHint' : 'runDirectHint') : msg;
+                sendRunResult(resultWindow, payload, runErrorResult(full));
+                flashStatus(t('runRequestFailed'));
+            } finally {
+                if (runBtn) runBtn.disabled = false;
+            }
+        }
+
+        if (runBtn) runBtn.addEventListener('click', runCurrentCode);
+        document.addEventListener('keydown', (e) => {
+            if (!(e.ctrlKey || e.metaKey) || e.key !== 'Enter') return;
+            if (typeof blockPickerState !== 'undefined' && blockPickerState.visible) return;
+            e.preventDefault();
+            runCurrentCode();
+        });
 
         // ==================== 快照（自动保存历史 + 一键恢复） ====================
         const SNAP_KEY = 'snapshots-v1';
@@ -13931,7 +15235,7 @@ TODO: replace this sample with your own notes.
         /**
          * 切换编辑语言。刻意不清空、不重排编辑器内容：
          * 代码原样保留，只换高亮 / 积木 / 缩进规则 / 文件扩展名。
-         * titleInput 也不动（用户自己的文件名）。
+         * titleInput 的主名保留，只把后缀换成新语言的默认后缀。
          */
         function switchEditorLang(newLang) {
             if (EDITOR_LANGS.indexOf(newLang) < 0) newLang = DEFAULT_EDITOR_LANG;
@@ -13994,8 +15298,9 @@ TODO: replace this sample with your own notes.
                 }, 300);
             }
 
-            // 4. 文件打开 / 保存的扩展名
+            // 4. 文件打开 / 保存的扩展名，以及当前文件名的后缀
             updateFileAccept();
+            updateFileNameForLang(newLang);
 
             // 5. 语言相关文案（占位符等）
             applyI18n();
