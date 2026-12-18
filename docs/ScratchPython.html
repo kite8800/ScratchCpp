@@ -883,10 +883,10 @@ if (__bootError) {
 
         .toolbar {
             background: var(--bg-toolbar);
-            padding: 8px 14px;
+            padding: 6px 10px;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 6px;
             border-bottom: 1px solid var(--border);
             flex-wrap: wrap;
             box-shadow: var(--shadow-sm);
@@ -918,16 +918,18 @@ if (__bootError) {
             background: var(--btn-bg);
             border: none;
             color: var(--btn-text);
-            padding: 6px 12px;
+            padding: 3px 9px;
             border-radius: 20px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             transition: 0.2s;
             border: 1px solid var(--btn-border);
         }
+        /* 全模式按钮也向超精简的紧凑风格看齐：图标统一 0.85rem（13.6px） */
+        .toolbar > button .icon { font-size: 0.85rem; }
 
         .toolbar > button:hover {
             background: var(--btn-bg-hover);
@@ -942,8 +944,8 @@ if (__bootError) {
         }
 
         .toolbar > button.icon-only { padding: 6px 8px; }
-        /* 语言切换按钮里的「中 / EN」小字：放 CSS 里，精简模式才能覆盖（内联样式优先级更高） */
-        #langToggleText { font-size: 0.8rem; font-weight: 600; }
+        /* 语言切换按钮里的「中 / EN」小字：放 CSS 里，三档统一用超精简的小字号 */
+        #langToggleText { font-size: 0.62rem; font-weight: 700; }
         .toolbar .spacer { flex: 1; }
         .toolbar .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
 
@@ -962,16 +964,16 @@ if (__bootError) {
             background: var(--btn-bg);
             border: 1px solid var(--btn-border);
             color: var(--btn-text);
-            padding: 6px 24px 6px 11px;
+            padding: 4px 20px 4px 9px;
             border-radius: 20px;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
             font-family: inherit;
             cursor: pointer;
             transition: 0.2s;
             /* 自绘小三角，避免原生 select 样式在不同浏览器差异太大 */
             background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>");
             background-repeat: no-repeat;
-            background-position: right 8px center;
+            background-position: right 7px center;
             background-size: 10px;
         }
         .toolbar-select:hover {
@@ -989,9 +991,9 @@ if (__bootError) {
         body.compact-toolbar .toolbar > button:not(.icon-only) {
             font-size: 0;
             gap: 0;
-            padding: 6px 9px;
+            padding: 6px 8px;
         }
-        body.compact-toolbar .toolbar > button:not(.icon-only) .icon { font-size: 1rem; }
+        body.compact-toolbar .toolbar > button:not(.icon-only) .icon { font-size: 0.85rem; }
         /* 精简 / 超精简：语言切换与主题按钮共用同一对 DOM，两档都收紧 */
         body.compact-toolbar #langToggleText,
         body.ultra-compact-toolbar #langToggleText {
@@ -1010,18 +1012,12 @@ if (__bootError) {
         body.ultra-compact-toolbar #themeToggleBtn .icon {
             font-size: 0.85rem;
         }
-        /* 帮助按钮（图标按钮）：精简档跟主题按钮同尺寸；超精简只缩图标，
-           外框高度保持不变（padding 补回来），否则会比邻按钮矮一截、看着错位 */
-        body.compact-toolbar #helpBtn {
-            padding: 6px 6px;
-        }
-        body.compact-toolbar #helpBtn .icon {
-            font-size: 0.85rem;
-        }
-        body.ultra-compact-toolbar #helpBtn {
+        /* 帮助按钮（图标按钮）：三档统一走超精简的紧凑风格（小一号图标 + 补回 padding，
+           外框高度与邻按钮一致） */
+        body #helpBtn {
             padding: 7px 6px;
         }
-        body.ultra-compact-toolbar #helpBtn .icon {
+        body #helpBtn .icon {
             font-size: 0.72rem;
         }
         /* 精简模式：下拉框缩窄，但仍保留语言文字（缩成小药丸会看不出是什么控件） */
@@ -1038,22 +1034,18 @@ if (__bootError) {
         }
         body.compact-toolbar .toolbar .divider { margin: 0 2px; }
 
-        /* 精简 / 超精简（两档共用）：编辑器头部「查找 / 替换」只留图标。
-           font-size:0 吃掉文字，图标是 1em 也会归零，必须补回 0.85rem */
+        /* 精简 / 超精简：头部按钮间距已由基础样式统一收紧（gap 2px、分隔线 2px），
+           这里只保留查找/替换只留图标的规则 */
         body.compact-toolbar #findBtn,
         body.compact-toolbar #replaceBtn {
             font-size: 0;
             gap: 0;
-            padding: 3px 5px;
+            padding: 2px 5px;
         }
         body.compact-toolbar #findBtn .icon,
         body.compact-toolbar #replaceBtn .icon {
             font-size: 0.85rem;
         }
-        /* 精简 / 超精简：头部按钮间距收紧一档（4px → 2px），分隔线左右也收，
-           让一排按钮更紧凑，把省下的宽度留给标题框 */
-        body.compact-toolbar .editor-header .header-actions { gap: 2px; }
-        body.compact-toolbar .editor-header .header-divider { margin: 0 2px; }
 
         /* ==================== 超精简模式（第三档）==================== */
         /* 第一行：logo … [语言下拉]
@@ -1165,17 +1157,17 @@ if (__bootError) {
         /* 窄屏（约 1100px）下第一行会被语言按钮挤到第二行：略收 gap 和内边距，
            大约省出 90px，让「[精简][主题][语言]」留在同一行。宽屏走原样式，视觉不变 */
         @media (max-width: 1200px) {
-            .toolbar { gap: 8px; }
-            .toolbar > button { padding: 6px 11px; }
+            .toolbar { gap: 6px; }
+            .toolbar > button { padding: 3px 8px; }
             .toolbar > button.icon-only { padding: 6px 8px; }
-            .toolbar-select { font-size: 0.8rem; padding: 6px 22px 6px 10px; }
+            .toolbar-select { font-size: 0.76rem; padding: 4px 19px 4px 8px; }
         }
         /* 1100px 一带：语言下拉框多占了约 86px，这里再压一档让第一行保持单行 */
         @media (max-width: 1140px) {
-            .toolbar { gap: 6px; }
-            .toolbar > button { padding: 6px 9px; }
+            .toolbar { gap: 5px; }
+            .toolbar > button { padding: 3px 7px; }
             .toolbar > button.icon-only { padding: 6px 7px; }
-            .toolbar-select { font-size: 0.78rem; padding: 5px 19px 5px 8px; background-position: right 6px center; }
+            .toolbar-select { font-size: 0.74rem; padding: 3px 18px 3px 8px; background-position: right 6px center; }
         }
 
         .main-container { display: flex; flex: 1; overflow: hidden; gap: 8px; padding: 8px; }
@@ -1521,14 +1513,14 @@ if (__bootError) {
 
         .editor-header {
             background: var(--bg-panel-header);
-            padding: 4px 12px;
+            padding: 4px 8px;
             font-size: 0.85rem;
             color: var(--text-weak);
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid var(--border);
-            gap: 8px;
+            gap: 4px;
             flex-wrap: wrap;      /* 编辑器很窄时按钮换到第二行，而不是被裁掉 */
             transition: background-color 0.18s ease, border-color 0.18s ease;
         }
@@ -1588,7 +1580,7 @@ if (__bootError) {
             align-items: center;
             justify-content: flex-end;
             flex-wrap: wrap;      /* 面板极窄时按钮在内部换行，保证一个都不被裁掉 */
-            gap: 4px;
+            gap: 2px;
             flex-shrink: 0;
             max-width: 100%;
         }
@@ -1598,12 +1590,12 @@ if (__bootError) {
             border: 1px solid transparent;
             color: var(--text-muted);
             cursor: pointer;
-            padding: 3px 7px;
+            padding: 2px 5px;
             border-radius: 5px;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
             transition: 0.12s;
         }
         .header-btn svg.icon { color: var(--text-secondary); }
@@ -1618,7 +1610,7 @@ if (__bootError) {
 
         /* ==================== 字号缩放（+ / − / =）==================== */
         .header-btn.icon-only-btn {
-            padding: 3px 5px;
+            padding: 2px 5px;
             flex-shrink: 0;
         }
         /* 超精简模式统一把字号与折叠操作收进菜单：只按模式判断，不再按视口宽度判断。 */
@@ -1636,14 +1628,13 @@ if (__bootError) {
             /* 320px 最窄屏：自动填入开关让位给折叠菜单，保证头部仍单行 */
             body.ultra-compact-toolbar #autoFillBtn { display: none; }
             /* 头部收紧一档：省出约 12px，320px 宽也能保持单行 */
-            body.ultra-compact-toolbar .editor-header { padding: 4px 8px; gap: 4px; }
             body.ultra-compact-toolbar .editor-header .title-area { min-width: 64px; }
         }
         .header-divider {
             width: 1px;
-            height: 16px;
+            height: 15px;
             background: var(--border);
-            margin: 0 4px;
+            margin: 0 2px;
             flex-shrink: 0;
         }
         .header-btn:disabled {
