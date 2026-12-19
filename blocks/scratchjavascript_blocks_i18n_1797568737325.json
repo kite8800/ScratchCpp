@@ -1,0 +1,2415 @@
+[
+  {
+    "id": "cat-js-module",
+    "category": "Modules",
+    "category_i18n": {
+      "zh": "模块"
+    },
+    "icon": "file-import",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-import-default",
+          "icon": "file-import",
+          "label": "import fs from \"fs\";",
+          "code": "import fs from \"fs\";",
+          "mode": "line",
+          "desc": "Import the default export of a module as fs.",
+          "desc_i18n": {
+            "zh": "导入模块的默认导出并命名为 fs。"
+          }
+        },
+        {
+          "id": "js-import-named",
+          "icon": "file-import",
+          "label": "import { readFile } from \"fs\";",
+          "code": "import { readFile } from \"fs\";",
+          "mode": "line",
+          "desc": "Import the named export readFile from a module.",
+          "desc_i18n": {
+            "zh": "从模块中导入具名导出 readFile。"
+          }
+        },
+        {
+          "id": "js-import-all",
+          "icon": "file-import",
+          "label": "import * as path from \"path\";",
+          "code": "import * as path from \"path\";",
+          "mode": "line",
+          "desc": "Import all exports of a module as the namespace path.",
+          "desc_i18n": {
+            "zh": "把模块的全部导出导入为命名空间对象 path。"
+          }
+        },
+        {
+          "id": "js-import-side",
+          "icon": "file-import",
+          "label": "import \"./setup.js\";",
+          "code": "import \"./setup.js\";",
+          "mode": "line",
+          "desc": "Execute a module for its side effects only.",
+          "desc_i18n": {
+            "zh": "仅执行模块的副作用，不导入任何绑定。"
+          }
+        },
+        {
+          "id": "js-export-const",
+          "icon": "upload",
+          "label": "export const x = 1;",
+          "code": "export const x = 1;",
+          "mode": "line",
+          "desc": "Export a constant binding from the current module.",
+          "desc_i18n": {
+            "zh": "从当前模块导出常量绑定 x。"
+          }
+        },
+        {
+          "id": "js-export-function",
+          "icon": "upload",
+          "label": "export function func() { ... }",
+          "code": "export function func() {\n    \n}",
+          "mode": "line",
+          "desc": "Export a named function from the current module.",
+          "desc_i18n": {
+            "zh": "从当前模块导出具名函数 func。"
+          }
+        },
+        {
+          "id": "js-export-default",
+          "icon": "upload",
+          "label": "export default func;",
+          "code": "export default func;",
+          "mode": "line",
+          "desc": "Export a value as the module default export.",
+          "desc_i18n": {
+            "zh": "把值作为模块的默认导出。"
+          }
+        },
+        {
+          "id": "js-export-list",
+          "icon": "upload",
+          "label": "export { a, b };",
+          "code": "export { a, b };",
+          "mode": "line",
+          "desc": "Export existing local bindings a and b.",
+          "desc_i18n": {
+            "zh": "导出已存在的局部绑定 a 和 b。"
+          }
+        },
+        {
+          "id": "js-require",
+          "icon": "file-import",
+          "label": "const fs = require(\"fs\");",
+          "code": "const fs = require(\"fs\");",
+          "mode": "line",
+          "desc": "CommonJS: load the fs module into a local constant.",
+          "desc_i18n": {
+            "zh": "CommonJS 方式：加载 fs 模块并保存到常量 fs。"
+          }
+        },
+        {
+          "id": "js-require-destructure",
+          "icon": "file-import",
+          "label": "const { readFile } = require(\"fs\");",
+          "code": "const { readFile } = require(\"fs\");",
+          "mode": "line",
+          "desc": "CommonJS: destructure named exports while requiring a module.",
+          "desc_i18n": {
+            "zh": "CommonJS 方式：解构出模块的具名导出 readFile。"
+          }
+        },
+        {
+          "id": "js-module-exports",
+          "icon": "upload",
+          "label": "module.exports = func;",
+          "code": "module.exports = func;",
+          "mode": "line",
+          "desc": "CommonJS: assign a single value as the module export.",
+          "desc_i18n": {
+            "zh": "CommonJS 方式：把单个值赋给 module.exports 作为模块导出。"
+          }
+        },
+        {
+          "id": "js-exports-prop",
+          "icon": "upload",
+          "label": "exports.name = value;",
+          "code": "exports.name = value;",
+          "mode": "line",
+          "desc": "CommonJS: attach a named property to the module exports.",
+          "desc_i18n": {
+            "zh": "CommonJS 方式：在 exports 上挂一个具名属性。"
+          }
+        },
+        {
+          "id": "js-dynamic-import",
+          "icon": "file-import",
+          "label": "const mod = await import(\"./mod.js\");",
+          "code": "const mod = await import(\"./mod.js\");",
+          "mode": "line",
+          "desc": "Dynamically import a module and await its namespace object.",
+          "desc_i18n": {
+            "zh": "动态导入模块并等待其命名空间对象。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-func",
+    "category": "Functions",
+    "category_i18n": {
+      "zh": "函数"
+    },
+    "icon": "code",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-function-empty",
+          "icon": "code",
+          "label": "function func() { ... }",
+          "code": "function func() {\n    \n}",
+          "mode": "line",
+          "desc": "Define an empty function named func.",
+          "desc_i18n": {
+            "zh": "定义一个名为 func 的空函数。"
+          }
+        },
+        {
+          "id": "js-function-add",
+          "icon": "code",
+          "label": "function add(a, b) { return a + b; }",
+          "code": "function add(a, b) {\n    return a + b;\n}",
+          "mode": "line",
+          "desc": "Define add(a, b) that returns the sum of a and b.",
+          "desc_i18n": {
+            "zh": "定义函数 add(a, b)，返回 a 与 b 的和。"
+          }
+        },
+        {
+          "id": "js-function-default",
+          "icon": "equals",
+          "label": "function func(a = 0) { ... }",
+          "code": "function func(a = 0) {\n    \n}",
+          "mode": "line",
+          "desc": "Define a function with a default parameter value.",
+          "desc_i18n": {
+            "zh": "定义带默认参数值 a = 0 的函数。"
+          }
+        },
+        {
+          "id": "js-function-rest",
+          "icon": "cubes",
+          "label": "function func(...args) { ... }",
+          "code": "function func(...args) {\n    \n}",
+          "mode": "line",
+          "desc": "Define a function that collects extra arguments into an array args.",
+          "desc_i18n": {
+            "zh": "定义函数，用剩余参数 ...args 收集多余实参。"
+          }
+        },
+        {
+          "id": "js-function-return",
+          "icon": "sign-out-alt",
+          "label": "return x;",
+          "code": "return x;",
+          "mode": "line",
+          "desc": "Return the value of x from the current function.",
+          "desc_i18n": {
+            "zh": "从当前函数返回 x 的值。"
+          }
+        },
+        {
+          "id": "js-return-void",
+          "icon": "sign-out-alt",
+          "label": "return;",
+          "code": "return;",
+          "mode": "line",
+          "desc": "Exit the current function early without a value.",
+          "desc_i18n": {
+            "zh": "立即结束当前函数，不返回值。"
+          }
+        },
+        {
+          "id": "js-arrow-block",
+          "icon": "bolt",
+          "label": "const func = () => { ... };",
+          "code": "const func = () => {\n    \n};",
+          "mode": "line",
+          "desc": "Define an arrow function assigned to a constant with a block body.",
+          "desc_i18n": {
+            "zh": "定义箭头函数并赋给常量，使用语句块作为函数体。"
+          }
+        },
+        {
+          "id": "js-arrow-expr",
+          "icon": "bolt",
+          "label": "const add = (a, b) => a + b;",
+          "code": "const add = (a, b) => a + b;",
+          "mode": "line",
+          "desc": "Define an arrow function with an expression body.",
+          "desc_i18n": {
+            "zh": "定义表达式体的箭头函数 add。"
+          }
+        },
+        {
+          "id": "js-arrow-single",
+          "icon": "forward",
+          "label": "x => x * 2",
+          "code": "x => x * 2",
+          "mode": "exp",
+          "desc": "An arrow function taking one parameter and returning x * 2.",
+          "desc_i18n": {
+            "zh": "单参数箭头函数，返回 x * 2。"
+          }
+        },
+        {
+          "id": "js-call",
+          "icon": "play",
+          "label": "func();",
+          "code": "func();",
+          "mode": "line",
+          "desc": "Call the function func with no arguments.",
+          "desc_i18n": {
+            "zh": "无参数调用函数 func。"
+          }
+        },
+        {
+          "id": "js-call-args",
+          "icon": "play",
+          "label": "func(a, b);",
+          "code": "func(a, b);",
+          "mode": "line",
+          "desc": "Call func with arguments a and b.",
+          "desc_i18n": {
+            "zh": "以参数 a、b 调用函数 func。"
+          }
+        },
+        {
+          "id": "js-iife",
+          "icon": "play",
+          "label": "(function () { ... })();",
+          "code": "(function () {\n    \n})();",
+          "mode": "line",
+          "desc": "Define and immediately invoke a function (IIFE).",
+          "desc_i18n": {
+            "zh": "定义并立即执行匿名函数（IIFE）。"
+          }
+        },
+        {
+          "id": "js-callback",
+          "icon": "forward",
+          "label": "items.forEach((item) => { ... });",
+          "code": "items.forEach((item) => {\n    \n});",
+          "mode": "line",
+          "desc": "Iterate items and run a callback for each element.",
+          "desc_i18n": {
+            "zh": "遍历 items，对每个元素执行回调。"
+          }
+        },
+        {
+          "id": "js-generator",
+          "icon": "rotate-left",
+          "label": "function* gen() { yield 1; }",
+          "code": "function* gen() {\n    yield 1;\n}",
+          "mode": "line",
+          "desc": "Define a generator function that yields values lazily.",
+          "desc_i18n": {
+            "zh": "定义生成器函数，通过 yield 惰性产出值。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-class",
+    "category": "Classes",
+    "category_i18n": {
+      "zh": "类"
+    },
+    "icon": "cubes",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-class-empty",
+          "icon": "cubes",
+          "label": "class Foo { ... }",
+          "code": "class Foo {\n    \n}",
+          "mode": "line",
+          "desc": "Define an empty class named Foo.",
+          "desc_i18n": {
+            "zh": "定义一个名为 Foo 的空类。"
+          }
+        },
+        {
+          "id": "js-class-constructor",
+          "icon": "cubes",
+          "label": "class Foo { constructor(x) { ... } }",
+          "code": "class Foo {\n    constructor(x) {\n        this.x = x;\n    }\n}",
+          "mode": "line",
+          "desc": "Define class Foo with a constructor storing x on the instance.",
+          "desc_i18n": {
+            "zh": "定义类 Foo，并在构造函数中把 x 保存到实例。"
+          }
+        },
+        {
+          "id": "js-class-method",
+          "icon": "code",
+          "label": "class Foo { method() { ... } }",
+          "code": "class Foo {\n    method() {\n        \n    }\n}",
+          "mode": "line",
+          "desc": "Define class Foo with a regular instance method.",
+          "desc_i18n": {
+            "zh": "定义类 Foo 并添加一个普通实例方法。"
+          }
+        },
+        {
+          "id": "js-class-static",
+          "icon": "bolt",
+          "label": "static method() { ... }",
+          "code": "static method() {\n    \n}",
+          "mode": "line",
+          "desc": "Define a static method called on the class itself.",
+          "desc_i18n": {
+            "zh": "定义静态方法，通过类本身调用。"
+          }
+        },
+        {
+          "id": "js-class-getter",
+          "icon": "search",
+          "label": "get value() { ... }",
+          "code": "get value() {\n    return this._value;\n}",
+          "mode": "line",
+          "desc": "Define a getter that reads the property value.",
+          "desc_i18n": {
+            "zh": "定义读取属性 value 的 getter。"
+          }
+        },
+        {
+          "id": "js-class-setter",
+          "icon": "edit-3",
+          "label": "set value(v) { ... }",
+          "code": "set value(v) {\n    this._value = v;\n}",
+          "mode": "line",
+          "desc": "Define a setter that assigns the property value.",
+          "desc_i18n": {
+            "zh": "定义写入属性 value 的 setter。"
+          }
+        },
+        {
+          "id": "js-class-extends",
+          "icon": "cubes",
+          "label": "class Foo extends Bar { ... }",
+          "code": "class Foo extends Bar {\n    constructor() {\n        super();\n    }\n}",
+          "mode": "line",
+          "desc": "Define class Foo inheriting from Bar and calling the parent constructor.",
+          "desc_i18n": {
+            "zh": "定义继承自 Bar 的类 Foo，并调用父类构造函数。"
+          }
+        },
+        {
+          "id": "js-super",
+          "icon": "arrow-up",
+          "label": "super();",
+          "code": "super();",
+          "mode": "line",
+          "desc": "Call the parent class constructor.",
+          "desc_i18n": {
+            "zh": "调用父类构造函数。"
+          }
+        },
+        {
+          "id": "js-super-method",
+          "icon": "arrow-up",
+          "label": "super.method();",
+          "code": "super.method();",
+          "mode": "line",
+          "desc": "Call the overridden method on the parent class.",
+          "desc_i18n": {
+            "zh": "调用父类上被重写的方法。"
+          }
+        },
+        {
+          "id": "js-this-prop",
+          "icon": "location-arrow",
+          "label": "this.x = x;",
+          "code": "this.x = x;",
+          "mode": "line",
+          "desc": "Assign the parameter x to the instance property this.x.",
+          "desc_i18n": {
+            "zh": "把参数 x 保存为实例属性 this.x。"
+          }
+        },
+        {
+          "id": "js-new",
+          "icon": "plus",
+          "label": "new Foo();",
+          "code": "new Foo();",
+          "mode": "exp",
+          "desc": "Create a new instance of class Foo.",
+          "desc_i18n": {
+            "zh": "创建类 Foo 的新实例。"
+          }
+        },
+        {
+          "id": "js-instanceof",
+          "icon": "balance-scale",
+          "label": "x instanceof Foo",
+          "code": "x instanceof Foo",
+          "mode": "exp",
+          "desc": "Check whether x is an instance of Foo.",
+          "desc_i18n": {
+            "zh": "判断 x 是否为 Foo 的实例。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-basic",
+    "category": "Basic / Comments",
+    "category_i18n": {
+      "zh": "基础 / 注释"
+    },
+    "icon": "comment",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-comment-line",
+          "icon": "comment",
+          "label": "// comment",
+          "code": "// ",
+          "mode": "line",
+          "desc": "Write a single-line JavaScript comment.",
+          "desc_i18n": {
+            "zh": "写一行 JavaScript 单行注释。"
+          }
+        },
+        {
+          "id": "js-comment-block",
+          "icon": "comment",
+          "label": "/* comment */",
+          "code": "/*  */",
+          "mode": "line",
+          "desc": "Write a block comment spanning multiple lines.",
+          "desc_i18n": {
+            "zh": "写一段可跨多行的块注释。"
+          }
+        },
+        {
+          "id": "js-todo",
+          "icon": "check",
+          "label": "// TODO: ...",
+          "code": "// TODO: ",
+          "mode": "line",
+          "desc": "Insert a TODO comment to mark unfinished work.",
+          "desc_i18n": {
+            "zh": "插入 TODO 注释，标记待办事项。"
+          }
+        },
+        {
+          "id": "js-use-strict",
+          "icon": "exclamation-triangle",
+          "label": "'use strict';",
+          "code": "'use strict';",
+          "mode": "line",
+          "desc": "Enable strict mode for the current script or function.",
+          "desc_i18n": {
+            "zh": "为当前脚本或函数启用严格模式。"
+          }
+        },
+        {
+          "id": "js-debugger",
+          "icon": "stop",
+          "label": "debugger;",
+          "code": "debugger;",
+          "mode": "line",
+          "desc": "Pause execution in the browser debugger when DevTools is open.",
+          "desc_i18n": {
+            "zh": "打开开发者工具时在此处断点暂停执行。"
+          }
+        },
+        {
+          "id": "js-console-log",
+          "icon": "print",
+          "label": "console.log(\"Hello\");",
+          "code": "console.log(\"Hello\");",
+          "mode": "line",
+          "desc": "Print a greeting message to the console.",
+          "desc_i18n": {
+            "zh": "向控制台输出一条问候消息。"
+          }
+        },
+        {
+          "id": "js-console-log-var",
+          "icon": "print",
+          "label": "console.log(x);",
+          "code": "console.log(x);",
+          "mode": "line",
+          "desc": "Print the value of x to the console.",
+          "desc_i18n": {
+            "zh": "向控制台输出变量 x 的值。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-var",
+    "category": "Variables",
+    "category_i18n": {
+      "zh": "变量"
+    },
+    "icon": "database",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-let-num",
+          "icon": "database",
+          "label": "let x = 10;",
+          "code": "let x = 10;",
+          "mode": "line",
+          "desc": "Declare a block-scoped variable x initialized to 10.",
+          "desc_i18n": {
+            "zh": "声明块级作用域变量 x，初始值为 10。"
+          }
+        },
+        {
+          "id": "js-const-num",
+          "icon": "equals",
+          "label": "const PI = 3.14;",
+          "code": "const PI = 3.14;",
+          "mode": "line",
+          "desc": "Declare a block-scoped constant PI with value 3.14.",
+          "desc_i18n": {
+            "zh": "声明块级常量 PI，值为 3.14。"
+          }
+        },
+        {
+          "id": "js-var-num",
+          "icon": "database",
+          "label": "var x = 0;",
+          "code": "var x = 0;",
+          "mode": "line",
+          "desc": "Declare a function-scoped variable x initialized to 0.",
+          "desc_i18n": {
+            "zh": "声明函数作用域变量 x，初始值为 0。"
+          }
+        },
+        {
+          "id": "js-let-str",
+          "icon": "quote-left",
+          "label": "let name = \"Alice\";",
+          "code": "let name = \"Alice\";",
+          "mode": "line",
+          "desc": "Declare a string variable name with value Alice.",
+          "desc_i18n": {
+            "zh": "声明字符串变量 name，值为 Alice。"
+          }
+        },
+        {
+          "id": "js-let-bool",
+          "icon": "check",
+          "label": "let flag = true;",
+          "code": "let flag = true;",
+          "mode": "line",
+          "desc": "Declare a boolean variable flag initialized to true.",
+          "desc_i18n": {
+            "zh": "声明布尔变量 flag，初始值为 true。"
+          }
+        },
+        {
+          "id": "js-let-null",
+          "icon": "circle",
+          "label": "let n = null;",
+          "code": "let n = null;",
+          "mode": "line",
+          "desc": "Declare a variable explicitly set to null.",
+          "desc_i18n": {
+            "zh": "声明一个显式赋值为 null 的变量。"
+          }
+        },
+        {
+          "id": "js-let-undefined",
+          "icon": "circle",
+          "label": "let u = undefined;",
+          "code": "let u = undefined;",
+          "mode": "line",
+          "desc": "Declare a variable with the value undefined.",
+          "desc_i18n": {
+            "zh": "声明一个值为 undefined 的变量。"
+          }
+        },
+        {
+          "id": "js-assign",
+          "icon": "equals",
+          "label": "x = 10;",
+          "code": "x = 10;",
+          "mode": "line",
+          "desc": "Assign 10 to the existing variable x.",
+          "desc_i18n": {
+            "zh": "把 10 赋给已存在的变量 x。"
+          }
+        },
+        {
+          "id": "js-assign-add",
+          "icon": "plus",
+          "label": "x += 1;",
+          "code": "x += 1;",
+          "mode": "line",
+          "desc": "Add 1 to x and store the result back in x.",
+          "desc_i18n": {
+            "zh": "把 x 加 1 后存回 x。"
+          }
+        },
+        {
+          "id": "js-assign-sub",
+          "icon": "minus",
+          "label": "x -= 1;",
+          "code": "x -= 1;",
+          "mode": "line",
+          "desc": "Subtract 1 from x and store the result back in x.",
+          "desc_i18n": {
+            "zh": "把 x 减 1 后存回 x。"
+          }
+        },
+        {
+          "id": "js-assign-mul",
+          "icon": "times",
+          "label": "x *= 2;",
+          "code": "x *= 2;",
+          "mode": "line",
+          "desc": "Multiply x by 2 and store the result back in x.",
+          "desc_i18n": {
+            "zh": "把 x 乘以 2 后存回 x。"
+          }
+        },
+        {
+          "id": "js-assign-div",
+          "icon": "divide",
+          "label": "x /= 2;",
+          "code": "x /= 2;",
+          "mode": "line",
+          "desc": "Divide x by 2 and store the result back in x.",
+          "desc_i18n": {
+            "zh": "把 x 除以 2 后存回 x。"
+          }
+        },
+        {
+          "id": "js-inc",
+          "icon": "plus",
+          "label": "x++;",
+          "code": "x++;",
+          "mode": "line",
+          "desc": "Increment x by 1.",
+          "desc_i18n": {
+            "zh": "让 x 自增 1。"
+          }
+        },
+        {
+          "id": "js-dec",
+          "icon": "minus",
+          "label": "x--;",
+          "code": "x--;",
+          "mode": "line",
+          "desc": "Decrement x by 1.",
+          "desc_i18n": {
+            "zh": "让 x 自减 1。"
+          }
+        },
+        {
+          "id": "js-destructure-obj",
+          "icon": "cubes",
+          "label": "const { a, b } = obj;",
+          "code": "const { a, b } = obj;",
+          "mode": "line",
+          "desc": "Extract properties a and b from obj into constants.",
+          "desc_i18n": {
+            "zh": "从对象 obj 中解构出属性 a、b 并声明为常量。"
+          }
+        },
+        {
+          "id": "js-destructure-arr",
+          "icon": "list",
+          "label": "const [a, b] = arr;",
+          "code": "const [a, b] = arr;",
+          "mode": "line",
+          "desc": "Extract the first two elements of arr into constants.",
+          "desc_i18n": {
+            "zh": "从数组 arr 中解构出前两个元素为常量。"
+          }
+        },
+        {
+          "id": "js-multi-decl",
+          "icon": "database",
+          "label": "let a = 1, b = 2;",
+          "code": "let a = 1, b = 2;",
+          "mode": "line",
+          "desc": "Declare and initialize two variables in one statement.",
+          "desc_i18n": {
+            "zh": "在一条语句中声明并初始化两个变量。"
+          }
+        },
+        {
+          "id": "js-typeof",
+          "icon": "search",
+          "label": "typeof x",
+          "code": "typeof x",
+          "mode": "exp",
+          "desc": "Return the type name of x as a string.",
+          "desc_i18n": {
+            "zh": "返回 x 的类型名称字符串。"
+          }
+        },
+        {
+          "id": "js-number-convert",
+          "icon": "exchange-alt",
+          "label": "Number(\"42\")",
+          "code": "Number(\"42\")",
+          "mode": "exp",
+          "desc": "Convert a value such as the string 42 to a number.",
+          "desc_i18n": {
+            "zh": "把值（如字符串 42）转换为数字。"
+          }
+        },
+        {
+          "id": "js-parseint",
+          "icon": "exchange-alt",
+          "label": "parseInt(\"42\")",
+          "code": "parseInt(\"42\")",
+          "mode": "exp",
+          "desc": "Parse a string as an integer.",
+          "desc_i18n": {
+            "zh": "把字符串解析为整数。"
+          }
+        },
+        {
+          "id": "js-parsefloat",
+          "icon": "exchange-alt",
+          "label": "parseFloat(\"3.14\")",
+          "code": "parseFloat(\"3.14\")",
+          "mode": "exp",
+          "desc": "Parse a string as a floating-point number.",
+          "desc_i18n": {
+            "zh": "把字符串解析为浮点数。"
+          }
+        },
+        {
+          "id": "js-isnan",
+          "icon": "exclamation-triangle",
+          "label": "Number.isNaN(x)",
+          "code": "Number.isNaN(x)",
+          "mode": "exp",
+          "desc": "Check whether x is the special NaN value.",
+          "desc_i18n": {
+            "zh": "判断 x 是否为特殊的 NaN 值。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-container",
+    "category": "Arrays / Objects",
+    "category_i18n": {
+      "zh": "数组 / 对象"
+    },
+    "icon": "list",
+    "collapsed": false,
+    "subgroups": {
+      "array": [
+        {
+          "id": "js-array-literal",
+          "icon": "list",
+          "label": "const arr = [1, 2, 3];",
+          "code": "const arr = [1, 2, 3];",
+          "mode": "line",
+          "desc": "Create an array containing 1, 2 and 3.",
+          "desc_i18n": {
+            "zh": "创建包含 1、2、3 的数组。"
+          }
+        },
+        {
+          "id": "js-array-push",
+          "icon": "plus",
+          "label": "arr.push(x);",
+          "code": "arr.push(x);",
+          "mode": "line",
+          "desc": "Append x to the end of arr.",
+          "desc_i18n": {
+            "zh": "把 x 追加到数组末尾。"
+          }
+        },
+        {
+          "id": "js-array-pop",
+          "icon": "minus",
+          "label": "const last = arr.pop();",
+          "code": "const last = arr.pop();",
+          "mode": "line",
+          "desc": "Remove and return the last element of arr.",
+          "desc_i18n": {
+            "zh": "移除并返回数组最后一个元素。"
+          }
+        },
+        {
+          "id": "js-array-shift",
+          "icon": "arrow-up",
+          "label": "const first = arr.shift();",
+          "code": "const first = arr.shift();",
+          "mode": "line",
+          "desc": "Remove and return the first element of arr.",
+          "desc_i18n": {
+            "zh": "移除并返回数组第一个元素。"
+          }
+        },
+        {
+          "id": "js-array-unshift",
+          "icon": "arrow-right",
+          "label": "arr.unshift(x);",
+          "code": "arr.unshift(x);",
+          "mode": "line",
+          "desc": "Insert x at the beginning of arr.",
+          "desc_i18n": {
+            "zh": "把 x 插入数组开头。"
+          }
+        },
+        {
+          "id": "js-array-length",
+          "icon": "ruler-horizontal",
+          "label": "arr.length",
+          "code": "arr.length",
+          "mode": "exp",
+          "desc": "Get the number of elements in arr.",
+          "desc_i18n": {
+            "zh": "获取数组 arr 的元素个数。"
+          }
+        },
+        {
+          "id": "js-array-map",
+          "icon": "forward",
+          "label": "const doubled = arr.map(x => x * 2);",
+          "code": "const doubled = arr.map(x => x * 2);",
+          "mode": "line",
+          "desc": "Create a new array by mapping each element with x * 2.",
+          "desc_i18n": {
+            "zh": "对每个元素执行 x * 2，返回新数组。"
+          }
+        },
+        {
+          "id": "js-array-filter",
+          "icon": "search",
+          "label": "const even = arr.filter(x => x % 2 === 0);",
+          "code": "const even = arr.filter(x => x % 2 === 0);",
+          "mode": "line",
+          "desc": "Create a new array with elements matching the predicate.",
+          "desc_i18n": {
+            "zh": "筛选满足条件的元素并返回新数组。"
+          }
+        },
+        {
+          "id": "js-array-reduce",
+          "icon": "cubes",
+          "label": "const total = arr.reduce((a, b) => a + b, 0);",
+          "code": "const total = arr.reduce((a, b) => a + b, 0);",
+          "mode": "line",
+          "desc": "Reduce arr to a single value using a reducer and initial value 0.",
+          "desc_i18n": {
+            "zh": "用归约函数把数组折叠为单个值，初始值为 0。"
+          }
+        },
+        {
+          "id": "js-array-foreach",
+          "icon": "forward",
+          "label": "arr.forEach((x, i) => { ... });",
+          "code": "arr.forEach((x, i) => {\n    \n});",
+          "mode": "line",
+          "desc": "Run a callback for each element of arr.",
+          "desc_i18n": {
+            "zh": "遍历数组，对每个元素执行回调。"
+          }
+        },
+        {
+          "id": "js-array-find",
+          "icon": "search",
+          "label": "const found = arr.find(x => x > 0);",
+          "code": "const found = arr.find(x => x > 0);",
+          "mode": "line",
+          "desc": "Return the first element satisfying the predicate.",
+          "desc_i18n": {
+            "zh": "返回第一个满足条件的元素。"
+          }
+        },
+        {
+          "id": "js-array-findindex",
+          "icon": "search",
+          "label": "const idx = arr.findIndex(x => x > 0);",
+          "code": "const idx = arr.findIndex(x => x > 0);",
+          "mode": "line",
+          "desc": "Return the index of the first element satisfying the predicate.",
+          "desc_i18n": {
+            "zh": "返回第一个满足条件的元素下标。"
+          }
+        },
+        {
+          "id": "js-array-includes",
+          "icon": "check",
+          "label": "arr.includes(x)",
+          "code": "arr.includes(x)",
+          "mode": "exp",
+          "desc": "Check whether arr contains x.",
+          "desc_i18n": {
+            "zh": "判断数组是否包含 x。"
+          }
+        },
+        {
+          "id": "js-array-indexof",
+          "icon": "search",
+          "label": "arr.indexOf(x)",
+          "code": "arr.indexOf(x)",
+          "mode": "exp",
+          "desc": "Return the index of x in arr, or -1 if absent.",
+          "desc_i18n": {
+            "zh": "返回 x 在数组中的下标，不存在返回 -1。"
+          }
+        },
+        {
+          "id": "js-array-slice",
+          "icon": "cut",
+          "label": "arr.slice(1, 3)",
+          "code": "arr.slice(1, 3)",
+          "mode": "exp",
+          "desc": "Return a shallow copy of arr from index 1 up to 3.",
+          "desc_i18n": {
+            "zh": "返回数组从下标 1 到 3（不含 3）的浅拷贝。"
+          }
+        },
+        {
+          "id": "js-array-splice",
+          "icon": "trash",
+          "label": "arr.splice(1, 1);",
+          "code": "arr.splice(1, 1);",
+          "mode": "line",
+          "desc": "Remove one element at index 1 from arr in place.",
+          "desc_i18n": {
+            "zh": "从下标 1 起原地删除 1 个元素。"
+          }
+        },
+        {
+          "id": "js-array-sort",
+          "icon": "sort",
+          "label": "arr.sort((a, b) => a - b);",
+          "code": "arr.sort((a, b) => a - b);",
+          "mode": "line",
+          "desc": "Sort arr numerically in ascending order.",
+          "desc_i18n": {
+            "zh": "按数值升序对数组原地排序。"
+          }
+        },
+        {
+          "id": "js-array-reverse",
+          "icon": "rotate-left",
+          "label": "arr.reverse();",
+          "code": "arr.reverse();",
+          "mode": "line",
+          "desc": "Reverse arr in place.",
+          "desc_i18n": {
+            "zh": "原地反转数组。"
+          }
+        },
+        {
+          "id": "js-array-join",
+          "icon": "link",
+          "label": "arr.join(\",\")",
+          "code": "arr.join(\",\")",
+          "mode": "exp",
+          "desc": "Join all elements into a string separated by commas.",
+          "desc_i18n": {
+            "zh": "用逗号把数组元素连接成字符串。"
+          }
+        },
+        {
+          "id": "js-array-concat",
+          "icon": "cubes",
+          "label": "arr.concat(other)",
+          "code": "arr.concat(other)",
+          "mode": "exp",
+          "desc": "Concatenate arr with another array into a new array.",
+          "desc_i18n": {
+            "zh": "把 arr 与另一个数组拼接成新数组。"
+          }
+        },
+        {
+          "id": "js-array-from",
+          "icon": "exchange-alt",
+          "label": "Array.from(xs)",
+          "code": "Array.from(xs)",
+          "mode": "exp",
+          "desc": "Create an array from an iterable or array-like object.",
+          "desc_i18n": {
+            "zh": "从可迭代对象或类数组对象创建数组。"
+          }
+        },
+        {
+          "id": "js-array-isarray",
+          "icon": "check",
+          "label": "Array.isArray(x)",
+          "code": "Array.isArray(x)",
+          "mode": "exp",
+          "desc": "Check whether x is an array.",
+          "desc_i18n": {
+            "zh": "判断 x 是否为数组。"
+          }
+        },
+        {
+          "id": "js-array-spread",
+          "icon": "cubes",
+          "label": "const copy = [...arr];",
+          "code": "const copy = [...arr];",
+          "mode": "line",
+          "desc": "Copy arr into a new array using spread syntax.",
+          "desc_i18n": {
+            "zh": "用展开语法复制数组得到新数组。"
+          }
+        },
+        {
+          "id": "js-array-some",
+          "icon": "check",
+          "label": "arr.some(x => x > 0)",
+          "code": "arr.some(x => x > 0)",
+          "mode": "exp",
+          "desc": "Check whether at least one element matches the predicate.",
+          "desc_i18n": {
+            "zh": "判断是否至少有一个元素满足条件。"
+          }
+        },
+        {
+          "id": "js-array-every",
+          "icon": "check",
+          "label": "arr.every(x => x > 0)",
+          "code": "arr.every(x => x > 0)",
+          "mode": "exp",
+          "desc": "Check whether every element matches the predicate.",
+          "desc_i18n": {
+            "zh": "判断是否所有元素都满足条件。"
+          }
+        }
+      ],
+      "object": [
+        {
+          "id": "js-object-literal",
+          "icon": "cubes",
+          "label": "const obj = { a: 1, b: 2 };",
+          "code": "const obj = {\n    a: 1,\n    b: 2\n};",
+          "mode": "line",
+          "desc": "Create an object with properties a and b.",
+          "desc_i18n": {
+            "zh": "创建包含属性 a、b 的对象。"
+          }
+        },
+        {
+          "id": "js-object-access",
+          "icon": "arrow-right",
+          "label": "obj.a",
+          "code": "obj.a",
+          "mode": "exp",
+          "desc": "Read the property a from obj using dot notation.",
+          "desc_i18n": {
+            "zh": "用点号读取对象 obj 的属性 a。"
+          }
+        },
+        {
+          "id": "js-object-bracket",
+          "icon": "arrow-right",
+          "label": "obj[\"a\"]",
+          "code": "obj[\"a\"]",
+          "mode": "exp",
+          "desc": "Read the property a from obj using bracket notation.",
+          "desc_i18n": {
+            "zh": "用方括号读取对象 obj 的属性 a。"
+          }
+        },
+        {
+          "id": "js-object-set",
+          "icon": "equals",
+          "label": "obj.a = 10;",
+          "code": "obj.a = 10;",
+          "mode": "line",
+          "desc": "Assign 10 to the property a of obj.",
+          "desc_i18n": {
+            "zh": "把对象 obj 的属性 a 设为 10。"
+          }
+        },
+        {
+          "id": "js-object-add",
+          "icon": "plus",
+          "label": "obj.newKey = value;",
+          "code": "obj.newKey = value;",
+          "mode": "line",
+          "desc": "Add or update a property newKey on obj.",
+          "desc_i18n": {
+            "zh": "在对象 obj 上新增或更新属性 newKey。"
+          }
+        },
+        {
+          "id": "js-object-delete",
+          "icon": "trash",
+          "label": "delete obj.a;",
+          "code": "delete obj.a;",
+          "mode": "line",
+          "desc": "Delete the property a from obj.",
+          "desc_i18n": {
+            "zh": "删除对象 obj 的属性 a。"
+          }
+        },
+        {
+          "id": "js-object-keys",
+          "icon": "list",
+          "label": "Object.keys(obj)",
+          "code": "Object.keys(obj)",
+          "mode": "exp",
+          "desc": "Return an array of the enumerable property names of obj.",
+          "desc_i18n": {
+            "zh": "返回对象 obj 的可枚举属性名数组。"
+          }
+        },
+        {
+          "id": "js-object-values",
+          "icon": "list",
+          "label": "Object.values(obj)",
+          "code": "Object.values(obj)",
+          "mode": "exp",
+          "desc": "Return an array of the enumerable property values of obj.",
+          "desc_i18n": {
+            "zh": "返回对象 obj 的可枚举属性值数组。"
+          }
+        },
+        {
+          "id": "js-object-entries",
+          "icon": "list",
+          "label": "Object.entries(obj)",
+          "code": "Object.entries(obj)",
+          "mode": "exp",
+          "desc": "Return an array of key-value pairs from obj.",
+          "desc_i18n": {
+            "zh": "返回对象 obj 的键值对数组。"
+          }
+        },
+        {
+          "id": "js-object-assign",
+          "icon": "copy",
+          "label": "Object.assign({}, obj)",
+          "code": "Object.assign({}, obj)",
+          "mode": "exp",
+          "desc": "Copy the properties of obj into a new object.",
+          "desc_i18n": {
+            "zh": "把 obj 的属性复制到一个新对象。"
+          }
+        },
+        {
+          "id": "js-object-spread",
+          "icon": "cubes",
+          "label": "const copy = { ...obj, c: 3 };",
+          "code": "const copy = { ...obj, c: 3 };",
+          "mode": "line",
+          "desc": "Copy obj with spread syntax and add property c.",
+          "desc_i18n": {
+            "zh": "用展开语法复制 obj 并添加属性 c。"
+          }
+        },
+        {
+          "id": "js-object-freeze",
+          "icon": "stop",
+          "label": "Object.freeze(obj);",
+          "code": "Object.freeze(obj);",
+          "mode": "line",
+          "desc": "Prevent any further changes to obj.",
+          "desc_i18n": {
+            "zh": "冻结对象 obj，阻止后续修改。"
+          }
+        },
+        {
+          "id": "js-object-in",
+          "icon": "search",
+          "label": "\"a\" in obj",
+          "code": "\"a\" in obj",
+          "mode": "exp",
+          "desc": "Check whether obj has the property a.",
+          "desc_i18n": {
+            "zh": "判断对象 obj 是否包含属性 a。"
+          }
+        },
+        {
+          "id": "js-optional-chain",
+          "icon": "arrow-right",
+          "label": "obj?.a?.b",
+          "code": "obj?.a?.b",
+          "mode": "exp",
+          "desc": "Safely read nested properties; stop with undefined when a link is null or undefined.",
+          "desc_i18n": {
+            "zh": "安全读取嵌套属性，遇到 null 或 undefined 时返回 undefined。"
+          }
+        },
+        {
+          "id": "js-nullish-access",
+          "icon": "arrow-right",
+          "label": "obj?.a ?? 0",
+          "code": "obj?.a ?? 0",
+          "mode": "exp",
+          "desc": "Read obj.a safely and fall back to 0 when it is null or undefined.",
+          "desc_i18n": {
+            "zh": "安全读取 obj.a，为 null 或 undefined 时回退到 0。"
+          }
+        },
+        {
+          "id": "js-object-from-entries",
+          "icon": "exchange-alt",
+          "label": "Object.fromEntries(entries)",
+          "code": "Object.fromEntries(entries)",
+          "mode": "exp",
+          "desc": "Build an object from an array of key-value pairs.",
+          "desc_i18n": {
+            "zh": "从键值对数组构造对象。"
+          }
+        }
+      ],
+      "json": [
+        {
+          "id": "js-json-stringify",
+          "icon": "exchange-alt",
+          "label": "JSON.stringify(obj)",
+          "code": "JSON.stringify(obj)",
+          "mode": "exp",
+          "desc": "Convert obj to a JSON string.",
+          "desc_i18n": {
+            "zh": "把对象 obj 转换为 JSON 字符串。"
+          }
+        },
+        {
+          "id": "js-json-parse",
+          "icon": "exchange-alt",
+          "label": "JSON.parse(str)",
+          "code": "JSON.parse(str)",
+          "mode": "exp",
+          "desc": "Parse a JSON string into a JavaScript value.",
+          "desc_i18n": {
+            "zh": "把 JSON 字符串解析为 JavaScript 值。"
+          }
+        },
+        {
+          "id": "js-json-pretty",
+          "icon": "exchange-alt",
+          "label": "JSON.stringify(obj, null, 2)",
+          "code": "JSON.stringify(obj, null, 2)",
+          "mode": "exp",
+          "desc": "Convert obj to a pretty-printed JSON string with 2-space indent.",
+          "desc_i18n": {
+            "zh": "把对象转换为缩进 2 空格的美化 JSON 字符串。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-operator",
+    "category": "Operators",
+    "category_i18n": {
+      "zh": "运算符"
+    },
+    "icon": "calculator",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-op-add",
+          "icon": "plus",
+          "label": "a + b",
+          "code": "a + b",
+          "mode": "exp",
+          "desc": "Add a and b.",
+          "desc_i18n": {
+            "zh": "求 a 与 b 的和。"
+          }
+        },
+        {
+          "id": "js-op-sub",
+          "icon": "minus",
+          "label": "a - b",
+          "code": "a - b",
+          "mode": "exp",
+          "desc": "Subtract b from a.",
+          "desc_i18n": {
+            "zh": "求 a 减 b 的差。"
+          }
+        },
+        {
+          "id": "js-op-mul",
+          "icon": "times",
+          "label": "a * b",
+          "code": "a * b",
+          "mode": "exp",
+          "desc": "Multiply a by b.",
+          "desc_i18n": {
+            "zh": "求 a 与 b 的积。"
+          }
+        },
+        {
+          "id": "js-op-div",
+          "icon": "divide",
+          "label": "a / b",
+          "code": "a / b",
+          "mode": "exp",
+          "desc": "Divide a by b.",
+          "desc_i18n": {
+            "zh": "求 a 除以 b 的商。"
+          }
+        },
+        {
+          "id": "js-op-mod",
+          "icon": "percent",
+          "label": "a % b",
+          "code": "a % b",
+          "mode": "exp",
+          "desc": "Remainder of a divided by b.",
+          "desc_i18n": {
+            "zh": "求 a 除以 b 的余数。"
+          }
+        },
+        {
+          "id": "js-op-pow",
+          "icon": "superscript",
+          "label": "a ** b",
+          "code": "a ** b",
+          "mode": "exp",
+          "desc": "Raise a to the power of b.",
+          "desc_i18n": {
+            "zh": "求 a 的 b 次幂。"
+          }
+        },
+        {
+          "id": "js-op-eq",
+          "icon": "equals",
+          "label": "a === b",
+          "code": "a === b",
+          "mode": "exp",
+          "desc": "Strict equality: true when a and b have the same value and type.",
+          "desc_i18n": {
+            "zh": "严格相等：a 与 b 值和类型都相同时为真。"
+          }
+        },
+        {
+          "id": "js-op-neq",
+          "icon": "equals",
+          "label": "a !== b",
+          "code": "a !== b",
+          "mode": "exp",
+          "desc": "Strict inequality: true when a and b differ in value or type.",
+          "desc_i18n": {
+            "zh": "严格不等：a 与 b 值或类型不同时为真。"
+          }
+        },
+        {
+          "id": "js-op-loose-eq",
+          "icon": "equals",
+          "label": "a == b",
+          "code": "a == b",
+          "mode": "exp",
+          "desc": "Loose equality with type coercion.",
+          "desc_i18n": {
+            "zh": "带类型转换的宽松相等比较。"
+          }
+        },
+        {
+          "id": "js-op-loose-neq",
+          "icon": "equals",
+          "label": "a != b",
+          "code": "a != b",
+          "mode": "exp",
+          "desc": "Loose inequality with type coercion.",
+          "desc_i18n": {
+            "zh": "带类型转换的宽松不等比较。"
+          }
+        },
+        {
+          "id": "js-op-gt",
+          "icon": "arrow-right",
+          "label": "a > b",
+          "code": "a > b",
+          "mode": "exp",
+          "desc": "True when a is greater than b.",
+          "desc_i18n": {
+            "zh": "a 大于 b 时为真。"
+          }
+        },
+        {
+          "id": "js-op-lt",
+          "icon": "arrow-down",
+          "label": "a < b",
+          "code": "a < b",
+          "mode": "exp",
+          "desc": "True when a is less than b.",
+          "desc_i18n": {
+            "zh": "a 小于 b 时为真。"
+          }
+        },
+        {
+          "id": "js-op-geq",
+          "icon": "arrow-right",
+          "label": "a >= b",
+          "code": "a >= b",
+          "mode": "exp",
+          "desc": "True when a is greater than or equal to b.",
+          "desc_i18n": {
+            "zh": "a 大于或等于 b 时为真。"
+          }
+        },
+        {
+          "id": "js-op-leq",
+          "icon": "arrow-down",
+          "label": "a <= b",
+          "code": "a <= b",
+          "mode": "exp",
+          "desc": "True when a is less than or equal to b.",
+          "desc_i18n": {
+            "zh": "a 小于或等于 b 时为真。"
+          }
+        },
+        {
+          "id": "js-op-and",
+          "icon": "code-branch",
+          "label": "a && b",
+          "code": "a && b",
+          "mode": "exp",
+          "desc": "Logical AND: true only when both a and b are truthy.",
+          "desc_i18n": {
+            "zh": "逻辑与：a 与 b 都为真时结果为真。"
+          }
+        },
+        {
+          "id": "js-op-or",
+          "icon": "code-branch",
+          "label": "a || b",
+          "code": "a || b",
+          "mode": "exp",
+          "desc": "Logical OR: true when either a or b is truthy.",
+          "desc_i18n": {
+            "zh": "逻辑或：a 或 b 任一为真时结果为真。"
+          }
+        },
+        {
+          "id": "js-op-not",
+          "icon": "exclamation-triangle",
+          "label": "!a",
+          "code": "!a",
+          "mode": "exp",
+          "desc": "Logical NOT of a.",
+          "desc_i18n": {
+            "zh": "对 a 做逻辑取反。"
+          }
+        },
+        {
+          "id": "js-op-nullish",
+          "icon": "equals",
+          "label": "a ?? b",
+          "code": "a ?? b",
+          "mode": "exp",
+          "desc": "Return a when it is not null or undefined, otherwise b.",
+          "desc_i18n": {
+            "zh": "a 不为 null 或 undefined 时返回 a，否则返回 b。"
+          }
+        },
+        {
+          "id": "js-op-ternary",
+          "icon": "code-branch",
+          "label": "cond ? a : b",
+          "code": "cond ? a : b",
+          "mode": "exp",
+          "desc": "Return a when cond is true, otherwise b.",
+          "desc_i18n": {
+            "zh": "cond 为真时返回 a，否则返回 b。"
+          }
+        },
+        {
+          "id": "js-op-bit-and",
+          "icon": "equals",
+          "label": "a & b",
+          "code": "a & b",
+          "mode": "exp",
+          "desc": "Bitwise AND of a and b.",
+          "desc_i18n": {
+            "zh": "对 a 与 b 做按位与。"
+          }
+        },
+        {
+          "id": "js-op-bit-or",
+          "icon": "equals",
+          "label": "a | b",
+          "code": "a | b",
+          "mode": "exp",
+          "desc": "Bitwise OR of a and b.",
+          "desc_i18n": {
+            "zh": "对 a 与 b 做按位或。"
+          }
+        },
+        {
+          "id": "js-op-bit-xor",
+          "icon": "equals",
+          "label": "a ^ b",
+          "code": "a ^ b",
+          "mode": "exp",
+          "desc": "Bitwise XOR of a and b.",
+          "desc_i18n": {
+            "zh": "对 a 与 b 做按位异或。"
+          }
+        },
+        {
+          "id": "js-op-bit-not",
+          "icon": "minus",
+          "label": "~a",
+          "code": "~a",
+          "mode": "exp",
+          "desc": "Bitwise NOT of a.",
+          "desc_i18n": {
+            "zh": "对 a 按位取反。"
+          }
+        },
+        {
+          "id": "js-op-shl",
+          "icon": "rotate-left",
+          "label": "a << 1",
+          "code": "a << 1",
+          "mode": "exp",
+          "desc": "Shift the bits of a left by 1 position.",
+          "desc_i18n": {
+            "zh": "把 a 的二进制位左移 1 位。"
+          }
+        },
+        {
+          "id": "js-op-shr",
+          "icon": "arrow-right",
+          "label": "a >> 1",
+          "code": "a >> 1",
+          "mode": "exp",
+          "desc": "Shift the bits of a right by 1 position with sign extension.",
+          "desc_i18n": {
+            "zh": "把 a 的二进制位右移 1 位（保留符号）。"
+          }
+        },
+        {
+          "id": "js-op-ushr",
+          "icon": "arrow-right",
+          "label": "a >>> 1",
+          "code": "a >>> 1",
+          "mode": "exp",
+          "desc": "Shift the bits of a right by 1 position with zero fill.",
+          "desc_i18n": {
+            "zh": "把 a 的二进制位无符号右移 1 位。"
+          }
+        },
+        {
+          "id": "js-op-optional",
+          "icon": "search",
+          "label": "obj?.prop",
+          "code": "obj?.prop",
+          "mode": "exp",
+          "desc": "Read obj.prop safely when obj may be null or undefined.",
+          "desc_i18n": {
+            "zh": "在 obj 可能为 null 或 undefined 时安全读取 obj.prop。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-string",
+    "category": "Strings",
+    "category_i18n": {
+      "zh": "字符串"
+    },
+    "icon": "quote-left",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-string-literal",
+          "icon": "quote-left",
+          "label": "const s = \"hello\";",
+          "code": "const s = \"hello\";",
+          "mode": "line",
+          "desc": "Create a string constant s with value hello.",
+          "desc_i18n": {
+            "zh": "创建字符串常量 s，值为 hello。"
+          }
+        },
+        {
+          "id": "js-string-template",
+          "icon": "quote-left",
+          "label": "const s = `Hello, ${name}!`;",
+          "code": "const s = `Hello, ${name}!`;",
+          "mode": "line",
+          "desc": "Create a template literal with interpolated name.",
+          "desc_i18n": {
+            "zh": "创建带插值 ${name} 的模板字符串。"
+          }
+        },
+        {
+          "id": "js-string-length",
+          "icon": "ruler-horizontal",
+          "label": "s.length",
+          "code": "s.length",
+          "mode": "exp",
+          "desc": "Get the number of characters in s.",
+          "desc_i18n": {
+            "zh": "获取字符串 s 的字符个数。"
+          }
+        },
+        {
+          "id": "js-string-upper",
+          "icon": "arrow-up",
+          "label": "s.toUpperCase()",
+          "code": "s.toUpperCase()",
+          "mode": "exp",
+          "desc": "Return s converted to uppercase.",
+          "desc_i18n": {
+            "zh": "返回 s 的大写形式。"
+          }
+        },
+        {
+          "id": "js-string-lower",
+          "icon": "arrow-down",
+          "label": "s.toLowerCase()",
+          "code": "s.toLowerCase()",
+          "mode": "exp",
+          "desc": "Return s converted to lowercase.",
+          "desc_i18n": {
+            "zh": "返回 s 的小写形式。"
+          }
+        },
+        {
+          "id": "js-string-trim",
+          "icon": "cut",
+          "label": "s.trim()",
+          "code": "s.trim()",
+          "mode": "exp",
+          "desc": "Return s with leading and trailing whitespace removed.",
+          "desc_i18n": {
+            "zh": "返回去掉首尾空白后的字符串。"
+          }
+        },
+        {
+          "id": "js-string-split",
+          "icon": "cut",
+          "label": "s.split(\",\")",
+          "code": "s.split(\",\")",
+          "mode": "exp",
+          "desc": "Split s into an array using comma as separator.",
+          "desc_i18n": {
+            "zh": "用逗号分隔 s，返回数组。"
+          }
+        },
+        {
+          "id": "js-string-replace",
+          "icon": "exchange-alt",
+          "label": "s.replace(a, b)",
+          "code": "s.replace(a, b)",
+          "mode": "exp",
+          "desc": "Replace the first occurrence of a in s with b.",
+          "desc_i18n": {
+            "zh": "把 s 中第一次出现的 a 替换为 b。"
+          }
+        },
+        {
+          "id": "js-string-replaceall",
+          "icon": "exchange-alt",
+          "label": "s.replaceAll(a, b)",
+          "code": "s.replaceAll(a, b)",
+          "mode": "exp",
+          "desc": "Replace all occurrences of a in s with b.",
+          "desc_i18n": {
+            "zh": "把 s 中所有 a 替换为 b。"
+          }
+        },
+        {
+          "id": "js-string-indexof",
+          "icon": "search",
+          "label": "s.indexOf(\"sub\")",
+          "code": "s.indexOf(\"sub\")",
+          "mode": "exp",
+          "desc": "Return the first index of sub in s, or -1 if absent.",
+          "desc_i18n": {
+            "zh": "返回子串 sub 在 s 中的首次下标，不存在返回 -1。"
+          }
+        },
+        {
+          "id": "js-string-includes",
+          "icon": "check",
+          "label": "s.includes(\"sub\")",
+          "code": "s.includes(\"sub\")",
+          "mode": "exp",
+          "desc": "Check whether s contains the substring sub.",
+          "desc_i18n": {
+            "zh": "判断 s 是否包含子串 sub。"
+          }
+        },
+        {
+          "id": "js-string-startswith",
+          "icon": "arrow-right",
+          "label": "s.startsWith(\"pre\")",
+          "code": "s.startsWith(\"pre\")",
+          "mode": "exp",
+          "desc": "Check whether s starts with the prefix pre.",
+          "desc_i18n": {
+            "zh": "判断 s 是否以 pre 开头。"
+          }
+        },
+        {
+          "id": "js-string-endswith",
+          "icon": "arrow-down",
+          "label": "s.endsWith(\"suf\")",
+          "code": "s.endsWith(\"suf\")",
+          "mode": "exp",
+          "desc": "Check whether s ends with the suffix suf.",
+          "desc_i18n": {
+            "zh": "判断 s 是否以 suf 结尾。"
+          }
+        },
+        {
+          "id": "js-string-slice",
+          "icon": "cut",
+          "label": "s.slice(0, 5)",
+          "code": "s.slice(0, 5)",
+          "mode": "exp",
+          "desc": "Return the substring from index 0 up to 5.",
+          "desc_i18n": {
+            "zh": "返回从下标 0 到 5（不含 5）的子串。"
+          }
+        },
+        {
+          "id": "js-string-substring",
+          "icon": "cut",
+          "label": "s.substring(0, 5)",
+          "code": "s.substring(0, 5)",
+          "mode": "exp",
+          "desc": "Return the substring between index 0 and 5.",
+          "desc_i18n": {
+            "zh": "返回下标 0 到 5 之间的子串。"
+          }
+        },
+        {
+          "id": "js-string-charat",
+          "icon": "search",
+          "label": "s.charAt(0)",
+          "code": "s.charAt(0)",
+          "mode": "exp",
+          "desc": "Return the character at index 0 of s.",
+          "desc_i18n": {
+            "zh": "返回 s 在位置 0 处的字符。"
+          }
+        },
+        {
+          "id": "js-string-charcodeat",
+          "icon": "hashtag",
+          "label": "s.charCodeAt(0)",
+          "code": "s.charCodeAt(0)",
+          "mode": "exp",
+          "desc": "Return the UTF-16 code unit at index 0 of s.",
+          "desc_i18n": {
+            "zh": "返回 s 在位置 0 处的 UTF-16 编码。"
+          }
+        },
+        {
+          "id": "js-string-string",
+          "icon": "exchange-alt",
+          "label": "String(x)",
+          "code": "String(x)",
+          "mode": "exp",
+          "desc": "Convert x to a string.",
+          "desc_i18n": {
+            "zh": "把 x 转换为字符串。"
+          }
+        },
+        {
+          "id": "js-string-repeat",
+          "icon": "rotate-left",
+          "label": "s.repeat(3)",
+          "code": "s.repeat(3)",
+          "mode": "exp",
+          "desc": "Return a new string with s repeated 3 times.",
+          "desc_i18n": {
+            "zh": "返回把 s 重复 3 次的新字符串。"
+          }
+        },
+        {
+          "id": "js-string-padstart",
+          "icon": "arrow-right",
+          "label": "s.padStart(5, \"0\")",
+          "code": "s.padStart(5, \"0\")",
+          "mode": "exp",
+          "desc": "Pad s at the start with 0 until length 5.",
+          "desc_i18n": {
+            "zh": "在 s 开头补 0 直到长度为 5。"
+          }
+        },
+        {
+          "id": "js-string-padend",
+          "icon": "arrow-down",
+          "label": "s.padEnd(5, \" \")",
+          "code": "s.padEnd(5, \" \")",
+          "mode": "exp",
+          "desc": "Pad s at the end with spaces until length 5.",
+          "desc_i18n": {
+            "zh": "在 s 末尾补空格直到长度为 5。"
+          }
+        },
+        {
+          "id": "js-string-match",
+          "icon": "search",
+          "label": "s.match(/re/)",
+          "code": "s.match(/re/)",
+          "mode": "exp",
+          "desc": "Match s against a regular expression and return the result.",
+          "desc_i18n": {
+            "zh": "用正则表达式匹配 s 并返回结果。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-control",
+    "category": "Control Flow",
+    "category_i18n": {
+      "zh": "控制流"
+    },
+    "icon": "code-branch",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-if",
+          "icon": "code-branch",
+          "label": "if (cond) { ... }",
+          "code": "if (cond) {\n    \n}",
+          "mode": "line",
+          "desc": "Execute the block only when cond is true.",
+          "desc_i18n": {
+            "zh": "仅当 cond 为真时执行该块。"
+          }
+        },
+        {
+          "id": "js-if-else",
+          "icon": "code-branch",
+          "label": "if (cond) { ... } else { ... }",
+          "code": "if (cond) {\n    \n} else {\n    \n}",
+          "mode": "line",
+          "desc": "Execute one of two blocks depending on cond.",
+          "desc_i18n": {
+            "zh": "根据 cond 的真假在两个块中选择其一执行。"
+          }
+        },
+        {
+          "id": "js-if-elseif",
+          "icon": "code-branch",
+          "label": "if (c1) ... else if (c2) ... else ...",
+          "code": "if (c1) {\n    \n} else if (c2) {\n    \n} else {\n    \n}",
+          "mode": "line",
+          "desc": "Choose among multiple branches by testing c1 then c2.",
+          "desc_i18n": {
+            "zh": "依次判断 c1、c2，在多个分支中选择执行。"
+          }
+        },
+        {
+          "id": "js-switch",
+          "icon": "code-branch",
+          "label": "switch (x) { case ... }",
+          "code": "switch (x) {\n    case 1:\n        \n        break;\n    default:\n        \n}",
+          "mode": "line",
+          "desc": "Multi-way branch matching x against case values.",
+          "desc_i18n": {
+            "zh": "把 x 与各 case 值比较，多路选择执行。"
+          }
+        },
+        {
+          "id": "js-case",
+          "icon": "code-branch",
+          "label": "case 1: ... break;",
+          "code": "case 1:\n    \n    break;",
+          "mode": "line",
+          "desc": "A case branch inside a switch statement.",
+          "desc_i18n": {
+            "zh": "switch 语句中的一个 case 分支。"
+          }
+        },
+        {
+          "id": "js-for",
+          "icon": "rotate-left",
+          "label": "for (let i = 0; i < n; i++) { ... }",
+          "code": "for (let i = 0; i < n; i++) {\n    \n}",
+          "mode": "line",
+          "desc": "Loop i from 0 to n-1, executing the block each iteration.",
+          "desc_i18n": {
+            "zh": "让 i 从 0 递增到 n-1，每轮执行一次该块。"
+          }
+        },
+        {
+          "id": "js-for-of",
+          "icon": "forward",
+          "label": "for (const x of arr) { ... }",
+          "code": "for (const x of arr) {\n    \n}",
+          "mode": "line",
+          "desc": "Iterate over the values of an iterable such as an array.",
+          "desc_i18n": {
+            "zh": "遍历可迭代对象（如数组）中的每个值。"
+          }
+        },
+        {
+          "id": "js-for-in",
+          "icon": "forward",
+          "label": "for (const k in obj) { ... }",
+          "code": "for (const k in obj) {\n    \n}",
+          "mode": "line",
+          "desc": "Iterate over the enumerable property names of an object.",
+          "desc_i18n": {
+            "zh": "遍历对象 obj 的可枚举属性名。"
+          }
+        },
+        {
+          "id": "js-while",
+          "icon": "rotate-left",
+          "label": "while (cond) { ... }",
+          "code": "while (cond) {\n    \n}",
+          "mode": "line",
+          "desc": "Loop while cond is true.",
+          "desc_i18n": {
+            "zh": "当 cond 为真时反复执行该块。"
+          }
+        },
+        {
+          "id": "js-do-while",
+          "icon": "rotate-left",
+          "label": "do { ... } while (cond);",
+          "code": "do {\n    \n} while (cond);",
+          "mode": "line",
+          "desc": "Execute the block once, then repeat while cond is true.",
+          "desc_i18n": {
+            "zh": "先执行一次该块，再在 cond 为真时重复执行。"
+          }
+        },
+        {
+          "id": "js-break",
+          "icon": "stop",
+          "label": "break;",
+          "code": "break;",
+          "mode": "line",
+          "desc": "Exit the innermost loop or switch early.",
+          "desc_i18n": {
+            "zh": "提前跳出最内层循环或 switch。"
+          }
+        },
+        {
+          "id": "js-continue",
+          "icon": "forward",
+          "label": "continue;",
+          "code": "continue;",
+          "mode": "line",
+          "desc": "Skip to the next iteration of the innermost loop.",
+          "desc_i18n": {
+            "zh": "跳到最内层循环的下一次迭代。"
+          }
+        },
+        {
+          "id": "js-try-catch",
+          "icon": "exclamation-triangle",
+          "label": "try { ... } catch (e) { ... }",
+          "code": "try {\n    \n} catch (e) {\n    \n}",
+          "mode": "line",
+          "desc": "Run code and handle any thrown error in catch.",
+          "desc_i18n": {
+            "zh": "运行代码并在 catch 中捕获处理抛出的错误。"
+          }
+        },
+        {
+          "id": "js-try-finally",
+          "icon": "exclamation-triangle",
+          "label": "try { ... } catch (e) { ... } finally { ... }",
+          "code": "try {\n    \n} catch (e) {\n    \n} finally {\n    \n}",
+          "mode": "line",
+          "desc": "Handle errors and run cleanup code in finally.",
+          "desc_i18n": {
+            "zh": "捕获处理错误，并在 finally 中执行收尾代码。"
+          }
+        },
+        {
+          "id": "js-throw",
+          "icon": "exclamation-triangle",
+          "label": "throw new Error(\"msg\");",
+          "code": "throw new Error(\"msg\");",
+          "mode": "line",
+          "desc": "Throw a new Error with the given message.",
+          "desc_i18n": {
+            "zh": "抛出带指定消息的新 Error 对象。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-async",
+    "category": "Async",
+    "category_i18n": {
+      "zh": "异步"
+    },
+    "icon": "bolt",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-async-function",
+          "icon": "bolt",
+          "label": "async function fetchData() { ... }",
+          "code": "async function fetchData() {\n    \n}",
+          "mode": "line",
+          "desc": "Define an async function that returns a Promise.",
+          "desc_i18n": {
+            "zh": "定义返回 Promise 的异步函数。"
+          }
+        },
+        {
+          "id": "js-await-fetch",
+          "icon": "forward",
+          "label": "const data = await fetch(url);",
+          "code": "const data = await fetch(url);",
+          "mode": "line",
+          "desc": "Await a fetch call and store the response in data.",
+          "desc_i18n": {
+            "zh": "等待 fetch 请求完成并把响应保存到 data。"
+          }
+        },
+        {
+          "id": "js-await",
+          "icon": "forward",
+          "label": "await promise;",
+          "code": "await promise;",
+          "mode": "line",
+          "desc": "Wait for a Promise to settle inside an async function.",
+          "desc_i18n": {
+            "zh": "在异步函数中等待 Promise 完成。"
+          }
+        },
+        {
+          "id": "js-promise-resolve",
+          "icon": "check",
+          "label": "Promise.resolve(x)",
+          "code": "Promise.resolve(x)",
+          "mode": "exp",
+          "desc": "Create a Promise resolved with x.",
+          "desc_i18n": {
+            "zh": "创建以 x 兑现的 Promise。"
+          }
+        },
+        {
+          "id": "js-promise-reject",
+          "icon": "x",
+          "label": "Promise.reject(err)",
+          "code": "Promise.reject(err)",
+          "mode": "exp",
+          "desc": "Create a Promise rejected with err.",
+          "desc_i18n": {
+            "zh": "创建以 err 拒绝的 Promise。"
+          }
+        },
+        {
+          "id": "js-new-promise",
+          "icon": "cubes",
+          "label": "new Promise((resolve, reject) => { ... });",
+          "code": "new Promise((resolve, reject) => {\n    \n});",
+          "mode": "line",
+          "desc": "Create a new Promise with resolve and reject callbacks.",
+          "desc_i18n": {
+            "zh": "用 resolve 与 reject 回调创建新的 Promise。"
+          }
+        },
+        {
+          "id": "js-then",
+          "icon": "forward",
+          "label": "promise.then(result => { ... });",
+          "code": "promise.then(result => {\n    \n});",
+          "mode": "line",
+          "desc": "Run a callback when the Promise fulfills.",
+          "desc_i18n": {
+            "zh": "Promise 兑现后执行回调。"
+          }
+        },
+        {
+          "id": "js-catch",
+          "icon": "exclamation-triangle",
+          "label": "promise.catch(err => { ... });",
+          "code": "promise.catch(err => {\n    \n});",
+          "mode": "line",
+          "desc": "Run a callback when the Promise rejects.",
+          "desc_i18n": {
+            "zh": "Promise 拒绝后执行回调。"
+          }
+        },
+        {
+          "id": "js-finally",
+          "icon": "check",
+          "label": "promise.finally(() => { ... });",
+          "code": "promise.finally(() => {\n    \n});",
+          "mode": "line",
+          "desc": "Run a callback regardless of whether the Promise fulfills or rejects.",
+          "desc_i18n": {
+            "zh": "无论 Promise 兑现还是拒绝都执行回调。"
+          }
+        },
+        {
+          "id": "js-promise-all",
+          "icon": "cubes",
+          "label": "Promise.all([p1, p2])",
+          "code": "Promise.all([p1, p2])",
+          "mode": "exp",
+          "desc": "Wait for all Promises and return their results as an array.",
+          "desc_i18n": {
+            "zh": "等待全部 Promise 完成并返回结果数组。"
+          }
+        },
+        {
+          "id": "js-promise-race",
+          "icon": "bolt",
+          "label": "Promise.race([p1, p2])",
+          "code": "Promise.race([p1, p2])",
+          "mode": "exp",
+          "desc": "Settle with the first Promise that fulfills or rejects.",
+          "desc_i18n": {
+            "zh": "以最先兑现或拒绝的 Promise 结果为准。"
+          }
+        },
+        {
+          "id": "js-promise-allsettled",
+          "icon": "list",
+          "label": "Promise.allSettled([p1, p2])",
+          "code": "Promise.allSettled([p1, p2])",
+          "mode": "exp",
+          "desc": "Wait for all Promises and report each outcome.",
+          "desc_i18n": {
+            "zh": "等待全部 Promise 结束并返回每个结果状态。"
+          }
+        },
+        {
+          "id": "js-settimeout",
+          "icon": "circle",
+          "label": "setTimeout(() => { ... }, 1000);",
+          "code": "setTimeout(() => {\n    \n}, 1000);",
+          "mode": "line",
+          "desc": "Run a callback once after 1000 milliseconds.",
+          "desc_i18n": {
+            "zh": "1000 毫秒后执行一次回调。"
+          }
+        },
+        {
+          "id": "js-setinterval",
+          "icon": "rotate-left",
+          "label": "setInterval(() => { ... }, 1000);",
+          "code": "setInterval(() => {\n    \n}, 1000);",
+          "mode": "line",
+          "desc": "Run a callback repeatedly every 1000 milliseconds.",
+          "desc_i18n": {
+            "zh": "每隔 1000 毫秒重复执行回调。"
+          }
+        },
+        {
+          "id": "js-cleartimeout",
+          "icon": "stop",
+          "label": "clearTimeout(id);",
+          "code": "clearTimeout(id);",
+          "mode": "line",
+          "desc": "Cancel a timer created by setTimeout.",
+          "desc_i18n": {
+            "zh": "取消由 setTimeout 创建的定时器。"
+          }
+        },
+        {
+          "id": "js-clearinterval",
+          "icon": "stop",
+          "label": "clearInterval(id);",
+          "code": "clearInterval(id);",
+          "mode": "line",
+          "desc": "Stop a timer created by setInterval.",
+          "desc_i18n": {
+            "zh": "停止由 setInterval 创建的定时器。"
+          }
+        },
+        {
+          "id": "js-microtask",
+          "icon": "forward",
+          "label": "queueMicrotask(() => { ... });",
+          "code": "queueMicrotask(() => {\n    \n});",
+          "mode": "line",
+          "desc": "Queue a callback to run after the current task finishes.",
+          "desc_i18n": {
+            "zh": "把回调排入微任务队列，在当前任务结束后执行。"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "cat-js-console",
+    "category": "Console / I/O",
+    "category_i18n": {
+      "zh": "控制台 / 输入输出"
+    },
+    "icon": "terminal",
+    "collapsed": true,
+    "subgroups": {
+      "none": [
+        {
+          "id": "js-console-error",
+          "icon": "exclamation-triangle",
+          "label": "console.error(\"Error\");",
+          "code": "console.error(\"Error\");",
+          "mode": "line",
+          "desc": "Print an error message to the console error stream.",
+          "desc_i18n": {
+            "zh": "向控制台错误流输出错误消息。"
+          }
+        },
+        {
+          "id": "js-console-warn",
+          "icon": "exclamation-triangle",
+          "label": "console.warn(\"Warning\");",
+          "code": "console.warn(\"Warning\");",
+          "mode": "line",
+          "desc": "Print a warning message to the console.",
+          "desc_i18n": {
+            "zh": "向控制台输出警告消息。"
+          }
+        },
+        {
+          "id": "js-console-info",
+          "icon": "print",
+          "label": "console.info(\"Info\");",
+          "code": "console.info(\"Info\");",
+          "mode": "line",
+          "desc": "Print an informational message to the console.",
+          "desc_i18n": {
+            "zh": "向控制台输出提示信息。"
+          }
+        },
+        {
+          "id": "js-console-table",
+          "icon": "list",
+          "label": "console.table(arr);",
+          "code": "console.table(arr);",
+          "mode": "line",
+          "desc": "Display an array or object as a table in the console.",
+          "desc_i18n": {
+            "zh": "在控制台以表格形式显示数组或对象。"
+          }
+        },
+        {
+          "id": "js-console-time",
+          "icon": "circle",
+          "label": "console.time(\"t\");",
+          "code": "console.time(\"t\");",
+          "mode": "line",
+          "desc": "Start a named timer for measuring elapsed time.",
+          "desc_i18n": {
+            "zh": "启动名为 t 的计时器用于测量耗时。"
+          }
+        },
+        {
+          "id": "js-console-timeend",
+          "icon": "circle",
+          "label": "console.timeEnd(\"t\");",
+          "code": "console.timeEnd(\"t\");",
+          "mode": "line",
+          "desc": "Stop the named timer and print the elapsed time.",
+          "desc_i18n": {
+            "zh": "停止名为 t 的计时器并输出耗时。"
+          }
+        },
+        {
+          "id": "js-stdout-write",
+          "icon": "terminal",
+          "label": "process.stdout.write(\"...\");",
+          "code": "process.stdout.write(\"...\");",
+          "mode": "line",
+          "desc": "Write a string directly to standard output without a newline.",
+          "desc_i18n": {
+            "zh": "直接向标准输出写入字符串（不自动换行）。"
+          }
+        },
+        {
+          "id": "js-stderr-write",
+          "icon": "terminal",
+          "label": "process.stderr.write(\"...\");",
+          "code": "process.stderr.write(\"...\");",
+          "mode": "line",
+          "desc": "Write a string directly to standard error without a newline.",
+          "desc_i18n": {
+            "zh": "直接向标准错误写入字符串（不自动换行）。"
+          }
+        },
+        {
+          "id": "js-process-argv",
+          "icon": "terminal",
+          "label": "process.argv",
+          "code": "process.argv",
+          "mode": "exp",
+          "desc": "The array of command-line arguments for the current process.",
+          "desc_i18n": {
+            "zh": "当前进程的命令行参数数组。"
+          }
+        },
+        {
+          "id": "js-process-argv-2",
+          "icon": "terminal",
+          "label": "process.argv[2]",
+          "code": "process.argv[2]",
+          "mode": "exp",
+          "desc": "Get the first user-supplied command-line argument.",
+          "desc_i18n": {
+            "zh": "获取第一个用户传入的命令行参数。"
+          }
+        },
+        {
+          "id": "js-process-exit",
+          "icon": "sign-out-alt",
+          "label": "process.exit(0);",
+          "code": "process.exit(0);",
+          "mode": "line",
+          "desc": "Exit the Node.js process with status code 0.",
+          "desc_i18n": {
+            "zh": "以状态码 0 退出 Node.js 进程。"
+          }
+        },
+        {
+          "id": "js-process-env",
+          "icon": "globe",
+          "label": "process.env",
+          "code": "process.env",
+          "mode": "exp",
+          "desc": "The object containing the process environment variables.",
+          "desc_i18n": {
+            "zh": "包含进程环境变量的对象。"
+          }
+        },
+        {
+          "id": "js-stdin-data",
+          "icon": "keyboard",
+          "label": "process.stdin.on(\"data\", (chunk) => { ... });",
+          "code": "process.stdin.on(\"data\", (chunk) => {\n    \n});",
+          "mode": "line",
+          "desc": "Listen for chunks of data arriving on standard input.",
+          "desc_i18n": {
+            "zh": "监听标准输入到达的数据块。"
+          }
+        }
+      ]
+    }
+  }
+]
