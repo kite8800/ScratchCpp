@@ -1,0 +1,276 @@
+[
+  {
+    "id": "cat-py-import",
+    "category": "Import",
+    "category_i18n": { "zh": "导入" },
+    "icon": "file-import",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-import", "icon": "file-import", "label": "import os", "code": "import os", "mode": "line", "desc": "Import the os module for operating-system and path helpers.", "desc_i18n": { "zh": "导入 os 模块，用于操作系统与路径相关操作。" } },
+        { "id": "py-import-sys", "icon": "terminal", "label": "import sys", "code": "import sys", "mode": "line", "desc": "Import sys for interpreter info, argv and standard streams.", "desc_i18n": { "zh": "导入 sys 模块，访问解释器信息、命令行参数和标准输入输出。" } },
+        { "id": "py-import-math", "icon": "calculator", "label": "import math", "code": "import math", "mode": "line", "desc": "Import the math module for floating-point math functions.", "desc_i18n": { "zh": "导入 math 模块，使用常用数学函数与常量。" } },
+        { "id": "py-import-random", "icon": "star", "label": "import random", "code": "import random", "mode": "line", "desc": "Import random for pseudo-random numbers and choices.", "desc_i18n": { "zh": "导入 random 模块，用于生成随机数与随机选择。" } },
+        { "id": "py-import-as", "icon": "file-import", "label": "import numpy as np", "code": "import numpy as np", "mode": "line", "desc": "Import numpy with the conventional alias np.", "desc_i18n": { "zh": "导入 numpy 并简写为 np（科学计算常用约定）。" } },
+        { "id": "py-from-import", "icon": "file-import", "label": "from os import path", "code": "from os import path", "mode": "line", "desc": "Import only the path submodule from os.", "desc_i18n": { "zh": "从 os 模块中只导入 path 子模块。" } },
+        { "id": "py-from-import-star", "icon": "file-import", "label": "from math import *", "code": "from math import *", "mode": "line", "desc": "Import all public names from math into the current namespace.", "desc_i18n": { "zh": "把 math 模块的全部公开名称导入当前命名空间。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-func",
+    "category": "Functions",
+    "category_i18n": { "zh": "函数" },
+    "icon": "code",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-def", "icon": "code", "label": "def func():", "code": "def func():\n    ", "mode": "line", "desc": "Define a function with no parameters; the cursor lands in the body.", "desc_i18n": { "zh": "定义无参数函数，光标落在函数体内。" } },
+        { "id": "py-def-args", "icon": "code", "label": "def func(a, b):", "code": "def func(a, b):\n    ", "mode": "line", "desc": "Define a function that takes positional parameters a and b.", "desc_i18n": { "zh": "定义带位置参数 a、b 的函数。" } },
+        { "id": "py-def-default", "icon": "equals", "label": "def func(a=0):", "code": "def func(a=0):\n    ", "mode": "line", "desc": "Define a function with a default parameter value.", "desc_i18n": { "zh": "定义带默认参数值的函数（a 默认为 0）。" } },
+        { "id": "py-def-args-kwargs", "icon": "cubes", "label": "def func(*args, **kwargs):", "code": "def func(*args, **kwargs):\n    ", "mode": "line", "desc": "Define a function accepting extra positional (*args) and keyword (**kwargs) arguments.", "desc_i18n": { "zh": "定义可接收任意位置参数 *args 和关键字参数 **kwargs 的函数。" } },
+        { "id": "py-def-docstring", "icon": "quote-left", "label": "def func(): \"\"\"...\"\"\"", "code": "def func():\n    \"\"\"docstring\"\"\"\n    ", "mode": "line", "desc": "Define a function with a docstring describing its purpose.", "desc_i18n": { "zh": "定义函数并附带文档字符串（docstring）说明用途。" } },
+        { "id": "py-return", "icon": "sign-out-alt", "label": "return x", "code": "return x", "mode": "line", "desc": "Return the value of x from the current function.", "desc_i18n": { "zh": "从当前函数返回表达式 x 的值。" } },
+        { "id": "py-return-none", "icon": "sign-out-alt", "label": "return", "code": "return", "mode": "line", "desc": "Return from the function early with None.", "desc_i18n": { "zh": "立即结束当前函数并返回 None。" } },
+        { "id": "py-lambda", "icon": "bolt", "label": "lambda x: x + 1", "code": "lambda x: x + 1", "mode": "exp", "desc": "Create an anonymous function that returns x + 1.", "desc_i18n": { "zh": "创建匿名函数（lambda），返回 x + 1。" } },
+        { "id": "py-type", "icon": "search", "label": "type(x)", "code": "type(x)", "mode": "exp", "desc": "Get the type object of x.", "desc_i18n": { "zh": "获取对象 x 的类型（type 对象）。" } },
+        { "id": "py-isinstance", "icon": "balance-scale", "label": "isinstance(x, int)", "code": "isinstance(x, int)", "mode": "exp", "desc": "Check whether x is an instance of int (or its subclasses).", "desc_i18n": { "zh": "判断 x 是否为 int（或其子类）的实例。" } },
+        { "id": "py-global", "icon": "globe", "label": "global x", "code": "global x", "mode": "line", "desc": "Declare that x refers to the module-level variable inside a function.", "desc_i18n": { "zh": "在函数内声明 x 引用模块级全局变量。" } },
+        { "id": "py-main-guard", "icon": "play", "label": "if __name__ == \"__main__\":", "code": "if __name__ == \"__main__\":\n    ", "mode": "line", "desc": "Run the block only when the script is executed directly, not imported.", "desc_i18n": { "zh": "仅当脚本被直接运行时执行该块，被导入时不执行。" } }
+      ],
+      "argv": [
+        { "id": "py-import-sys-argv", "icon": "terminal", "label": "import sys", "code": "import sys", "mode": "line", "desc": "Import sys to access command-line arguments.", "desc_i18n": { "zh": "导入 sys 模块，以便读取命令行参数。" } },
+        { "id": "py-argv", "icon": "terminal", "label": "sys.argv", "code": "sys.argv", "mode": "exp", "desc": "The list of command-line arguments; argv[0] is the script name.", "desc_i18n": { "zh": "命令行参数列表，其中 sys.argv[0] 是脚本名。" } },
+        { "id": "py-argv-get", "icon": "terminal", "label": "sys.argv[1]", "code": "sys.argv[1]", "mode": "exp", "desc": "Get the first command-line argument.", "desc_i18n": { "zh": "取第一个命令行参数（索引 1）。" } },
+        { "id": "py-argv-len", "icon": "terminal", "label": "len(sys.argv)", "code": "len(sys.argv)", "mode": "exp", "desc": "Count how many command-line arguments were passed (including script name).", "desc_i18n": { "zh": "统计命令行参数个数（包含脚本名）。" } },
+        { "id": "py-argv-check", "icon": "exclamation-triangle", "label": "if len(sys.argv) > 1:", "code": "if len(sys.argv) > 1:\n    ", "mode": "line", "desc": "Check that at least one command-line argument was supplied.", "desc_i18n": { "zh": "检查是否至少传入了一个命令行参数。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-class",
+    "category": "Classes",
+    "category_i18n": { "zh": "类" },
+    "icon": "cubes",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-class", "icon": "cubes", "label": "class Foo:", "code": "class Foo:\n    ", "mode": "line", "desc": "Define an empty class named Foo.", "desc_i18n": { "zh": "定义一个名为 Foo 的空类。" } },
+        { "id": "py-class-init", "icon": "cubes", "label": "class Foo: def __init__", "code": "class Foo:\n    def __init__(self):\n        ", "mode": "line", "desc": "Define class Foo with an __init__ constructor.", "desc_i18n": { "zh": "定义类 Foo 并包含 __init__ 构造方法。" } },
+        { "id": "py-class-method", "icon": "code", "label": "class Foo: def method", "code": "class Foo:\n    def method(self):\n        ", "mode": "line", "desc": "Define class Foo with a regular instance method.", "desc_i18n": { "zh": "定义类 Foo 并添加一个普通实例方法。" } },
+        { "id": "py-class-inherit", "icon": "cubes", "label": "class Foo(Bar):", "code": "class Foo(Bar):\n    def __init__(self):\n        super().__init__()\n        ", "mode": "line", "desc": "Define class Foo inheriting from Bar and call the parent constructor.", "desc_i18n": { "zh": "定义继承自 Bar 的类 Foo，并调用父类构造方法。" } },
+        { "id": "py-property", "icon": "star", "label": "@property", "code": "@property\ndef method(self):\n    ", "mode": "line", "desc": "Expose a method as a read-only property.", "desc_i18n": { "zh": "用 @property 把方法变成只读属性访问。" } },
+        { "id": "py-self", "icon": "location-arrow", "label": "self.x = x", "code": "self.x = x", "mode": "line", "desc": "Assign parameter x to the instance attribute self.x.", "desc_i18n": { "zh": "把参数 x 保存为实例属性 self.x。" } },
+        { "id": "py-super", "icon": "arrow-up", "label": "super().__init__()", "code": "super().__init__()", "mode": "line", "desc": "Call the parent class __init__ to initialize inherited state.", "desc_i18n": { "zh": "调用父类的 __init__ 以初始化继承来的状态。" } }
+      ]
+    }
+  },
+  {
+    "id": "cat-py-basic",
+    "category": "Basic / Comments",
+    "category_i18n": { "zh": "基础 / 注释" },
+    "icon": "comment",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-comment-line", "icon": "comment", "label": "# comment", "code": "# ", "mode": "line", "desc": "Insert a single-line comment.", "desc_i18n": { "zh": "插入单行注释（# 开头）。" } },
+        { "id": "py-todo", "icon": "check", "label": "# TODO: ...", "code": "# TODO: ", "mode": "line", "desc": "Insert a TODO comment to mark unfinished work.", "desc_i18n": { "zh": "插入 TODO 注释，标记待办事项。" } },
+        { "id": "py-docstring", "icon": "quote-left", "label": "\"\"\"docstring\"\"\"", "code": "\"\"\"\n    \n\"\"\"", "mode": "line", "desc": "Insert a triple-quoted docstring block.", "desc_i18n": { "zh": "插入三引号文档字符串块。" } },
+        { "id": "py-print", "icon": "print", "label": "print(\"Hello\")", "code": "print(\"Hello\")", "mode": "line", "desc": "Print text followed by a newline.", "desc_i18n": { "zh": "打印文本并换行。" } },
+        { "id": "py-print-f", "icon": "print", "label": "print(f\"{x}\")", "code": "print(f\"{x}\")", "mode": "line", "desc": "Print an f-string with the value of x interpolated.", "desc_i18n": { "zh": "用 f-string 打印变量 x 的值。" } },
+        { "id": "py-print-end", "icon": "print", "label": "print(\"...\", end=\"\")", "code": "print(\"...\", end=\"\")", "mode": "line", "desc": "Print without a trailing newline by setting end to an empty string.", "desc_i18n": { "zh": "打印后不换行（end 设为空字符串）。" } },
+        { "id": "py-input", "icon": "keyboard", "label": "input(\"prompt: \")", "code": "input(\"prompt: \")", "mode": "exp", "desc": "Read a line of text from the user with a prompt.", "desc_i18n": { "zh": "显示提示并从用户输入读取一行文本。" } },
+        { "id": "py-pass", "icon": "stop", "label": "pass", "code": "pass", "mode": "line", "desc": "Do nothing; a placeholder where a statement is required.", "desc_i18n": { "zh": "空语句，用作占位，保持语法完整。" } }
+      ],
+      "py": []
+    }
+  },
+  {
+    "id": "cat-py-var",
+    "category": "Variables",
+    "category_i18n": { "zh": "变量" },
+    "icon": "database",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-assign", "icon": "equals", "label": "x = 10", "code": "x = 10", "mode": "line", "desc": "Assign the integer 10 to variable x.", "desc_i18n": { "zh": "把整数 10 赋值给变量 x。" } },
+        { "id": "py-assign-multi", "icon": "equals", "label": "a = b = 0", "code": "a = b = 0", "mode": "line", "desc": "Assign 0 to both a and b in one statement.", "desc_i18n": { "zh": "一条语句同时把 0 赋给 a 和 b。" } },
+        { "id": "py-tuple", "icon": "list", "label": "a, b = 1, 2", "code": "a, b = 1, 2", "mode": "line", "desc": "Unpack the tuple on the right into a and b.", "desc_i18n": { "zh": "元组解包：把 1 和 2 分别赋给 a、b。" } },
+        { "id": "py-swap", "icon": "exchange-alt", "label": "x, y = y, x", "code": "x, y = y, x", "mode": "line", "desc": "Swap the values of x and y using tuple packing.", "desc_i18n": { "zh": "用元组解包交换 x 与 y 的值。" } },
+        { "id": "py-add-assign", "icon": "plus", "label": "x += 1", "code": "x += 1", "mode": "line", "desc": "Increment x by 1 in place.", "desc_i18n": { "zh": "把 x 自增 1。" } },
+        { "id": "py-sub-assign", "icon": "minus", "label": "x -= 1", "code": "x -= 1", "mode": "line", "desc": "Decrement x by 1 in place.", "desc_i18n": { "zh": "把 x 自减 1。" } },
+        { "id": "py-mul-assign", "icon": "times", "label": "x *= 2", "code": "x *= 2", "mode": "line", "desc": "Multiply x by 2 in place.", "desc_i18n": { "zh": "把 x 乘以 2 并写回。" } },
+        { "id": "py-div-assign", "icon": "divide", "label": "x /= 2", "code": "x /= 2", "mode": "line", "desc": "Divide x by 2 in place (true division).", "desc_i18n": { "zh": "把 x 除以 2 并写回（真除法）。" } },
+        { "id": "py-none", "icon": "circle", "label": "x = None", "code": "x = None", "mode": "line", "desc": "Assign the None value to x.", "desc_i18n": { "zh": "把空值 None 赋给 x。" } },
+        { "id": "py-is-none", "icon": "equals", "label": "x is None", "code": "x is None", "mode": "exp", "desc": "Check whether x is None (identity test).", "desc_i18n": { "zh": "判断 x 是否为 None（身份比较）。" } },
+        { "id": "py-type-cast", "icon": "exchange-alt", "label": "int(\"42\")", "code": "int(\"42\")", "mode": "exp", "desc": "Convert the string \"42\" to an integer.", "desc_i18n": { "zh": "把字符串 \"42\" 转换为整数。" } }
+      ]
+    }
+  },
+  {
+    "id": "cat-py-container",
+    "category": "Containers",
+    "category_i18n": { "zh": "容器" },
+    "icon": "list",
+    "collapsed": false,
+    "subgroups": {
+      "list": [
+        { "id": "py-list", "icon": "list", "label": "xs = [1, 2, 3]", "code": "xs = [1, 2, 3]", "mode": "line", "desc": "Create a list xs containing 1, 2 and 3.", "desc_i18n": { "zh": "创建列表 xs，包含元素 1、2、3。" } },
+        { "id": "py-comp-list", "icon": "bolt", "label": "ys = [x for x in xs]", "code": "ys = [x for x in xs]", "mode": "line", "desc": "Build a new list from xs with a list comprehension.", "desc_i18n": { "zh": "用列表推导式基于 xs 生成新列表。" } },
+        { "id": "py-append", "icon": "plus", "label": "xs.append(x)", "code": "xs.append(x)", "mode": "line", "desc": "Append x to the end of list xs.", "desc_i18n": { "zh": "把 x 追加到列表 xs 末尾。" } },
+        { "id": "py-pop", "icon": "minus", "label": "x = xs.pop()", "code": "x = xs.pop()", "mode": "line", "desc": "Remove and return the last element of list xs.", "desc_i18n": { "zh": "移除并返回列表 xs 的最后一个元素。" } },
+        { "id": "py-len", "icon": "ruler-horizontal", "label": "n = len(xs)", "code": "n = len(xs)", "mode": "line", "desc": "Get the number of elements in xs.", "desc_i18n": { "zh": "获取列表 xs 的元素个数。" } },
+        { "id": "py-sorted", "icon": "sort", "label": "ys = sorted(xs)", "code": "ys = sorted(xs)", "mode": "line", "desc": "Return a new sorted list without changing xs.", "desc_i18n": { "zh": "返回排序后的新列表，不修改原列表 xs。" } },
+        { "id": "py-sort", "icon": "sort", "label": "xs.sort()", "code": "xs.sort()", "mode": "line", "desc": "Sort list xs in place in ascending order.", "desc_i18n": { "zh": "就地对列表 xs 升序排序。" } },
+        { "id": "py-sort-key", "icon": "sort", "label": "xs.sort(key=len)", "code": "xs.sort(key=len)", "mode": "line", "desc": "Sort xs in place using len() as the sort key.", "desc_i18n": { "zh": "以 len() 为排序键，就地排序 xs。" } }
+      ],
+      "dict": [
+        { "id": "py-dict", "icon": "database", "label": "d = {\"k\": v}", "code": "d = {\"k\": v}", "mode": "line", "desc": "Create a dictionary with key \"k\" mapped to v.", "desc_i18n": { "zh": "创建字典 d，键 \"k\" 对应值 v。" } },
+        { "id": "py-comp-dict", "icon": "bolt", "label": "d = {k: v for k, v in items}", "code": "d = {k: v for k, v in items}", "mode": "line", "desc": "Build a dictionary from key-value pairs with a dict comprehension.", "desc_i18n": { "zh": "用字典推导式从键值对 items 构建字典。" } },
+        { "id": "py-get", "icon": "search", "label": "v = d.get(\"k\")", "code": "v = d.get(\"k\")", "mode": "line", "desc": "Read key \"k\" from dict d; returns None if missing.", "desc_i18n": { "zh": "读取字典 d 中键 \"k\" 的值，不存在返回 None。" } },
+        { "id": "py-items", "icon": "list", "label": "for k, v in d.items():", "code": "for k, v in d.items():\n    ", "mode": "line", "desc": "Loop over key-value pairs of dictionary d.", "desc_i18n": { "zh": "遍历字典 d 的键值对 (k, v)。" } },
+        { "id": "py-keys", "icon": "list", "label": "for k in d.keys():", "code": "for k in d.keys():\n    ", "mode": "line", "desc": "Loop over the keys of dictionary d.", "desc_i18n": { "zh": "遍历字典 d 的所有键。" } }
+      ],
+      "settuple": [
+        { "id": "py-set", "icon": "circle", "label": "s = {1, 2, 3}", "code": "s = {1, 2, 3}", "mode": "line", "desc": "Create a set s containing 1, 2 and 3.", "desc_i18n": { "zh": "创建集合 s，包含元素 1、2、3。" } },
+        { "id": "py-tuple-lit", "icon": "list", "label": "t = (1, 2, 3)", "code": "t = (1, 2, 3)", "mode": "line", "desc": "Create a tuple t containing 1, 2 and 3.", "desc_i18n": { "zh": "创建元组 t，包含元素 1、2、3。" } }
+      ],
+      "util": [
+        { "id": "py-range", "icon": "calculator", "label": "for i in range(n):", "code": "for i in range(n):\n    ", "mode": "line", "desc": "Loop n times with i taking values 0 to n-1.", "desc_i18n": { "zh": "循环 n 次，i 依次取 0 到 n-1。" } },
+        { "id": "py-enumerate", "icon": "calculator", "label": "for i, x in enumerate(xs):", "code": "for i, x in enumerate(xs):\n    ", "mode": "line", "desc": "Loop over xs with both index i and element x.", "desc_i18n": { "zh": "遍历 xs，同时获得下标 i 和元素 x。" } },
+        { "id": "py-zip", "icon": "exchange-alt", "label": "for x, y in zip(a, b):", "code": "for x, y in zip(a, b):\n    ", "mode": "line", "desc": "Loop over two sequences in parallel as pairs (x, y).", "desc_i18n": { "zh": "并行遍历两个序列，每次取一对 (x, y)。" } }
+      ]
+    }
+  },
+  {
+    "id": "cat-py-operator",
+    "category": "Operator",
+    "category_i18n": { "zh": "运算符" },
+    "icon": "calculator",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-op-add", "icon": "plus", "label": "a + b", "code": "a + b", "mode": "exp", "desc": "Add a and b (or concatenate sequences).", "desc_i18n": { "zh": "求 a 与 b 的和（或拼接序列）。" } },
+        { "id": "py-op-sub", "icon": "minus", "label": "a - b", "code": "a - b", "mode": "exp", "desc": "Subtract b from a.", "desc_i18n": { "zh": "求 a 减 b 的差。" } },
+        { "id": "py-op-mul", "icon": "times", "label": "a * b", "code": "a * b", "mode": "exp", "desc": "Multiply a by b (or repeat a sequence).", "desc_i18n": { "zh": "求 a 与 b 的积（或重复序列）。" } },
+        { "id": "py-op-div", "icon": "divide", "label": "a / b", "code": "a / b", "mode": "exp", "desc": "Divide a by b, always producing a float.", "desc_i18n": { "zh": "求 a 除以 b 的结果（真除法，返回浮点数）。" } },
+        { "id": "py-op-floordiv", "icon": "divide", "label": "a // b", "code": "a // b", "mode": "exp", "desc": "Floor division: divide a by b and round down.", "desc_i18n": { "zh": "整除：a 除以 b 向下取整。" } },
+        { "id": "py-op-mod", "icon": "percent", "label": "a % b", "code": "a % b", "mode": "exp", "desc": "Remainder of a divided by b.", "desc_i18n": { "zh": "求 a 除以 b 的余数。" } },
+        { "id": "py-op-pow", "icon": "superscript", "label": "a ** b", "code": "a ** b", "mode": "exp", "desc": "Raise a to the power of b.", "desc_i18n": { "zh": "求 a 的 b 次幂。" } },
+        { "id": "py-abs", "icon": "absolute", "label": "abs(x)", "code": "abs(x)", "mode": "exp", "desc": "Return the absolute value of x.", "desc_i18n": { "zh": "返回 x 的绝对值。" } },
+        { "id": "py-round", "icon": "circle", "label": "round(x, 2)", "code": "round(x, 2)", "mode": "exp", "desc": "Round x to 2 decimal places.", "desc_i18n": { "zh": "把 x 四舍五入到 2 位小数。" } },
+        { "id": "py-min", "icon": "arrow-down", "label": "min(xs)", "code": "min(xs)", "mode": "exp", "desc": "Return the smallest element of xs.", "desc_i18n": { "zh": "返回序列 xs 中的最小值。" } },
+        { "id": "py-max", "icon": "arrow-up", "label": "max(xs)", "code": "max(xs)", "mode": "exp", "desc": "Return the largest element of xs.", "desc_i18n": { "zh": "返回序列 xs 中的最大值。" } },
+        { "id": "py-sum", "icon": "plus", "label": "sum(xs)", "code": "sum(xs)", "mode": "exp", "desc": "Return the sum of all elements in xs.", "desc_i18n": { "zh": "返回序列 xs 所有元素之和。" } },
+        { "id": "py-pow", "icon": "superscript", "label": "pow(x, 2)", "code": "pow(x, 2)", "mode": "exp", "desc": "Compute x raised to the power 2 using pow().", "desc_i18n": { "zh": "用 pow() 计算 x 的 2 次幂。" } },
+        { "id": "py-divmod", "icon": "divide", "label": "divmod(a, b)", "code": "divmod(a, b)", "mode": "exp", "desc": "Return the quotient and remainder of a divided by b as a tuple.", "desc_i18n": { "zh": "同时返回 a 除以 b 的商和余数（元组）。" } }
+      ],
+      "math": [
+        { "id": "py-import-math-math", "icon": "calculator", "label": "import math", "code": "import math", "mode": "line", "desc": "Import math for sqrt, floor, pi and other math helpers.", "desc_i18n": { "zh": "导入 math 模块，使用 sqrt、floor、pi 等数学函数与常量。" } },
+        { "id": "py-math-sqrt", "icon": "square-root-alt", "label": "math.sqrt(x)", "code": "math.sqrt(x)", "mode": "exp", "desc": "Return the square root of x.", "desc_i18n": { "zh": "返回 x 的平方根。" } },
+        { "id": "py-math-floor", "icon": "arrow-down", "label": "math.floor(x)", "code": "math.floor(x)", "mode": "exp", "desc": "Round x down to the nearest integer.", "desc_i18n": { "zh": "返回不大于 x 的最大整数（向下取整）。" } },
+        { "id": "py-math-ceil", "icon": "arrow-up", "label": "math.ceil(x)", "code": "math.ceil(x)", "mode": "exp", "desc": "Round x up to the nearest integer.", "desc_i18n": { "zh": "返回不小于 x 的最小整数（向上取整）。" } },
+        { "id": "py-math-pi", "icon": "circle", "label": "math.pi", "code": "math.pi", "mode": "exp", "desc": "The mathematical constant pi (3.14159...).", "desc_i18n": { "zh": "数学常量 π（圆周率）。" } },
+        { "id": "py-math-e", "icon": "chart-line", "label": "math.e", "code": "math.e", "mode": "exp", "desc": "The mathematical constant e (2.71828...).", "desc_i18n": { "zh": "数学常量 e（自然对数的底）。" } },
+        { "id": "py-math-log", "icon": "chart-line", "label": "math.log(x)", "code": "math.log(x)", "mode": "exp", "desc": "Return the natural logarithm of x.", "desc_i18n": { "zh": "返回 x 的自然对数（以 e 为底）。" } },
+        { "id": "py-math-exp", "icon": "chart-line", "label": "math.exp(x)", "code": "math.exp(x)", "mode": "exp", "desc": "Return e raised to the power x.", "desc_i18n": { "zh": "返回 e 的 x 次幂。" } },
+        { "id": "py-math-sin", "icon": "wave-square", "label": "math.sin(x)", "code": "math.sin(x)", "mode": "exp", "desc": "Return the sine of x (in radians).", "desc_i18n": { "zh": "返回 x 的正弦值（弧度制）。" } },
+        { "id": "py-math-cos", "icon": "wave-square", "label": "math.cos(x)", "code": "math.cos(x)", "mode": "exp", "desc": "Return the cosine of x (in radians).", "desc_i18n": { "zh": "返回 x 的余弦值（弧度制）。" } },
+        { "id": "py-math-tan", "icon": "wave-square", "label": "math.tan(x)", "code": "math.tan(x)", "mode": "exp", "desc": "Return the tangent of x (in radians).", "desc_i18n": { "zh": "返回 x 的正切值（弧度制）。" } }
+      ],
+      "random": [
+        { "id": "py-import-random-op", "icon": "star", "label": "import random", "code": "import random", "mode": "line", "desc": "Import random for random numbers and sampling.", "desc_i18n": { "zh": "导入 random 模块，用于随机数与随机抽样。" } },
+        { "id": "py-random", "icon": "star", "label": "random.random()", "code": "random.random()", "mode": "exp", "desc": "Return a random float in the range [0.0, 1.0).", "desc_i18n": { "zh": "返回 [0.0, 1.0) 区间内的随机浮点数。" } },
+        { "id": "py-randint", "icon": "star", "label": "random.randint(1, 10)", "code": "random.randint(1, 10)", "mode": "exp", "desc": "Return a random integer between 1 and 10 inclusive.", "desc_i18n": { "zh": "返回 1 到 10（含两端）之间的随机整数。" } },
+        { "id": "py-choice", "icon": "star", "label": "random.choice(xs)", "code": "random.choice(xs)", "mode": "exp", "desc": "Pick one random element from sequence xs.", "desc_i18n": { "zh": "从序列 xs 中随机选取一个元素。" } },
+        { "id": "py-shuffle", "icon": "sort", "label": "random.shuffle(xs)", "code": "random.shuffle(xs)", "mode": "line", "desc": "Shuffle list xs in place randomly.", "desc_i18n": { "zh": "就地将列表 xs 随机打乱。" } }
+      ]
+    }
+  },
+  {
+    "id": "cat-py-string",
+    "category": "Strings",
+    "category_i18n": { "zh": "字符串" },
+    "icon": "font",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-str-decl", "icon": "quote-left", "label": "s = \"hello\"", "code": "s = \"hello\"", "mode": "line", "desc": "Assign the string \"hello\" to variable s.", "desc_i18n": { "zh": "把字符串 \"hello\" 赋给变量 s。" } },
+        { "id": "py-fstring", "icon": "quote-left", "label": "f\"{x}\"", "code": "f\"{x}\"", "mode": "exp", "desc": "Format an f-string with the value of x embedded.", "desc_i18n": { "zh": "构造 f-string，把 x 的值嵌入字符串。" } },
+        { "id": "py-str-format", "icon": "magic", "label": "\"{}\".format(x)", "code": "\"{}\".format(x)", "mode": "exp", "desc": "Format a string using the str.format() method.", "desc_i18n": { "zh": "用 str.format() 把 x 格式化进字符串。" } },
+        { "id": "py-str-upper", "icon": "font", "label": "s.upper()", "code": "s.upper()", "mode": "exp", "desc": "Return a copy of s with all letters uppercased.", "desc_i18n": { "zh": "返回 s 的全大写副本。" } },
+        { "id": "py-str-lower", "icon": "font", "label": "s.lower()", "code": "s.lower()", "mode": "exp", "desc": "Return a copy of s with all letters lowercased.", "desc_i18n": { "zh": "返回 s 的全小写副本。" } },
+        { "id": "py-str-strip", "icon": "cut", "label": "s.strip()", "code": "s.strip()", "mode": "exp", "desc": "Return s with leading and trailing whitespace removed.", "desc_i18n": { "zh": "去掉 s 首尾空白字符并返回。" } },
+        { "id": "py-str-split", "icon": "cut", "label": "s.split(\",\")", "code": "s.split(\",\")", "mode": "exp", "desc": "Split s by comma into a list of substrings.", "desc_i18n": { "zh": "按逗号把 s 分割成子串列表。" } },
+        { "id": "py-str-join", "icon": "link", "label": "\"sep\".join(xs)", "code": "\"sep\".join(xs)", "mode": "exp", "desc": "Join the elements of xs with \"sep\" between them.", "desc_i18n": { "zh": "用分隔符 \"sep\" 把 xs 的元素连接成字符串。" } },
+        { "id": "py-str-replace", "icon": "exchange-alt", "label": "s.replace(a, b)", "code": "s.replace(a, b)", "mode": "exp", "desc": "Replace occurrences of a with b in s.", "desc_i18n": { "zh": "把 s 中的 a 替换为 b。" } },
+        { "id": "py-str-find", "icon": "search", "label": "s.find(\"sub\")", "code": "s.find(\"sub\")", "mode": "exp", "desc": "Return the index of \"sub\" in s, or -1 if not found.", "desc_i18n": { "zh": "返回子串 \"sub\" 在 s 中的下标，找不到返回 -1。" } },
+        { "id": "py-str-count", "icon": "search", "label": "s.count(\"sub\")", "code": "s.count(\"sub\")", "mode": "exp", "desc": "Count non-overlapping occurrences of \"sub\" in s.", "desc_i18n": { "zh": "统计子串 \"sub\" 在 s 中出现的次数。" } },
+        { "id": "py-str-isdigit", "icon": "check", "label": "s.isdigit()", "code": "s.isdigit()", "mode": "exp", "desc": "Check whether s consists only of digits.", "desc_i18n": { "zh": "判断 s 是否只包含数字字符。" } },
+        { "id": "py-str-startswith", "icon": "search", "label": "s.startswith(\"pre\")", "code": "s.startswith(\"pre\")", "mode": "exp", "desc": "Check whether s starts with \"pre\".", "desc_i18n": { "zh": "判断 s 是否以 \"pre\" 开头。" } },
+        { "id": "py-str-in", "icon": "search", "label": "\"sub\" in s", "code": "\"sub\" in s", "mode": "exp", "desc": "Check whether substring \"sub\" occurs in s.", "desc_i18n": { "zh": "判断子串 \"sub\" 是否包含在 s 中。" } }
+      ]
+    }
+  },
+  {
+    "id": "cat-py-control",
+    "category": "Control Flow",
+    "category_i18n": { "zh": "控制流" },
+    "icon": "code-branch",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-if", "icon": "code-branch", "label": "if cond:", "code": "if cond:\n    ", "mode": "line", "desc": "Execute the block when cond is true.", "desc_i18n": { "zh": "当条件 cond 为真时执行该分支。" } },
+        { "id": "py-if-not", "icon": "code-branch", "label": "if not cond:", "code": "if not cond:\n    ", "mode": "line", "desc": "Execute the block when cond is false.", "desc_i18n": { "zh": "当条件 cond 为假时执行该分支。" } },
+        { "id": "py-if-else", "icon": "code-branch", "label": "if cond: ... else: ...", "code": "if cond:\n    \nelse:\n    ", "mode": "line", "desc": "Choose between two branches based on cond.", "desc_i18n": { "zh": "根据 cond 的真假在 if 与 else 两个分支中选择。" } },
+        { "id": "py-if-elif-else", "icon": "code-branch", "label": "if / elif / else", "code": "if cond:\n    \nelif cond2:\n    \nelse:\n    ", "mode": "line", "desc": "Chain multiple conditions with elif and a final else fallback.", "desc_i18n": { "zh": "用 elif 串联多个条件，并用 else 兜底。" } },
+        { "id": "py-for", "icon": "redo", "label": "for x in xs:", "code": "for x in xs:\n    ", "mode": "line", "desc": "Iterate over each element x of sequence xs.", "desc_i18n": { "zh": "依次遍历序列 xs 中的每个元素 x。" } },
+        { "id": "py-for-range", "icon": "redo", "label": "for i in range(n):", "code": "for i in range(n):\n    ", "mode": "line", "desc": "Loop n times with i from 0 to n-1.", "desc_i18n": { "zh": "循环 n 次，i 从 0 到 n-1。" } },
+        { "id": "py-for-enumerate", "icon": "redo", "label": "for i, x in enumerate(xs):", "code": "for i, x in enumerate(xs):\n    ", "mode": "line", "desc": "Loop over xs with both index i and element x.", "desc_i18n": { "zh": "遍历 xs，同时获得下标 i 和元素 x。" } },
+        { "id": "py-while", "icon": "redo", "label": "while cond:", "code": "while cond:\n    ", "mode": "line", "desc": "Repeat the block while cond remains true.", "desc_i18n": { "zh": "当 cond 为真时重复执行循环体。" } },
+        { "id": "py-break", "icon": "stop", "label": "break", "code": "break", "mode": "line", "desc": "Exit the innermost loop immediately.", "desc_i18n": { "zh": "立即跳出当前最内层循环。" } },
+        { "id": "py-continue", "icon": "forward", "label": "continue", "code": "continue", "mode": "line", "desc": "Skip to the next iteration of the loop.", "desc_i18n": { "zh": "跳过本次循环，进入下一次迭代。" } },
+        { "id": "py-try", "icon": "exclamation-triangle", "label": "try / except", "code": "try:\n    \nexcept Exception as e:\n    ", "mode": "line", "desc": "Run code and catch any Exception as e.", "desc_i18n": { "zh": "运行可能出错的代码，捕获 Exception 并绑定到 e。" } },
+        { "id": "py-try-finally", "icon": "exclamation-triangle", "label": "try / except / finally", "code": "try:\n    \nexcept Exception as e:\n    \nfinally:\n    ", "mode": "line", "desc": "Catch exceptions and always run the finally cleanup block.", "desc_i18n": { "zh": "捕获异常，并保证 finally 清理块始终执行。" } },
+        { "id": "py-assert", "icon": "check", "label": "assert cond, \"msg\"", "code": "assert cond, \"msg\"", "mode": "line", "desc": "Raise AssertionError with a message if cond is false.", "desc_i18n": { "zh": "若 cond 为假则抛出带消息的 AssertionError。" } },
+        { "id": "py-raise", "icon": "exclamation-triangle", "label": "raise ValueError(\"msg\")", "code": "raise ValueError(\"msg\")", "mode": "line", "desc": "Raise a ValueError with the given message.", "desc_i18n": { "zh": "抛出带指定消息的 ValueError 异常。" } },
+        { "id": "py-with", "icon": "code-branch", "label": "with expr as x:", "code": "with expr as x:\n    ", "mode": "line", "desc": "Use a context manager for expr and bind it to x.", "desc_i18n": { "zh": "用 with 管理上下文资源 expr 并绑定到 x。" } }
+      ]
+    }
+  },
+  {
+    "id": "cat-py-io",
+    "category": "I/O / Files",
+    "category_i18n": { "zh": "文件" },
+    "icon": "folder-open",
+    "collapsed": false,
+    "subgroups": {
+      "none": [
+        { "id": "py-import-sys-io", "icon": "terminal", "label": "import sys", "code": "import sys", "mode": "line", "desc": "Import sys to access standard input/output streams.", "desc_i18n": { "zh": "导入 sys 模块，访问标准输入输出流。" } },
+        { "id": "py-import-os-io", "icon": "file-import", "label": "import os", "code": "import os", "mode": "line", "desc": "Import os for file-system and path operations.", "desc_i18n": { "zh": "导入 os 模块，用于文件系统与路径操作。" } },
+        { "id": "py-path-exists", "icon": "search", "label": "os.path.exists(\"file.txt\")", "code": "os.path.exists(\"file.txt\")", "mode": "exp", "desc": "Check whether the given file path exists.", "desc_i18n": { "zh": "判断指定路径的文件是否存在。" } },
+        { "id": "py-open-read", "icon": "folder-open", "label": "open(\"file.txt\", \"r\")", "code": "open(\"file.txt\", \"r\")", "mode": "exp", "desc": "Open a file for reading and return a file object.", "desc_i18n": { "zh": "以只读模式打开文件并返回文件对象。" } },
+        { "id": "py-open-write", "icon": "save", "label": "open(\"file.txt\", \"w\")", "code": "open(\"file.txt\", \"w\")", "mode": "exp", "desc": "Open a file for writing (truncates existing content).", "desc_i18n": { "zh": "以写入模式打开文件（会清空原内容）。" } },
+        { "id": "py-with-open", "icon": "folder-open", "label": "with open(\"file.txt\") as f:", "code": "with open(\"file.txt\") as f:\n    ", "mode": "line", "desc": "Open a file with a context manager that closes it automatically.", "desc_i18n": { "zh": "用 with 打开文件，离开代码块时自动关闭。" } },
+        { "id": "py-read", "icon": "file-import", "label": "f.read()", "code": "f.read()", "mode": "exp", "desc": "Read the entire remaining contents of file f as a string.", "desc_i18n": { "zh": "读取文件 f 的全部剩余内容为字符串。" } },
+        { "id": "py-write", "icon": "print", "label": "f.write(\"...\")", "code": "f.write(\"...\")", "mode": "line", "desc": "Write a string to file f.", "desc_i18n": { "zh": "向文件 f 写入字符串。" } }
+      ],
+      "stdio": [
+        { "id": "py-stdout", "icon": "terminal", "label": "sys.stdout", "code": "sys.stdout", "mode": "exp", "desc": "The standard output stream object.", "desc_i18n": { "zh": "标准输出流对象 sys.stdout。" } },
+        { "id": "py-stderr", "icon": "exclamation-triangle", "label": "sys.stderr", "code": "sys.stderr", "mode": "exp", "desc": "The standard error stream object.", "desc_i18n": { "zh": "标准错误流对象 sys.stderr。" } },
+        { "id": "py-stdout-write", "icon": "terminal", "label": "sys.stdout.write(\"...\")", "code": "sys.stdout.write(\"...\")", "mode": "line", "desc": "Write a string to standard output without adding a newline.", "desc_i18n": { "zh": "向标准输出写入字符串（不自动换行）。" } },
+        { "id": "py-stdout-flush", "icon": "terminal", "label": "sys.stdout.flush()", "code": "sys.stdout.flush()", "mode": "line", "desc": "Force buffered standard output to be written immediately.", "desc_i18n": { "zh": "立即刷新标准输出缓冲区。" } },
+        { "id": "py-stderr-write", "icon": "exclamation-triangle", "label": "sys.stderr.write(\"...\")", "code": "sys.stderr.write(\"...\")", "mode": "line", "desc": "Write a string to standard error.", "desc_i18n": { "zh": "向标准错误流写入字符串。" } },
+        { "id": "py-print-stderr", "icon": "print", "label": "print(\"...\", file=sys.stderr)", "code": "print(\"...\", file=sys.stderr)", "mode": "line", "desc": "Print a message to standard error instead of stdout.", "desc_i18n": { "zh": "把消息打印到标准错误而不是标准输出。" } },
+        { "id": "py-redirect-stdout", "icon": "arrow-right", "label": "sys.stdout = open(\"out.txt\", \"w\")", "code": "sys.stdout = open(\"out.txt\", \"w\")", "mode": "line", "desc": "Redirect standard output to a file.", "desc_i18n": { "zh": "把标准输出重定向到文件。" } },
+        { "id": "py-redirect-stderr", "icon": "arrow-right", "label": "sys.stderr = open(\"err.txt\", \"w\")", "code": "sys.stderr = open(\"err.txt\", \"w\")", "mode": "line", "desc": "Redirect standard error to a file.", "desc_i18n": { "zh": "把标准错误重定向到文件。" } },
+        { "id": "py-redirect-restore", "icon": "rotate-left", "label": "sys.stdout = sys.__stdout__", "code": "sys.stdout = sys.__stdout__", "mode": "line", "desc": "Restore sys.stdout to the original console stream.", "desc_i18n": { "zh": "把标准输出恢复为原始控制台流。" } },
+        { "id": "py-redirect-stderr-restore", "icon": "rotate-left", "label": "sys.stderr = sys.__stderr__", "code": "sys.stderr = sys.__stderr__", "mode": "line", "desc": "Restore sys.stderr to the original console stream.", "desc_i18n": { "zh": "把标准错误恢复为原始控制台流。" } },
+        { "id": "py-stdin-read", "icon": "keyboard", "label": "sys.stdin.read()", "code": "sys.stdin.read()", "mode": "exp", "desc": "Read all input from standard input as one string.", "desc_i18n": { "zh": "从标准输入读取全部内容为一个字符串。" } },
+        { "id": "py-stdin-readline", "icon": "keyboard", "label": "sys.stdin.readline()", "code": "sys.stdin.readline()", "mode": "exp", "desc": "Read one line from standard input.", "desc_i18n": { "zh": "从标准输入读取一行。" } }
+      ]
+    }
+  }
+]

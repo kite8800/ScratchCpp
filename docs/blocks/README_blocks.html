@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scratch 积木库说明（README_blocks）</title>
+<script>
+(function () {
+    try {
+        var t = localStorage.getItem('blocks-theme');
+        if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+    }
+})();
+</script>
+<style>
+:root {
+    --bg: #f4f6fb;
+    --bg-soft: #edf1f8;
+    --surface: #ffffff;
+    --surface-2: #f8f9fd;
+    --text: #172033;
+    --text-2: #46536b;
+    --muted: #76829a;
+    --border: #e1e6f0;
+    --border-strong: #cbd3e3;
+    --accent: #4f46e5;
+    --accent-2: #6366f1;
+    --accent-soft: #eef0ff;
+    --accent-text: #3730a3;
+    --on-accent: #ffffff;
+    --code-bg: #0f172a;
+    --code-text: #e6edf7;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+    --topbar-h: 60px;
+    --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+html[data-theme="dark"] {
+    --bg: #0b1019;
+    --bg-soft: #0f1623;
+    --surface: #131b2b;
+    --surface-2: #182133;
+    --text: #e8eef9;
+    --text-2: #b8c4d9;
+    --muted: #8492aa;
+    --border: #243149;
+    --border-strong: #33425f;
+    --accent: #818cf8;
+    --accent-2: #a5b4fc;
+    --accent-soft: #1e2746;
+    --accent-text: #c7d2fe;
+    --on-accent: #0b1019;
+    --code-bg: #080d17;
+    --code-text: #e6edf7;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 12px 32px rgba(0, 0, 0, .35);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html[data-theme="dark"] { color-scheme: dark; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--topbar-h);
+    background: rgba(255, 255, 255, .86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+}
+html[data-theme="dark"] .topbar { background: rgba(11, 16, 25, .86); }
+.topbar-inner {
+    max-width: 1120px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+    min-width: 0;
+}
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, .35);
+    flex: none;
+}
+.brand-mark .icon { width: 19px; height: 19px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brand-text strong {
+    font-size: 14px;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.brand-text small {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+.top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    font: inherit;
+    font-size: 12.5px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color .15s, color .15s;
+}
+.ghost-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+.icon-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: border-color .15s, color .15s;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+#themeToggle .icon-moon { display: none; }
+html[data-theme="dark"] #themeToggle .icon-sun { display: none; }
+html[data-theme="dark"] #themeToggle .icon-moon { display: block; }
+
+/* ---------- document ---------- */
+.page {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 24px 96px;
+}
+.doc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 44px 52px 36px;
+    min-width: 0;
+}
+.doc > :first-child { margin-top: 0; }
+.doc h1 {
+    font-size: 2rem;
+    line-height: 1.32;
+    letter-spacing: -.01em;
+    margin: 0 0 16px;
+    font-weight: 750;
+}
+.doc h2 {
+    font-size: 1.4rem;
+    line-height: 1.4;
+    letter-spacing: -.005em;
+    margin: 46px 0 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    scroll-margin-top: 82px;
+    font-weight: 700;
+}
+.doc h3 {
+    font-size: 1.12rem;
+    line-height: 1.5;
+    margin: 30px 0 12px;
+    scroll-margin-top: 82px;
+    font-weight: 680;
+}
+.doc h4 {
+    font-size: 0.98rem;
+    line-height: 1.5;
+    margin: 24px 0 10px;
+    color: var(--text-2);
+    scroll-margin-top: 82px;
+    font-weight: 680;
+}
+.doc h1, .doc h2, .doc h3, .doc h4 { position: relative; }
+.doc .anchor {
+    margin-left: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    border: 0;
+    opacity: 0;
+    font-weight: 400;
+    transition: opacity .15s, color .15s;
+}
+.doc h2:hover .anchor,
+.doc h3:hover .anchor,
+.doc h4:hover .anchor,
+.doc .anchor:focus-visible { opacity: 1; }
+.doc .anchor:hover { color: var(--accent); border: 0; }
+.doc p { margin: 12px 0; }
+.doc a {
+    color: var(--accent-text);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    transition: border-color .15s, color .15s;
+    overflow-wrap: break-word;
+}
+.doc a:hover { border-bottom-color: var(--accent); }
+.doc strong { color: var(--text); font-weight: 680; }
+.doc hr { border: 0; border-top: 1px solid var(--border); margin: 28px 0; }
+.doc img { max-width: 100%; height: auto; border-radius: 8px; }
+
+.doc ul, .doc ol { margin: 12px 0; padding-left: 1.55em; }
+.doc li { margin: 6px 0; padding-left: 2px; }
+.doc li > ul, .doc li > ol { margin: 4px 0; }
+.doc li::marker { color: var(--accent); font-weight: 600; }
+.doc .task-list { list-style: none; padding-left: 0.2em; }
+.doc .task-list li { padding-left: 0; }
+.task-box {
+    width: 15px;
+    height: 15px;
+    margin: 0 8px 0 0;
+    vertical-align: -2px;
+    accent-color: var(--accent);
+    pointer-events: none;
+}
+
+.doc :not(pre) > code {
+    font-family: var(--mono);
+    font-size: .86em;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: var(--accent-text);
+    overflow-wrap: anywhere;
+}
+html[data-theme="dark"] .doc :not(pre) > code { background: #182133; border-color: #2b3a55; color: #c7d2fe; }
+
+/* ---------- code blocks ---------- */
+.code-block {
+    margin: 16px 0 20px;
+    background: var(--code-bg);
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, .16);
+}
+html[data-theme="dark"] .code-block { border-color: #1b2840; box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
+.code-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px 7px 14px;
+    background: rgba(255, 255, 255, .04);
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+}
+.code-lang {
+    font: 700 10.5px/1 var(--mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(148, 163, 184, .25);
+    background: rgba(148, 163, 184, .08);
+    color: #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    line-height: 1.2;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: background .15s, border-color .15s, color .15s;
+}
+.copy-btn .icon { width: 12px; height: 12px; }
+.copy-btn:hover { background: rgba(148, 163, 184, .16); border-color: rgba(148, 163, 184, .45); color: #f1f5f9; }
+.copy-btn.copied { color: #86efac; border-color: rgba(134, 239, 172, .4); }
+.code-block pre {
+    margin: 0;
+    padding: 14px 16px 16px;
+    overflow-x: auto;
+    font: 12.8px/1.68 var(--mono);
+    color: var(--code-text);
+    tab-size: 4;
+    scrollbar-width: thin;
+}
+.code-block code { font-family: inherit; }
+.tok-key { color: #93c5fd; }
+.tok-str { color: #86efac; }
+.tok-num { color: #fcd34d; }
+.tok-lit { color: #f0abfc; }
+.tok-punc { color: #94a3b8; }
+
+/* ---------- tables ---------- */
+.table-wrap {
+    margin: 14px 0 20px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface);
+    scrollbar-width: thin;
+}
+.doc table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 1.62;
+}
+.doc th {
+    background: var(--bg-soft);
+    color: var(--text);
+    font-weight: 680;
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+.doc td {
+    padding: 9px 12px;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text-2);
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+.doc tbody tr:first-child td { border-top: 0; }
+.doc tbody tr:hover td { background: color-mix(in srgb, var(--accent) 4%, transparent); }
+.doc td code { white-space: nowrap; }
+
+/* ---------- blockquote ---------- */
+.doc blockquote {
+    margin: 16px 0;
+    padding: 12px 16px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    color: var(--text-2);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { color: var(--accent-text); }
+
+/* ---------- footer ---------- */
+.doc-footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    justify-content: space-between;
+}
+.doc-footer a { color: var(--muted); border-bottom-color: transparent; }
+.doc-footer a:hover { color: var(--accent-text); }
+
+.back-top {
+    position: fixed;
+    right: 22px;
+    bottom: 24px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-2);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .2s, transform .2s, visibility .2s, border-color .15s, color .15s;
+    z-index: 40;
+}
+.back-top.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.back-top:hover { border-color: var(--accent); color: var(--accent-text); }
+
+@media (max-width: 760px) {
+    .topbar-inner { padding: 0 14px; }
+    .brand-text small { display: none; }
+    .top-actions .btn-label { display: none; }
+    .top-actions .ghost-btn { width: 34px; padding: 0; }
+    .page { padding: 14px 10px 76px; }
+    .doc { padding: 24px 18px 26px; border-radius: 14px; }
+    .doc h1 { font-size: 1.55rem; }
+    .doc h2 { font-size: 1.22rem; margin-top: 34px; padding-top: 20px; }
+    .doc h3 { font-size: 1.05rem; }
+    .doc table { font-size: 12.5px; }
+    .doc table.cols-3 { min-width: 720px; }
+    .doc table.cols-4 { min-width: 900px; }
+    .doc table.cols-5 { min-width: 1080px; }
+    .doc th, .doc td { padding: 7px 9px; }
+    .back-top { right: 14px; bottom: 16px; }
+}
+@media print {
+    .topbar, .back-top { display: none !important; }
+    body { background: #fff; }
+    .page { max-width: none; padding: 0; }
+    .doc { border: 0; box-shadow: none; padding: 0; }
+    .code-block { break-inside: avoid; box-shadow: none; }
+    .table-wrap { overflow: visible; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+</svg>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="#" id="brandLink" title="回到顶部">
+            <span class="brand-mark"><svg class="icon"><use href="#i-book"/></svg></span>
+            <span class="brand-text"><strong>README_blocks.md</strong><small>Markdown Document</small></span>
+        </a>
+        <div class="top-actions">
+            <a class="ghost-btn" href="./blocks.html" title="打开积木库图鉴"><svg class="icon"><use href="#i-layers"/></svg><span class="btn-label">积木图鉴</span></a>
+            <a class="ghost-btn" href="README_blocks.md" target="_blank" rel="noopener" title="查看 Markdown 源文件">
+                <svg class="icon"><use href="#i-file"/></svg><span class="btn-label">README_blocks.md</span>
+            </a>
+            <button class="icon-btn" id="themeToggle" type="button" aria-label="切换深色 / 浅色主题" title="切换主题">
+                <svg class="icon icon-sun"><use href="#i-sun"/></svg>
+                <svg class="icon icon-moon"><use href="#i-moon"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="page">
+    <article class="doc" id="doc">
+<h1 id="scratch-积木库说明-readme_blocks">Scratch 积木库说明（README_blocks）</h1>
+<p>本目录保存 ScratchVerilog、ScratchCpp、ScratchPython、ScratchJavaScript 和 ScratchShell 五种编辑器的积木定义、扩展积木集、AI 生成提示词与配套说明。</p>
+<ul>
+<li>可视化浏览：打开 <a href="./blocks.html">blocks.html</a>，可离线按语言、积木集、分类浏览全部积木，支持搜索、<code>line</code> / <code>exp</code> 筛选与一键复制代码。</li>
+<li>HTML 阅读版：打开 <a href="./README_blocks.html">README_blocks.html</a>，由 <code>md2html.bat</code> 从本文件生成，支持目录跳转、深色主题、表格滚动与代码复制。</li>
+<li>数据统计口径：按各 JSON 分类下 <code>subgroups</code> 对象中各子分组的积木数组长度统计；同一套积木的不同语言版本、旧版本备份和时间戳副本只计一次。</li>
+<li>当前规模：<strong>5 种编辑器、16 套积木集（5 套核心 + 11 套扩展）、176 个分类、2550 个积木</strong>。</li>
+</ul>
+<h2 id="目录">目录<a class="anchor" href="#目录" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<ul>
+<li><a href="#sec-quickstart">1. 快速开始</a></li>
+<li><a href="#sec-overview">2. 语言与积木总览</a></li>
+<li><a href="#sec-languages">3. 各语言积木详解</a>
+<ul>
+<li><a href="#sec-verilog">3.1 ScratchVerilog</a></li>
+<li><a href="#sec-cpp">3.2 ScratchCpp</a></li>
+<li><a href="#sec-python">3.3 ScratchPython</a></li>
+<li><a href="#sec-javascript">3.4 ScratchJavaScript</a></li>
+<li><a href="#sec-shell">3.5 ScratchShell</a></li>
+</ul></li>
+<li><a href="#sec-archive">4. 归档、重复与辅助文件</a></li>
+<li><a href="#sec-schema">5. 积木 JSON 格式说明</a>
+<ul>
+<li><a href="#sec-schema-top">5.1 顶层结构</a></li>
+<li><a href="#sec-schema-category">5.2 分类对象</a></li>
+<li><a href="#sec-schema-subgroups">5.3 子分组 subgroups</a></li>
+<li><a href="#sec-schema-block">5.4 积木对象</a></li>
+<li><a href="#sec-schema-mode">5.5 mode 插入模式</a></li>
+<li><a href="#sec-schema-icon">5.6 图标 icon</a></li>
+<li><a href="#sec-schema-conventions">5.7 字符串、缩进与各语言差异</a></li>
+<li><a href="#sec-schema-example">5.8 最小示例</a></li>
+<li><a href="#sec-schema-compat">5.9 兼容性与校验</a></li>
+</ul></li>
+<li><a href="#sec-ai">6. 使用 AI 生成积木</a>
+<ul>
+<li><a href="#sec-ai-flow">6.1 生成流程</a></li>
+<li><a href="#sec-ai-prompts">6.2 提示词文件</a></li>
+<li><a href="#sec-ai-template">6.3 需求描述模板</a></li>
+<li><a href="#sec-ai-checklist">6.4 生成后检查清单</a></li>
+<li><a href="#sec-ai-import">6.5 导入编辑器与入库</a></li>
+</ul></li>
+<li><a href="#sec-maintenance">7. 维护说明</a></li>
+</ul>
+<h2 id="sec-quickstart">1. 快速开始<a class="anchor" href="#sec-quickstart" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<div class="table-wrap"><table class="cols-2"><thead><tr><th>我想……</th><th>去哪里</th></tr></thead><tbody><tr><td>浏览全部积木、搜索、复制代码</td><td>打开 <a href="./blocks.html">blocks.html</a></td></tr><tr><td>找到某种语言的积木 JSON</td><td>看 <a href="#sec-languages">第 3 节</a> 对应的语言小节</td></tr><tr><td>把积木导入编辑器</td><td>编辑器积木面板菜单 →「导入积木配置」→ 选择 JSON 文件（支持覆盖导入 / 增量导入）</td></tr><tr><td>用 AI 生成新积木</td><td>看 <a href="#sec-ai">第 6 节</a></td></tr><tr><td>了解 JSON 字段含义</td><td>看 <a href="#sec-schema">第 5 节</a></td></tr><tr><td>查看旧版、副本或拼音辅助数据</td><td>看 <a href="#sec-archive">第 4 节</a></td></tr></tbody></table></div>
+<h2 id="sec-overview">2. 语言与积木总览<a class="anchor" href="#sec-overview" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>语言（编辑器）</th><th>核心积木</th><th>扩展积木</th><th style="text-align:right">合计积木</th></tr></thead><tbody><tr><td>Verilog（ScratchVerilog）</td><td>10 类 / 129 个</td><td>SystemVerilog：20 类 / 187 个</td><td style="text-align:right">316</td></tr><tr><td>C++（ScratchCpp）</td><td>7 类 / 134 个</td><td>C++、STL、GTK 2.3.4、竞赛编程、Arduino：52 类 / 771 个</td><td style="text-align:right">905</td></tr><tr><td>Python（ScratchPython）</td><td>10 类 / 147 个</td><td>AI 应用、LLM 应用、LLM 算法、PyTorch：55 类 / 662 个</td><td style="text-align:right">809</td></tr><tr><td>JavaScript（ScratchJavaScript）</td><td>11 类 / 206 个</td><td>—</td><td style="text-align:right">206</td></tr><tr><td>Shell（ScratchShell）</td><td>11 类 / 314 个</td><td>—</td><td style="text-align:right">314</td></tr><tr><td><strong>合计</strong></td><td><strong>49 类 / 930 个</strong></td><td><strong>11 套 / 127 类 / 1620 个</strong></td><td style="text-align:right"><strong>2550</strong></td></tr></tbody></table></div>
+<p>说明：</p>
+<ul>
+<li>扩展积木主要是可插入编辑器的代码片段，不等同于完整程序；使用时应根据目标语言和所用库补齐上下文、依赖与初始化代码。</li>
+<li>当前 Verilog、C++（i18n 版）、Python、JavaScript 的核心积木和 PyTorch 扩展全部带 <code>desc</code> / <code>desc_i18n.zh</code> 悬停说明；其余历史扩展 JSON 未配置说明字段，编辑器兼容缺省（不弹提示）。新生成的数据应按第 5、6 节要求补齐。</li>
+<li>不计入统计的旧版、副本和辅助文件见 <a href="#sec-archive">第 4 节</a>。</li>
+</ul>
+<h2 id="sec-languages">3. 各语言积木详解<a class="anchor" href="#sec-languages" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<h3 id="sec-verilog">3.1 ScratchVerilog<a class="anchor" href="#sec-verilog" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<p>Verilog 积木包含一套核心语言积木和一套 SystemVerilog 扩展。两者都按 <code>none</code>（通用）/ <code>v</code>（数字 Verilog）/ <code>va</code>（Verilog-AMS 模拟）划分类型；部分历史分类省略了内容为空的子分组键，导入时由编辑器自动补齐。</p>
+<h4 id="核心积木">核心积木<a class="anchor" href="#核心积木" aria-label="链接到本节" title="链接到本节">#</a></h4>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>文件</th><th style="text-align:right">分类数</th><th style="text-align:right">积木数</th><th>分类构成（积木数）</th></tr></thead><tbody><tr><td><a href="./scratchverilog_blocks_i18n.json">scratchverilog_blocks_i18n.json</a></td><td style="text-align:right">10</td><td style="text-align:right">129</td><td>Directives / Preprocessor / 指令 / 预处理（10）、Module / Port / 模块 / 端口（14）、Always / Initial（10）、Analog Block / 模拟块（7）、Control / 控制（13）、Assign / 赋值（11）、Operators / Expressions / 运算符 / 表达式（24）、Math / Analog Functions / 数学 / 模拟函数（24）、System Tasks / 系统任务（12）、Testbench / 测试平台（4）</td></tr></tbody></table></div>
+<p>每个积木带 <code>desc</code> 与 <code>desc_i18n.zh</code>，分类带 <code>category_i18n.zh</code>。</p>
+<h4 id="扩展积木-systemverilog">扩展积木：SystemVerilog<a class="anchor" href="#扩展积木-systemverilog" aria-label="链接到本节" title="链接到本节">#</a></h4>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>文件</th><th style="text-align:right">分类数</th><th style="text-align:right">积木数</th><th>分类构成（积木数）</th></tr></thead><tbody><tr><td><a href="./scratchverilog_sv_json_20261106_4e986c.json">scratchverilog_sv_json_20261106_4e986c.json</a></td><td style="text-align:right">20</td><td style="text-align:right">187</td><td>SV File and Preprocessor（7）、SV Package and Import（4）、SV Data Declaration（13）、SV Module and Interface（5）、SV Port and Connection（6）、SV Procedural Block（6）、SV Statement and Control Flow（17）、SV Task and Function（4）、SV Class and OOP（11）、SV Assertion and Coverage（9）、SV Generate and Parameterization（5）、SV Expression and Operator（28）、SV System Function（14）、SV DPI and External（4）、SV UVM Base（11）、SV UVM Component（9）、SV UVM Sequence（9）、SV UVM Config and Factory（7）、SV UVM TLM（7）、SV UVM Phase（11）</td></tr></tbody></table></div>
+<p>覆盖 RTL 编写、验证和 UVM 常用结构；该扩展文件未配置 <code>desc</code> 悬停说明。</p>
+<h3 id="sec-cpp">3.2 ScratchCpp<a class="anchor" href="#sec-cpp" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<p>C++ 积木包含一套核心 C/C++ 积木和六套扩展积木。核心与多数扩展使用 <code>none</code> / <code>c</code> / <code>cpp</code> 子分组，GTK 与 Arduino 扩展另用自定义子分组。</p>
+<h4 id="核心积木-2">核心积木<a class="anchor" href="#核心积木-2" aria-label="链接到本节" title="链接到本节">#</a></h4>
+<p>同一套核心积木提供三个文本版本，<strong>不重复计入</strong>统计：</p>
+<div class="table-wrap"><table class="cols-2"><thead><tr><th>文件</th><th>说明</th></tr></thead><tbody><tr><td><a href="./scratchcpp_blocks_en.json">scratchcpp_blocks_en.json</a></td><td>英文文本版，7 类 / 134 个积木</td></tr><tr><td><a href="./scratchcpp_blocks_zh.json">scratchcpp_blocks_zh.json</a></td><td>中文文本版，7 类 / 134 个积木</td></tr><tr><td><a href="./scratchcpp_blocks_i18n.json">scratchcpp_blocks_i18n.json</a></td><td>中英 i18n 版，7 类 / 134 个积木；每个积木带 <code>desc</code> / <code>desc_i18n.zh</code></td></tr></tbody></table></div>
+<p>核心分类构成：Includes / Preprocessor / 头文件 / 预处理（25）、Functions / 函数（15）、Variables / 变量（25）、Control Flow / 控制流（14）、Common Functions / 常用函数（10）、Math / 数学（27）、Strings / 字符串（18）。</p>
+<h4 id="扩展积木">扩展积木<a class="anchor" href="#扩展积木" aria-label="链接到本节" title="链接到本节">#</a></h4>
+<div class="table-wrap"><table class="cols-5"><thead><tr><th>文件</th><th style="text-align:right">分类数</th><th style="text-align:right">积木数</th><th>定位</th><th>分类构成（积木数）</th></tr></thead><tbody><tr><td><a href="./scratchcpp_cpp_json_20261102_d7972f.json">scratchcpp_cpp_json_20261102_d7972f.json</a></td><td style="text-align:right">12</td><td style="text-align:right">98</td><td>C++ 基础语法</td><td>C++ Preprocessor（8）、C++ Namespace（2）、C++ Type（9）、C++ Global Variable（5）、C++ Function（12）、C++ Class（11）、C++ Main（2）、C++ Statement（16）、C++ Control（12）、C++ Pointer Reference（10）、C++ IO（8）、C++ Exception（3）</td></tr><tr><td><a href="./scratchcpp_cppstl_json_20261102_5b5104.json">scratchcpp_cppstl_json_20261102_5b5104.json</a></td><td style="text-align:right">13</td><td style="text-align:right">137</td><td>STL 容器与算法</td><td>STL Vector（17）、STL String（14）、STL Map（11）、STL Set（10）、STL Stack Queue（17）、STL Deque List（12）、STL Unordered（7）、STL Bitset（6）、STL Binary Search（7）、STL Algorithm（13）、STL Permutation（2）、STL Iterator（9）、STL Utility（12）</td></tr><tr><td><a href="./scratchcpp_gtk234_json_20261102_61c367.json">scratchcpp_gtk234_json_20261102_61c367.json</a></td><td style="text-align:right">9</td><td style="text-align:right">322</td><td>GTK 2.3.4 界面开发</td><td>GTK Init（22）、GTK Window（34）、GTK Widget（75）、GTK Layout（49）、GTK Menu Toolbar（30）、GTK Text Tree（34）、GTK Signal（19）、GTK Dialog（27）、GTK Misc（32）；子分组另含 <code>gtk2</code> / <code>gtk3</code> / <code>gtk4</code></td></tr><tr><td><a href="./scratchcpp_ol_json_20261102_535ba7.json">scratchcpp_ol_json_20261102_535ba7.json</a></td><td style="text-align:right">9</td><td style="text-align:right">102</td><td>竞赛编程常用模板</td><td>OI Template（8）、OI Fast IO（9）、OI Bit Operation（15）、OI Math（16）、OI DP（7）、OI Graph（8）、OI Data Structure（17）、OI String（11）、OI Trick（11）</td></tr><tr><td><a href="./scratchcpp_oladv_json_20261102_e42d38.json">scratchcpp_oladv_json_20261102_e42d38.json</a></td><td style="text-align:right">6</td><td style="text-align:right">37</td><td>进阶竞赛技巧</td><td>OI Advanced Graph（8）、OI Advanced String（6）、OI Advanced Math（6）、OI Advanced DP（6）、OI Advanced DS（5）、OI Advanced Misc（6）</td></tr><tr><td><a href="./scratchcpp_arduino_json_20261101.json">scratchcpp_arduino_json_20261101.json</a></td><td style="text-align:right">3</td><td style="text-align:right">75</td><td>Arduino C++</td><td>Arduino C++（18）、Arduino Setup（19）、Arduino Loop（38）；子分组含 <code>pin</code> / <code>serial</code> / <code>bus</code> / <code>io</code> / <code>analog</code> / <code>eeprom</code> / <code>time</code> / <code>interrupt</code> / <code>math</code> / <code>string</code> / <code>global</code> / <code>servo</code> 等</td></tr></tbody></table></div>
+<p>说明：Arduino 扩展为早期数据，其中 18 个积木仍使用历史 <code>mode: &quot;lc&quot;</code>（编辑器读入时按 <code>exp</code> 处理）；其余扩展未配置 <code>desc</code> 悬停说明。</p>
+<h3 id="sec-python">3.3 ScratchPython<a class="anchor" href="#sec-python" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<p>Python 积木包含一套核心积木和四套扩展积木。分类按内容使用 <code>none</code> 或自定义子分组；核心与部分扩展保留了空的 <code>py</code> 子分组（历史兼容），LLM 算法等扩展则直接使用业务子分组，部分分类未显式写 <code>none</code>（导入时由编辑器补齐）。</p>
+<h4 id="核心积木-3">核心积木<a class="anchor" href="#核心积木-3" aria-label="链接到本节" title="链接到本节">#</a></h4>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>文件</th><th style="text-align:right">分类数</th><th style="text-align:right">积木数</th><th>分类构成（积木数）</th></tr></thead><tbody><tr><td><a href="./scratchpython_blocks_i18n.json">scratchpython_blocks_i18n.json</a></td><td style="text-align:right">10</td><td style="text-align:right">147</td><td>Import / 导入（7）、Functions / 函数（17）、Classes / 类（7）、Basic / Comments / 基础 / 注释（8）、Variables / 变量（11）、Containers / 容器（18）、Operator / 运算符（30）、Strings / 字符串（14）、Control Flow / 控制流（15）、I/O / Files / 文件（20）</td></tr></tbody></table></div>
+<p>子分组约定：Functions 含 <code>argv</code>；Containers 含 <code>list</code> / <code>dict</code> / <code>settuple</code> / <code>util</code>；Operator 含 <code>math</code> / <code>random</code>；I/O / Files 含 <code>stdio</code>。每个积木带 <code>desc</code> / <code>desc_i18n.zh</code>。</p>
+<h4 id="扩展积木-2">扩展积木<a class="anchor" href="#扩展积木-2" aria-label="链接到本节" title="链接到本节">#</a></h4>
+<div class="table-wrap"><table class="cols-5"><thead><tr><th>文件</th><th style="text-align:right">分类数</th><th style="text-align:right">积木数</th><th>定位</th><th>分类构成（积木数）</th></tr></thead><tbody><tr><td><a href="./scratchpython_aiapp_json_20261109_18a123.json">scratchpython_aiapp_json_20261109_18a123.json</a></td><td style="text-align:right">13</td><td style="text-align:right">112</td><td>AI 应用开发</td><td>AI / Client / 客户端（6）、AI / Prompt / 提示词（9）、AI / Chat / 对话调用（15）、AI / Tools / 工具调用（11）、AI / Structured Output / 结构化输出（6）、AI / Embedding / 向量嵌入（8）、AI / RAG / 检索增强（10）、AI / Utils / 辅助（10）、AI / Image / 图像（6）、AI / Speech / 语音（6）、AI / Multimodal / 多模态（6）、AI / Agent / 智能体（12）、AI / Eval / 评估（7）</td></tr><tr><td><a href="./scratchpython_llm_json_20261109_e78e12.json">scratchpython_llm_json_20261109_e78e12.json</a></td><td style="text-align:right">14</td><td style="text-align:right">146</td><td>LLM 应用开发</td><td>LLM / Tokenizer / 分词器（12）、LLM / Data / 数据准备（16）、LLM / Local Model / 本地模型（16）、LLM / Inference / 推理服务（8）、LLM / Training / 训练（14）、LLM / Alignment / 对齐（8）、LLM / Prompt Engineering / 提示工程（9）、LLM / Evaluation / 评测（10）、LLM / Framework / 应用框架（10）、LLM / Vector Store / 向量库（9）、LLM / Deploy / 部署（9）、LLM / Cache / 缓存限流（9）、LLM / Safety / 安全护栏（6）、LLM / Observability / 可观测（10）</td></tr><tr><td><a href="./scratchpython_llmalg_json_20261110_c145cf.json">scratchpython_llmalg_json_20261110_c145cf.json</a></td><td style="text-align:right">20</td><td style="text-align:right">236</td><td>LLM 算法与实现</td><td>LLM / ALG / Data / 数据（12）、Tokenize / 分词（13）、Embedding / 嵌入（11）、Init / 初始化（10）、Attention / 注意力（12）、Context / 长上下文（11）、Layer / 网络层（13）、Architecture / 结构（10）、Forward / 前向与损失（11）、Objective / 训练目标（12）、Pool / 池化（15）、Decode / 解码（11）、Optim / 优化（11）、Schedule / 调度（10）、Reg / 正则化（11）、Align / 对齐（13）、Quant / 量化（10）、Analysis / 分析（13）、Experiment / 实验（14）、Example / 示例（13）</td></tr><tr><td><a href="./scratchpython_pytorch_json_20261201.json">scratchpython_pytorch_json_20261201.json</a></td><td style="text-align:right">8</td><td style="text-align:right">168</td><td>PyTorch 深度学习</td><td>PyTorch Import / 导入（8）、PyTorch Tensor / 张量（38）、PyTorch Autograd / 自动求导（9）、PyTorch NN / 神经网络（26）、PyTorch Data / 数据（12）、PyTorch Train / 训练（29）、PyTorch Utils / 工具（14）、PyTorch Demo / 示例（32）</td></tr></tbody></table></div>
+<p>说明：PyTorch 扩展每个积木带 <code>desc</code> / <code>desc_i18n.zh</code>；AI 应用、LLM 应用、LLM 算法三个扩展未配置悬停说明。LLM 算法中「Example / 示例」下的 13 个积木使用 <code>model / min-gpt</code>、<code>train / lora</code> 等自定义子分组名。</p>
+<h3 id="sec-javascript">3.4 ScratchJavaScript<a class="anchor" href="#sec-javascript" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>文件</th><th style="text-align:right">分类数</th><th style="text-align:right">积木数</th><th>分类构成（积木数）</th></tr></thead><tbody><tr><td><a href="./scratchjavascript_blocks_i18n.json">scratchjavascript_blocks_i18n.json</a></td><td style="text-align:right">11</td><td style="text-align:right">206</td><td>Modules / 模块（13）、Functions / 函数（14）、Classes / 类（12）、Basic / Comments / 基础 / 注释（7）、Variables / 变量（22）、Arrays / Objects / 数组 / 对象（44）、Operators / 运算符（27）、Strings / 字符串（22）、Control Flow / 控制流（15）、Async / 异步（17）、Console / I/O / 控制台 / 输入输出（13）</td></tr></tbody></table></div>
+<ul>
+<li>每个积木带 <code>desc</code> / <code>desc_i18n.zh</code>，分类带 <code>category_i18n.zh</code>。</li>
+<li>子分组使用 <code>none</code> 以及自定义的 <code>array</code> / <code>object</code> / <code>json</code>（集中在 Arrays / Objects 分类）。</li>
+<li>分类顺序参考 Python / C++ / Shell 的核心积木组织方式。</li>
+</ul>
+<h3 id="sec-shell">3.5 ScratchShell<a class="anchor" href="#sec-shell" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>文件</th><th style="text-align:right">分类数</th><th style="text-align:right">积木数</th><th>分类构成（积木数）</th></tr></thead><tbody><tr><td><a href="./scratchshell_blocks_i18n.json">scratchshell_blocks_i18n.json</a></td><td style="text-align:right">11</td><td style="text-align:right">314</td><td>Header / 脚本头（17）、Args / 参数（23）、Variables / 变量（10）、Env / 环境变量（27）、Arrays / 数组 / 列表（23）、Operators / 运算符 / 测试（89）、Substitution / 替换 / 展开（27）、Control / 控制（16）、Function / 函数 / 别名（5）、I/O / 输入输出（23）、Commands / 常用命令（54）</td></tr></tbody></table></div>
+<ul>
+<li>分类带 <code>category_i18n.zh</code> 中文名，目前未配置 <code>desc</code> 悬停说明。</li>
+<li>同时覆盖 Bash / sh 与 csh 风格：子分组按 <code>sh-*</code>、<code>csh-*</code> 前缀区分，另有 <code>file</code> / <code>text</code> / <code>system</code> / <code>task</code> / <code>archive</code> / <code>net</code> 等常用命令子分组。</li>
+</ul>
+<h2 id="sec-archive">4. 归档、重复与辅助文件<a class="anchor" href="#sec-archive" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<p>以下文件不计入第 2 节统计：</p>
+<div class="table-wrap"><table class="cols-2"><thead><tr><th>文件</th><th>说明</th></tr></thead><tbody><tr><td><a href="./scratchjavascript_blocks_i18n_1797568737325.json">scratchjavascript_blocks_i18n_1797568737325.json</a></td><td>核心 JavaScript 积木的时间戳副本，11 类 / 206 个，积木内容与主文件一致，仅部分分类的 <code>collapsed</code> 状态不同</td></tr><tr><td><a href="./scratchpython_blocks_i18n_20261101.json">scratchpython_blocks_i18n_20261101.json</a></td><td>旧版核心 Python 积木，9 类 / 88 个</td></tr><tr><td><a href="./pinyin_blocks.json">pinyin_blocks.json</a></td><td>拼音输入法辅助数据，28 类 / 491 个子分组 / 8269 条记录（标点、单字、词组、整句），不属于编辑器积木集；由 <a href="./gen_pinyin_blocks.py">gen_pinyin_blocks.py</a> 生成</td></tr><tr><td><a href="./scratchpython_aiapp_json_20261109_18a123.md">scratchpython_aiapp_json_20261109_18a123.md</a>、<a href="./scratchpython_llm_json_20261109_e78e12.md">scratchpython_llm_json_20261109_e78e12.md</a>、<a href="./scratchpython_llmalg_json_20261110_c145cf.md">scratchpython_llmalg_json_20261110_c145cf.md</a></td><td>Python 扩展配套说明文档</td></tr><tr><td><a href="./scratchpython_pytorch_json_20261201.md">scratchpython_pytorch_json_20261201.md</a>、<a href="./scratchpython_pytorch_json_20261202.md">scratchpython_pytorch_json_20261202.md</a></td><td>PyTorch 扩展配套说明文档（两个版本）</td></tr><tr><td><a href="./scratchpython_tensorflow_json_20261202.md">scratchpython_tensorflow_json_20261202.md</a></td><td>TensorFlow 积木说明文档；目前只有说明，尚无对应 JSON 积木集</td></tr><tr><td><a href="./scratchcpp_block_json_ai_prompt.txt">scratchcpp_block_json_ai_prompt.txt</a>、<a href="./scratchpython_block_json_ai_prompt.txt">scratchpython_block_json_ai_prompt.txt</a>、<a href="./scratchverilog_block_json_ai_prompt.txt">scratchverilog_block_json_ai_prompt.txt</a>、<a href="./scratchjavascript_block_json_ai_prompt.txt">scratchjavascript_block_json_ai_prompt.txt</a></td><td>AI 生成积木的提示词模板，见 <a href="#sec-ai">第 6 节</a></td></tr></tbody></table></div>
+<h2 id="sec-schema">5. 积木 JSON 格式说明<a class="anchor" href="#sec-schema" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<blockquote>
+<p>本节描述新生成数据应遵循的规范；第 3 节中部分历史扩展 JSON 生成较早，可能缺少 <code>desc</code>、<code>category_i18n</code> 或仍使用 <code>lc</code> 模式，编辑器对旧数据做了兼容处理（见 <a href="#sec-schema-compat">5.9</a>）。</p>
+</blockquote>
+<h3 id="sec-schema-top">5.1 顶层结构<a class="anchor" href="#sec-schema-top" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<p>顶层必须是一个<strong>非空数组</strong>，每个元素是一个分类对象：</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">JSON</span><button class="copy-btn" type="button" aria-label="复制代码"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">复制</span></button></div><pre><code><span class="tok-punc">[</span>
+  <span class="tok-punc">{</span>
+    <span class="tok-key">&quot;id&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;cat-js-var&quot;</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;category&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;Variables&quot;</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;category_i18n&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">{</span> <span class="tok-key">&quot;zh&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;变量&quot;</span> <span class="tok-punc">}</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;icon&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;database&quot;</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;collapsed&quot;</span><span class="tok-punc">:</span> <span class="tok-lit">false</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;subgroups&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">{</span>
+      <span class="tok-key">&quot;none&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">[</span><span class="tok-punc">]</span><span class="tok-punc">,</span>
+      <span class="tok-key">&quot;array&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">[</span><span class="tok-punc">]</span>
+    <span class="tok-punc">}</span>
+  <span class="tok-punc">}</span>
+<span class="tok-punc">]</span></code></pre></div>
+<h3 id="sec-schema-category">5.2 分类对象<a class="anchor" href="#sec-schema-category" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>是</td><td>分类唯一标识，建议 <code>cat-&lt;语言&gt;-&lt;短名&gt;</code>，如 <code>cat-js-var</code>；全局唯一</td></tr><tr><td><code>category</code></td><td>string</td><td>是</td><td>分类显示名，如 <code>&quot;Variables&quot;</code> 或 <code>&quot;变量&quot;</code>；增量导入按此字段匹配分类</td></tr><tr><td><code>category_i18n</code></td><td>object</td><td>否（新数据建议提供）</td><td>中文分类名，当前约定只含 <code>zh</code> 键：<code>{ &quot;zh&quot;: &quot;变量&quot; }</code></td></tr><tr><td><code>icon</code></td><td>string</td><td>是</td><td>图标名，不带 <code>fa-</code> 前缀，必须在编辑器图标白名单内</td></tr><tr><td><code>collapsed</code></td><td>boolean</td><td>是</td><td>面板中是否默认折叠，只能是 <code>true</code> / <code>false</code></td></tr><tr><td><code>subgroups</code></td><td>object</td><td>是</td><td>子分组映射：键为子分组名，值为积木数组；新生成数据必须包含 <code>none</code> 键（可为空数组）；历史数据可省略空键，导入时补齐</td></tr></tbody></table></div>
+<h3 id="sec-schema-subgroups">5.3 子分组 subgroups<a class="anchor" href="#sec-schema-subgroups" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<p><code>subgroups</code> 是对象而不是数组：</p>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">JSON</span><button class="copy-btn" type="button" aria-label="复制代码"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">复制</span></button></div><pre><code><span class="tok-key">&quot;subgroups&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">{</span>
+  <span class="tok-key">&quot;none&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">[</span> 积木对象... <span class="tok-punc">]</span><span class="tok-punc">,</span>
+  <span class="tok-key">&quot;自定义子分组名&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">[</span> 积木对象... <span class="tok-punc">]</span>
+<span class="tok-punc">}</span></code></pre></div>
+<ul>
+<li>新生成数据中 <code>none</code> 必须存在（可为空数组）；渲染时 <code>none</code> 不显示分组标签。</li>
+<li>其余子分组的键名显示为分组标签，渲染顺序按对象键的插入顺序；空数组不显示标签。</li>
+<li>历史 JSON 中部分分类省略了内容为空的子分组键（例如 Verilog 核心、Python 核心/扩展），编辑器导入时会自动补齐 <code>none</code> 等约定键；但按提示词新生成的数据应显式写全。</li>
+<li>各语言约定（新生成数据应写全这些键）：</li>
+</ul>
+<div class="table-wrap"><table class="cols-3"><thead><tr><th>语言</th><th>约定键</th><th>说明</th></tr></thead><tbody><tr><td>Verilog</td><td><code>none</code>、<code>v</code>、<code>va</code></td><td><code>none</code> 通用；<code>v</code> 仅数字 Verilog；<code>va</code> 仅 Verilog-AMS 模拟域</td></tr><tr><td>C++</td><td><code>none</code>、<code>c</code>、<code>cpp</code></td><td><code>none</code> 通用；<code>c</code> 显示为 C；<code>cpp</code> 显示为 C++；GTK 扩展另用 <code>gtk2</code> / <code>gtk3</code> / <code>gtk4</code>，Arduino 扩展用 <code>pin</code> / <code>serial</code> / <code>bus</code> 等自定义键</td></tr><tr><td>Python</td><td><code>none</code>、<code>py</code></td><td><code>py</code> 保留为空数组（历史兼容）；核心分类另用 <code>argv</code>、<code>list</code>、<code>dict</code>、<code>settuple</code>、<code>util</code>、<code>math</code>、<code>random</code>、<code>stdio</code>，扩展可自定义子分组</td></tr><tr><td>JavaScript</td><td><code>none</code></td><td>可追加任意自定义键，常用 <code>array</code> / <code>object</code> / <code>json</code>；不需要 <code>c</code> / <code>cpp</code></td></tr><tr><td>Shell</td><td><code>none</code></td><td>常用 <code>sh-*</code> / <code>csh-*</code> 及 <code>file</code> / <code>text</code> / <code>system</code> / <code>task</code> / <code>archive</code> / <code>net</code> 等自定义键</td></tr></tbody></table></div>
+<h3 id="sec-schema-block">5.4 积木对象<a class="anchor" href="#sec-schema-block" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead><tbody><tr><td><code>id</code></td><td>string</td><td>是</td><td>积木唯一标识，全局唯一；建议按语言加前缀：<code>v-</code> / <code>va-</code>、<code>c-</code> / <code>cpp-</code>、<code>py-</code>、<code>js-</code>、<code>sh-</code></td></tr><tr><td><code>icon</code></td><td>string</td><td>是</td><td>图标名，不带 <code>fa-</code> 前缀，必须在白名单内</td></tr><tr><td><code>label</code></td><td>string</td><td>是</td><td>积木面板显示文字；通常为代码首行或 <code>head ... tail</code> 缩写；增量导入按 <code>label</code> 匹配积木，同一分类内避免重复</td></tr><tr><td><code>code</code></td><td>string</td><td>是</td><td>实际插入编辑器的代码片段；多行用 <code>\n</code> 表示，缩进按语言约定</td></tr><tr><td><code>mode</code></td><td>string</td><td>是</td><td>插入模式，只能是 <code>&quot;line&quot;</code> 或 <code>&quot;exp&quot;</code>；历史值 <code>&quot;lc&quot;</code> 视同 <code>&quot;exp&quot;</code></td></tr><tr><td><code>desc</code></td><td>string</td><td>新数据必填</td><td>英文功能说明，单行，悬停时显示；历史数据可缺省</td></tr><tr><td><code>desc_i18n</code></td><td>object</td><td>新数据必填</td><td>中文功能说明，当前约定只含 <code>zh</code> 键：<code>{ &quot;zh&quot;: &quot;...&quot; }</code>；显示时优先当前界面语言，缺失则回退 <code>desc</code></td></tr></tbody></table></div>
+<p><code>desc</code> / <code>desc_i18n.zh</code> 写法要求：</p>
+<ul>
+<li>讲清「这个积木做什么 / 插入后得到什么效果」，不要只复述 <code>label</code> 或 <code>code</code>，也不要写「这是一个积木」这类空话。</li>
+<li>英文与中文语义一致，每条一句话、单行（不含换行），建议英文 15–120 字符、中文 10–60 字，最长不超过 160 字符。</li>
+<li>说明中尽量不用双引号；必须使用时按 JSON 规则转义。</li>
+</ul>
+<h3 id="sec-schema-mode">5.5 mode 插入模式<a class="anchor" href="#sec-schema-mode" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>值</th><th>名称</th><th>插入行为</th><th>适用场景</th></tr></thead><tbody><tr><td><code>line</code></td><td>行插入</td><td>插入到当前行行首，保留缩进；多行模板首行不加缩进，后续行加当前缩进（空行不加），末尾补换行与缩进</td><td>声明、赋值、函数/类、模块、<code>if</code> / <code>for</code> / <code>while</code>、块结构等完整语句</td></tr><tr><td><code>exp</code></td><td>表达式插入</td><td>插入到光标/鼠标所在的确切字符位置；单行且开启「表达式去分号」时自动去掉末尾 <code>;</code>，多行不去分号但后续行加当前缩进</td><td>运算符、函数调用、表达式片段、可嵌入其他语句的片段</td></tr></tbody></table></div>
+<p>历史兼容：旧版 <code>lc</code> 在导入或读取时统一升级为 <code>exp</code>。</p>
+<h3 id="sec-schema-icon">5.6 图标 icon<a class="anchor" href="#sec-schema-icon" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<ul>
+<li><code>icon</code> 填编辑器内置图标名，<strong>不带 <code>fa-</code> 前缀</strong>（例如 <code>code</code>、<code>file-import</code>、<code>list</code>、<code>terminal</code>、<code>database</code>、<code>bolt</code>、<code>cube</code>）。</li>
+<li>分类和积木都必须填；优先使用对应语言提示词文件中的图标白名单，不要编造新图标名。</li>
+<li>各语言白名单略有差异，生成时以该语言提示词文件为准。</li>
+</ul>
+<h3 id="sec-schema-conventions">5.7 字符串、缩进与各语言差异<a class="anchor" href="#sec-schema-conventions" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<p>所有 JSON 文件必须严格合法：双引号字符串、无注释、无尾随逗号；字符串中的双引号写 <code>\&quot;</code>，反斜杠写 <code>\\</code>，换行写 <code>\n</code>（两个字符，不是真实换行），制表符写 <code>\t</code>；<code>code</code> 中不要使用制表符。</p>
+<div class="table-wrap"><table class="cols-3"><thead><tr><th>语言</th><th>缩进约定</th><th>特殊约定</th></tr></thead><tbody><tr><td>Verilog</td><td>3 个空格一级</td><td>多行块内部的占位空行用「缩进空格 + 换行」表示；不要在 <code>code</code> 末尾留多余空行；不要使用任何占位符（如 <code>{{STD}}</code>）</td></tr><tr><td>C++</td><td>4 个空格一级</td><td>当前 JSON 直接写 <code>std::</code>（历史 <code>{{STD}}</code> 占位符已在内置数据中展开）；<code>c</code> 子分组通常不用 <code>std::</code>，<code>cpp</code> 子分组的 <code>cout</code> / <code>cin</code> / <code>string</code> / 数学函数等使用</td></tr><tr><td>Python</td><td>4 个空格一级</td><td>不加结尾分号；<code>if</code> / <code>for</code> / <code>while</code> / <code>def</code> / <code>class</code> / <code>try</code> / <code>with</code> 等多行结构用 <code>line</code>，<code>code</code> 末尾写 <code>\n    </code> 让光标落在缩进后的空行</td></tr><tr><td>JavaScript</td><td>4 个空格一级</td><td>直接写原生 JavaScript；模块可用 ES Module（<code>import</code> / <code>export</code>）或 CommonJS（<code>require</code> / <code>module.exports</code>）</td></tr><tr><td>Shell</td><td>4 个空格一级</td><td>直接写 Bash / sh 或 csh 语法；按 <code>sh-*</code> / <code>csh-*</code> 子分组区分风格</td></tr></tbody></table></div>
+<h3 id="sec-schema-example">5.8 最小示例<a class="anchor" href="#sec-schema-example" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<div class="code-block" data-lang="json"><div class="code-head"><span class="code-lang">JSON</span><button class="copy-btn" type="button" aria-label="复制代码"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">复制</span></button></div><pre><code><span class="tok-punc">[</span>
+  <span class="tok-punc">{</span>
+    <span class="tok-key">&quot;id&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;cat-js-var&quot;</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;category&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;Variables&quot;</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;category_i18n&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">{</span> <span class="tok-key">&quot;zh&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;变量&quot;</span> <span class="tok-punc">}</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;icon&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;database&quot;</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;collapsed&quot;</span><span class="tok-punc">:</span> <span class="tok-lit">false</span><span class="tok-punc">,</span>
+    <span class="tok-key">&quot;subgroups&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">{</span>
+      <span class="tok-key">&quot;none&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">[</span>
+        <span class="tok-punc">{</span>
+          <span class="tok-key">&quot;id&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;js-let-num&quot;</span><span class="tok-punc">,</span>
+          <span class="tok-key">&quot;icon&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;database&quot;</span><span class="tok-punc">,</span>
+          <span class="tok-key">&quot;label&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;let x = 10;&quot;</span><span class="tok-punc">,</span>
+          <span class="tok-key">&quot;code&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;let x = 10;&quot;</span><span class="tok-punc">,</span>
+          <span class="tok-key">&quot;mode&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;line&quot;</span><span class="tok-punc">,</span>
+          <span class="tok-key">&quot;desc&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;Declare a block-scoped variable x initialized to 10.&quot;</span><span class="tok-punc">,</span>
+          <span class="tok-key">&quot;desc_i18n&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">{</span> <span class="tok-key">&quot;zh&quot;</span><span class="tok-punc">:</span> <span class="tok-str">&quot;声明块级作用域变量 x，初始值为 10。&quot;</span> <span class="tok-punc">}</span>
+        <span class="tok-punc">}</span>
+      <span class="tok-punc">]</span><span class="tok-punc">,</span>
+      <span class="tok-key">&quot;array&quot;</span><span class="tok-punc">:</span> <span class="tok-punc">[</span><span class="tok-punc">]</span>
+    <span class="tok-punc">}</span>
+  <span class="tok-punc">}</span>
+<span class="tok-punc">]</span></code></pre></div>
+<h3 id="sec-schema-compat">5.9 兼容性与校验<a class="anchor" href="#sec-schema-compat" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<ul>
+<li>编辑器导入时会做结构归一化：补齐缺失的 <code>none</code> / <code>v</code> / <code>va</code> 等约定键、迁移历史 <code>c</code> / <code>cpp</code> 结构、补齐缺失的 <code>id</code> 与图标，并把 <code>lc</code> 模式转为 <code>exp</code>。但<strong>新生成的数据应显式写全约定键和字段</strong>，不要依赖导入时的兜底。</li>
+<li>所有 <code>id</code>（分类与积木）应全局唯一；同一分类内 <code>label</code> 不要重复，否则增量导入会互相覆盖。</li>
+<li>增量导入规则：按分类 <code>category</code> 和积木 <code>label</code> 合并；已存在的积木替换，不存在的积木追加到对应子分组末尾。</li>
+<li>覆盖导入规则：清空现有积木，完全使用导入的配置。</li>
+<li>建议每次生成后用 <code>python -m json.tool &lt;file&gt;</code> 或任意 JSON 校验器检查语法，再按 <a href="#sec-ai-checklist">6.4 检查清单</a> 核对结构。</li>
+</ul>
+<h2 id="sec-ai">6. 使用 AI 生成积木<a class="anchor" href="#sec-ai" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<h3 id="sec-ai-flow">6.1 生成流程<a class="anchor" href="#sec-ai-flow" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<ol>
+<li><strong>明确需求</strong>：确定目标语言、主题/分类、每类积木数量、必须覆盖的知识点、依赖库与初始化代码、子分组方式，以及是否需要中英文悬停说明。</li>
+<li><strong>选择提示词</strong>：从 <a href="#sec-ai-prompts">6.2 提示词文件</a> 选择对应语言的提示词，把完整提示词和需求一起发给 AI。</li>
+<li><strong>小批量生成</strong>：先让 AI 生成 1 个分类（建议 8–15 个积木）验证格式和代码质量，确认后再扩展到更多分类。</li>
+<li><strong>保存与校验</strong>：把输出保存为 JSON 文件，检查 JSON 语法、字段、唯一 <code>id</code>、<code>mode</code>、图标、缩进和代码可运行性（见 <a href="#sec-ai-checklist">6.4</a>）。</li>
+<li><strong>导入编辑器测试</strong>：在编辑器中通过「导入积木配置」载入，实际点击插入，检查缩进、换行、光标位置、<code>line</code> / <code>exp</code> 行为和悬停说明。</li>
+<li><strong>入库与同步文档</strong>：将通过测试的 JSON 放入 <code>blocks/</code>，更新 <a href="#sec-overview">第 2、3 节</a> 的统计和分类说明，重新生成 <a href="./blocks.html">blocks.html</a>。</li>
+</ol>
+<h3 id="sec-ai-prompts">6.2 提示词文件<a class="anchor" href="#sec-ai-prompts" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<div class="table-wrap"><table class="cols-4"><thead><tr><th>语言</th><th>提示词文件</th><th>期望输出</th><th>关键约束</th></tr></thead><tbody><tr><td>Verilog</td><td><a href="./scratchverilog_block_json_ai_prompt.txt">scratchverilog_block_json_ai_prompt.txt</a></td><td>纯 JSON 数组（不要 Markdown 围栏和解释）</td><td><code>subgroups</code> 必须含 <code>none</code> / <code>v</code> / <code>va</code>；3 空格缩进；禁止占位符和 <code>\t</code></td></tr><tr><td>C++</td><td><a href="./scratchcpp_block_json_ai_prompt.txt">scratchcpp_block_json_ai_prompt.txt</a></td><td>纯 JSON 数组</td><td><code>subgroups</code> 必须含 <code>none</code> / <code>c</code> / <code>cpp</code>；4 空格缩进；直接写 <code>std::</code></td></tr><tr><td>Python</td><td><a href="./scratchpython_block_json_ai_prompt.txt">scratchpython_block_json_ai_prompt.txt</a></td><td>JavaScript 数组字面量 <code>const DEFAULT_BLOCKS_PYTHON = [...]</code>（注意不是纯 JSON）</td><td><code>subgroups</code> 必须含 <code>none</code> / <code>py</code>；4 空格缩进；不加分号；Containers 有固定子分组规则</td></tr><tr><td>JavaScript</td><td><a href="./scratchjavascript_block_json_ai_prompt.txt">scratchjavascript_block_json_ai_prompt.txt</a></td><td>纯 JSON 数组</td><td><code>subgroups</code> 必须含 <code>none</code>；可自定义 <code>array</code> / <code>object</code> / <code>json</code>；4 空格缩进</td></tr><tr><td>Shell</td><td>暂无专用提示词</td><td>建议复用 JavaScript 提示词的结构，改为 Shell 语法与子分组约定</td><td><code>subgroups</code> 必须含 <code>none</code>；可用 <code>sh-*</code> / <code>csh-*</code> 等自定义键；4 空格缩进</td></tr></tbody></table></div>
+<p>使用提示词时的注意事项：</p>
+<ul>
+<li>提示词文件中的规则是生成约束，<strong>第 5 节的字段说明是通用格式基准</strong>；如果两者细节有出入（例如历史占位符说明），以第 5 节和实际编辑器行为为准，并在生成前向 AI 说明清楚。</li>
+<li>Python 提示词要求输出的是 JavaScript 数组字面量，方便直接粘贴进 <code>index.html</code> 的 <code>DEFAULT_BLOCKS_PYTHON</code>；如需保存为 <code>.json</code> 文件，可要求 AI 改输出标准 JSON（双引号、无变量声明）。</li>
+<li>提示词里的图标白名单是硬约束；如模型编造图标名，要求其从白名单中选语义最接近的替换。</li>
+</ul>
+<h3 id="sec-ai-template">6.3 需求描述模板<a class="anchor" href="#sec-ai-template" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<p>把下面的模板填好后，连同对应语言的提示词文件一起发给 AI：</p>
+<div class="code-block" data-lang="text"><div class="code-head"><span class="code-lang">TEXT</span><button class="copy-btn" type="button" aria-label="复制代码"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span class="copy-label">复制</span></button></div><pre><code>请为【语言】生成一份积木配置，严格遵循我提供的提示词文件中的格式与约束。
+
+目标：
+- 主题 / 新分类名：【例如：网络请求 / HTTP Client】
+- 分类数：【N】；每个分类积木数：【范围或固定值】
+- 必须覆盖的功能点：【...】
+- 依赖库与初始化要求：【...】
+- 子分组方式：【例如 none + 自定义子分组名】
+- 语言版本 / 运行环境：【例如 Python 3.10 + requests】
+- 是否需要中英文悬停说明：需要（desc 英文 + desc_i18n.zh 中文，均非空单行）
+
+输出要求：
+- 只输出合法的 JSON（或按提示词要求输出数组字面量），不要解释、不要多余文字。
+- 所有 id 全局唯一；所有 label 不重复；所有 icon 必须在白名单内。
+- 多行 code 用 \n 分隔，按该语言约定缩进，不使用制表符。
+- 输出前请按提示词中的自检清单逐条核对。</code></pre></div>
+<h3 id="sec-ai-checklist">6.4 生成后检查清单<a class="anchor" href="#sec-ai-checklist" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<ul class="task-list">
+<li><input class="task-box" type="checkbox" disabled> 文件能被 JSON 解析（或数组字面量语法正确，无尾逗号、无注释、无真实换行代替 <code>\n</code>）。</li>
+<li><input class="task-box" type="checkbox" disabled> 顶层是非空数组；每个分类有 <code>id</code>、<code>category</code>、<code>icon</code>、<code>collapsed</code>、<code>subgroups</code>。</li>
+<li><input class="task-box" type="checkbox" disabled> <code>subgroups</code> 含 <code>none</code> 及该语言要求的固定键（如 <code>v</code> / <code>va</code>、<code>c</code> / <code>cpp</code>、<code>py</code>）。</li>
+<li><input class="task-box" type="checkbox" disabled> 所有分类和积木的 <code>id</code> 全局唯一；同一分类内 <code>label</code> 不重复。</li>
+<li><input class="task-box" type="checkbox" disabled> 每个积木有 <code>id</code>、<code>icon</code>、<code>label</code>、<code>code</code>、<code>mode</code>、<code>desc</code>、<code>desc_i18n</code>；<code>desc_i18n</code> 只含 <code>zh</code> 键。</li>
+<li><input class="task-box" type="checkbox" disabled> <code>mode</code> 只出现 <code>line</code> / <code>exp</code>（不出现 <code>lc</code> 等旧值）。</li>
+<li><input class="task-box" type="checkbox" disabled> <code>icon</code> 全部在对应语言的图标白名单内，不带 <code>fa-</code> 前缀。</li>
+<li><input class="task-box" type="checkbox" disabled> <code>code</code> 是合法、可运行的语言片段；缩进符合约定，无制表符、无占位符、无多余尾随空行。</li>
+<li><input class="task-box" type="checkbox" disabled> <code>desc</code> 与 <code>desc_i18n.zh</code> 均非空、单行、语义一致，且不是简单复述 <code>label</code> / <code>code</code>。</li>
+<li><input class="task-box" type="checkbox" disabled> 实际导入编辑器测试：面板显示正常，点击/拖拽插入位置与缩进正确，悬停说明能显示。</li>
+</ul>
+<h3 id="sec-ai-import">6.5 导入编辑器与入库<a class="anchor" href="#sec-ai-import" aria-label="链接到本节" title="链接到本节">#</a></h3>
+<ul>
+<li><strong>导入</strong>：编辑器积木面板菜单 →「导入积木配置」→ 选择 JSON 文件 → 选择「覆盖导入」或「增量导入」。
+<ul>
+<li>覆盖导入：清空现有积木，完全使用导入的配置。</li>
+<li>增量导入：按分类 <code>category</code> 和积木 <code>label</code> 合并；已存在替换，不存在追加到对应子分组末尾。</li>
+</ul></li>
+<li><strong>导出</strong>：积木面板菜单 →「导出积木配置」，生成 <code>blocks-config-&lt;时间戳&gt;.json</code>，可另存到本目录作为新积木集。</li>
+<li><strong>存储</strong>：编辑器把当前积木配置保存在 localStorage 的 <code>blocks-config-v2</code> 键中。</li>
+<li><strong>内置核心积木</strong>：五种语言的核心积木内置在 <code>index.html</code> 的 <code>DEFAULT_BLOCKS_*</code> 常量中；<code>blocks/</code> 下的 JSON 用于归档、导入、AI 生成参考和二次开发。修改核心内置积木需要改母板 <code>index.html</code> 并运行 <code>python build.pyx</code> 重建派生页面。</li>
+<li><strong>入库</strong>：新增或更新 JSON 后，同步更新本文件第 2、3 节统计，并重新生成 <code>blocks.html</code>（页面数据为内嵌静态数据，不会自动读取新 JSON）。</li>
+</ul>
+<h2 id="sec-maintenance">7. 维护说明<a class="anchor" href="#sec-maintenance" aria-label="链接到本节" title="链接到本节">#</a></h2>
+<ul>
+<li><strong>数据源</strong>：以 <code>blocks/*.json</code> 的实际内容为准；本文件中的统计数字和 <code>blocks.html</code> 都是基于这些 JSON 的汇总。</li>
+<li><strong>本文件的 HTML 版</strong>：修改本文件后，在项目根目录运行 <code>md2html.bat</code>（或 <code>python md2html.pyx</code>）重新生成 <a href="./README_blocks.html">README_blocks.html</a>。脚本无第三方依赖，同时保留 <code>md2html.py</code> 与 <code>md2html.pyx</code> 两份相同副本（<code>.pyx</code> 为主用版本，避免 <code>.py</code> 被环境加密）；也支持把任意 <code>.md</code> 文件拖到 <code>md2html.bat</code> 上或传入路径批量转换。</li>
+<li><strong>配套 Markdown</strong>：<code>scratchpython_*.md</code> 等说明文档的汇总数字可能滞后于 JSON，如有冲突以 JSON 为准。</li>
+<li><strong>新增积木集时</strong>：
+<ol>
+<li>把校验通过的 JSON 放入 <code>blocks/</code>，文件名建议 <code>scratch&lt;语言&gt;_&lt;主题&gt;_json_&lt;YYYYMMDD&gt;.json</code>。</li>
+<li>更新本文件第 2 节总览和第 3 节对应语言的分类构成。</li>
+<li>重新生成 <code>blocks.html</code>，确保页面数据、统计与 README 一致。</li>
+<li>如新增了语言或新的 AI 生成规范，补充对应提示词文件和 <a href="#sec-ai-prompts">6.2 节</a>。</li>
+</ol></li>
+<li><strong>校验建议</strong>：提交前检查所有相对链接是否存在、JSON 是否可解析、<code>id</code> 是否唯一，以及 <code>blocks.html</code> 中的数量是否与 JSON 一致。</li>
+</ul>
+        <footer class="doc-footer">
+            <span>源文件：<a href="README_blocks.md" target="_blank" rel="noopener">README_blocks.md</a> · 由 md2html.pyx 转换生成</span>
+            <span>34 个标题 · 17 张表格 · 4 段代码</span>
+        </footer>
+    </article>
+</div>
+
+<button class="back-top" id="backTop" type="button" aria-label="回到顶部" title="回到顶部">
+    <svg class="icon"><use href="#i-up"/></svg>
+</button>
+
+<script>
+(function () {
+    'use strict';
+    var root = document.documentElement;
+
+    document.getElementById('themeToggle').addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try { localStorage.setItem('blocks-theme', next); } catch (e) {}
+    });
+
+    document.getElementById('brandLink').addEventListener('click', function (event) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function fallbackCopy(text, done) {
+        try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            done(ok);
+        } catch (e) {
+            done(false);
+        }
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.copy-btn'), function (btn) {
+        btn.addEventListener('click', function () {
+            var block = btn.closest('.code-block');
+            var code = block ? block.querySelector('pre code') : null;
+            var text = code ? code.textContent : '';
+            var label = btn.querySelector('.copy-label');
+            var timer = null;
+            function done(ok) {
+                btn.classList.toggle('copied', ok);
+                if (label) label.textContent = ok ? '已复制' : '复制失败';
+                clearTimeout(timer);
+                timer = setTimeout(function () {
+                    btn.classList.remove('copied');
+                    if (label) label.textContent = '复制';
+                }, 1600);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+                    fallbackCopy(text, done);
+                });
+            } else {
+                fallbackCopy(text, done);
+            }
+        });
+    });
+
+    var topBtn = document.getElementById('backTop');
+    function syncTopBtn() {
+        topBtn.classList.toggle('show', (window.scrollY || document.documentElement.scrollTop || 0) > 480);
+    }
+    window.addEventListener('scroll', syncTopBtn, { passive: true });
+    topBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    syncTopBtn();
+})();
+</script>
+</body>
+</html>

@@ -2815,8 +2815,9 @@ if (__bootError) {
         <button id="openBtn" data-i18n="btnOpen" data-i18n-title="btnOpenTitle" title="打开文件"><svg class="icon"><use href="#icon-folder-open"/></svg> 打开</button>
         <button id="saveBtn" data-i18n="btnSave" data-i18n-title="btnSaveTitle" title="保存 (Ctrl+S)"><svg class="icon"><use href="#icon-save"/></svg> 保存</button>
         <button id="saveAsBtn" data-i18n="btnSaveAs" data-i18n-title="btnSaveAsTitle" title="另存为 (Ctrl+Shift+S)"><svg class="icon"><use href="#icon-file-signature"/></svg> 另存为</button>
+        <span class="divider"></span>
         <button id="clipboardImportBtn" data-i18n="btnImportClip" data-i18n-title="btnImportClipTitle" title="从剪贴板导入代码"><svg class="icon"><use href="#icon-paste"/></svg> 导入剪贴板</button>
-        <button id="clipboardExportBtn" data-i18n="btnExportClip" data-i18n-title="btnExportClipTitle" title="导出代码到剪贴板"><svg class="icon"><use href="#icon-copy"/></svg> 导出剪贴板</button>
+        <button id="clipboardExportBtn" data-i18n="btnExportClip" data-i18n-title="btnExportClipTitle" title="导出代码到剪贴板"><svg class="icon"><use href="#icon-copy"/></svg> 导出</button>
         <span class="divider"></span>
         <button id="clearBtn" data-i18n="btnClear" data-i18n-title="btnClearTitle" title="清空编辑器（可撤销）"><svg class="icon"><use href="#icon-trash"/></svg> 清空</button>
         <button id="exampleBtn" data-i18n="btnExample" data-i18n-title="btnExampleTitle" title="插入示例代码"><svg class="icon"><use href="#icon-lightbulb"/></svg> 示例</button>
@@ -2853,7 +2854,7 @@ if (__bootError) {
             <button class="ultra-menu-item" data-action="file" data-target="saveAsBtn"><svg class="icon"><use href="#icon-file-signature"/></svg> <span data-i18n="btnSaveAs">另存为</span></button>
             <span class="ultra-menu-sep"></span>
             <button class="ultra-menu-item" data-action="file" data-target="clipboardImportBtn"><svg class="icon"><use href="#icon-paste"/></svg> <span data-i18n="btnImportClip">导入剪贴板</span></button>
-            <button class="ultra-menu-item" data-action="file" data-target="clipboardExportBtn"><svg class="icon"><use href="#icon-copy"/></svg> <span data-i18n="btnExportClip">导出剪贴板</span></button>
+            <button class="ultra-menu-item" data-action="file" data-target="clipboardExportBtn"><svg class="icon"><use href="#icon-copy"/></svg> <span data-i18n="btnExportClip">导出</span></button>
             <span class="ultra-menu-sep"></span>
             <button class="ultra-menu-item" data-action="file" data-target="clearBtn"><svg class="icon"><use href="#icon-trash"/></svg> <span data-i18n="btnClear">清空</span></button>
             <button class="ultra-menu-item" data-action="file" data-target="exampleBtn"><svg class="icon"><use href="#icon-lightbulb"/></svg> <span data-i18n="btnExample">示例</span></button>
@@ -4147,7 +4148,7 @@ if (__bootError) {
                 msgDownloaded: '已下载（存到浏览器下载目录）',
                 btnImportClip: '导入剪贴板',
                 btnImportClipTitle: '从剪贴板导入代码',
-                btnExportClip: '导出剪贴板',
+                btnExportClip: '导出',
                 btnExportClipTitle: '导出代码到剪贴板',
                 btnClear: '清空',
                 btnClearTitle: '清空编辑器（可撤销）',
@@ -4514,7 +4515,7 @@ if (__bootError) {
                 msgDownloaded: 'Downloaded to your browser download folder',
                 btnImportClip: 'Clipboard Import',
                 btnImportClipTitle: 'Import code from clipboard',
-                btnExportClip: 'Clipboard Export',
+                btnExportClip: 'Export',
                 btnExportClipTitle: 'Export code to clipboard',
                 btnClear: 'Clear',
                 btnClearTitle: 'Clear the editor (undoable)',
@@ -9901,16 +9902,40 @@ TODO: replace this sample with your own notes.
             setTimeout(pushHistoryImmediate, 0);
         }
 
+        // ==================== 界面 90% 缩放下的坐标换算 ====================
+        // CSS zoom 只缩放渲染：clientX/clientY 与 getBoundingClientRect() 拿到的是
+        // 视口像素，而浮层 style.left/top 用的是布局像素，二者必须除一次 zoom 才能对齐。
+        function uiZoom() {
+            try {
+                const z = parseFloat(getComputedStyle(document.documentElement).zoom);
+                return (isFinite(z) && z > 0) ? z : 1;
+            } catch (e) { return 1; }
+        }
+        function uiViewport() {
+            const z = uiZoom();
+            return { w: window.innerWidth / z, h: window.innerHeight / z };
+        }
+        function uiRect(el) {
+            const r = el.getBoundingClientRect();
+            const z = uiZoom();
+            return {
+                left: r.left / z, top: r.top / z,
+                right: r.right / z, bottom: r.bottom / z,
+                width: r.width / z, height: r.height / z
+            };
+        }
+
         function getOffsetFromPoint(clientX, clientY) {
             const rect = codeInput.getBoundingClientRect();
+            const z = uiZoom();
             const paddingTop = 16;
             // 左侧留白与 CSS padding-left 保持一致（行号 / 折叠列）
             const paddingLeft = foldGutterPadLeft();
             const lineHeight = editorLineHeight();
             const charWidth = editorCharWidth();
 
-            const relY = clientY - rect.top + codeInput.scrollTop - paddingTop;
-            const relX = clientX - rect.left + codeInput.scrollLeft - paddingLeft;
+            const relY = (clientY - rect.top) / z + codeInput.scrollTop - paddingTop;
+            const relX = (clientX - rect.left) / z + codeInput.scrollLeft - paddingLeft;
 
             let lineIndex = Math.floor(relY / lineHeight);
             if (lineIndex < 0) lineIndex = 0;
@@ -10714,6 +10739,9 @@ TODO: replace this sample with your own notes.
 
         function updateDragPreview(x, y, mode) {
             if (!dragPreviewEl) return;
+            const z = uiZoom();
+            const vp = uiViewport();
+            x /= z; y /= z;
             const w = dragPreviewSize.w;
             const h = dragPreviewSize.h;
             const margin = 8;
@@ -10726,12 +10754,12 @@ TODO: replace this sample with your own notes.
             } else {
                 left = x + 12;
                 top = y + 12;
-                if (top + h > window.innerHeight - margin) top = y - h - 12;
+                if (top + h > vp.h - margin) top = y - h - 12;
             }
 
             // 越界钳制：贴边而不是翻转，避免指针微动时预览来回跳
-            left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
-            top = Math.max(margin, Math.min(top, window.innerHeight - h - margin));
+            left = Math.max(margin, Math.min(left, vp.w - w - margin));
+            top = Math.max(margin, Math.min(top, vp.h - h - margin));
 
             dragPreviewEl.style.left = left + 'px';
             dragPreviewEl.style.top = top + 'px';
@@ -10847,17 +10875,20 @@ TODO: replace this sample with your own notes.
             const margin = 8, offX = 12, offY = 18;
             const w = blockTipEl.offsetWidth;
             const h = blockTipEl.offsetHeight;
-            const vw = window.innerWidth, vh = window.innerHeight;
+            const vp = uiViewport();
+            const z = uiZoom();
+            const vw = vp.w, vh = vp.h;
             let left, top;
             if (point) {
                 // 类似原生 title：贴着鼠标右下方弹出，靠边时翻到左侧 / 上方
-                left = point.x + offX;
-                top = point.y + offY;
-                if (left + w > vw - margin) left = point.x - w - offX;
-                if (top + h > vh - margin) top = point.y - h - offY;
+                const px = point.x / z, py = point.y / z;
+                left = px + offX;
+                top = py + offY;
+                if (left + w > vw - margin) left = px - w - offX;
+                if (top + h > vh - margin) top = py - h - offY;
             } else {
                 // 没有鼠标坐标（Ctrl+/ 浮层键盘切换高亮行）：贴在锚点下方
-                const r = anchor.getBoundingClientRect();
+                const r = uiRect(anchor);
                 left = r.left + offX;
                 top = r.bottom + 4;
                 if (left + w > vw - margin) left = vw - w - margin;
@@ -12053,10 +12084,12 @@ TODO: replace this sample with your own notes.
             if (!active) return;
             const listRect = blockPickerList.getBoundingClientRect();
             const itemRect = active.getBoundingClientRect();
+            // rect 是视口像素，scrollTop 是布局像素，缩放时要除一次 zoom
+            const z = uiZoom();
             if (itemRect.top < listRect.top) {
-                blockPickerList.scrollTop -= (listRect.top - itemRect.top);
+                blockPickerList.scrollTop -= (listRect.top - itemRect.top) / z;
             } else if (itemRect.bottom > listRect.bottom) {
-                blockPickerList.scrollTop += (itemRect.bottom - listRect.bottom);
+                blockPickerList.scrollTop += (itemRect.bottom - listRect.bottom) / z;
             }
         }
 
@@ -12072,7 +12105,7 @@ TODO: replace this sample with your own notes.
             const charWidth = editorCharWidth();
             const padTop = 16;
             const padLeft = foldGutterPadLeft();
-            const rect = codeInput.getBoundingClientRect();
+            const rect = uiRect(codeInput);
             return {
                 left: rect.left + padLeft + col * charWidth - codeInput.scrollLeft,
                 top: rect.top + padTop + (lineIdx + 1) * lineHeight - codeInput.scrollTop
@@ -12082,21 +12115,23 @@ TODO: replace this sample with your own notes.
         function positionBlockPicker(source, point) {
             const pw = blockPicker.offsetWidth || 670;
             const ph = blockPicker.offsetHeight || 300;
+            const vp = uiViewport();
+            const z = uiZoom();
             const margin = 8;
             let left, top;
 
             if (source === 'toolbar') {
                 // 工具栏按钮触发：窗口居中。此时焦点在按钮上，用户没有「贴光标」的预期，
                 // 居中也不会因为光标在视口外而被顶出屏幕。
-                left = (window.innerWidth - pw) / 2;
-                top = (window.innerHeight - ph) / 2;
+                left = (vp.w - pw) / 2;
+                top = (vp.h - ph) / 2;
             } else {
                 // keyboard（Ctrl+/）/ ctrl-click（Ctrl+点编辑器）：贴光标
                 const pt = point || getCaretPixelPos();
-                left = pt.left;
-                top = pt.top;
+                left = point ? pt.left / z : pt.left;
+                top = point ? pt.top / z : pt.top;
                 // 下方放不下就翻到上方（24 = 光标行高 + 间距，避免盖住当前行）
-                if (top + ph > window.innerHeight - margin) {
+                if (top + ph > vp.h - margin) {
                     top = top - ph - 24;
                 }
             }
@@ -12104,12 +12139,12 @@ TODO: replace this sample with your own notes.
             // 四向最终钳制：无论翻没翻、光标在不在视口内（含居中值在极小窗口下为负），
             // 浮层都留在视口内
             if (top < margin) top = margin;
-            if (top > window.innerHeight - ph - margin) {
-                top = Math.max(margin, window.innerHeight - ph - margin);
+            if (top > vp.h - ph - margin) {
+                top = Math.max(margin, vp.h - ph - margin);
             }
             if (left < margin) left = margin;
-            if (left > window.innerWidth - pw - margin) {
-                left = Math.max(margin, window.innerWidth - pw - margin);
+            if (left > vp.w - pw - margin) {
+                left = Math.max(margin, vp.w - pw - margin);
             }
 
             blockPicker.style.left = Math.round(left) + 'px';
@@ -12439,10 +12474,11 @@ TODO: replace this sample with your own notes.
             if (!active) return;
             const listRect = dabbrevList.getBoundingClientRect();
             const itemRect = active.getBoundingClientRect();
+            const z = uiZoom();
             if (itemRect.top < listRect.top) {
-                dabbrevList.scrollTop -= (listRect.top - itemRect.top);
+                dabbrevList.scrollTop -= (listRect.top - itemRect.top) / z;
             } else if (itemRect.bottom > listRect.bottom) {
-                dabbrevList.scrollTop += (itemRect.bottom - listRect.bottom);
+                dabbrevList.scrollTop += (itemRect.bottom - listRect.bottom) / z;
             }
         }
 
@@ -12454,7 +12490,8 @@ TODO: replace this sample with your own notes.
          * @param {number} [caretLine] 已算好的光标行号（0 起）；省略则自己数一次
          */
         function positionDabbrevFor(el, caretLine) {
-            const rect = el.getBoundingClientRect();
+            const rect = uiRect(el);
+            const vp = uiViewport();
             const margin = 8;
 
             // 不读 offsetWidth/offsetHeight：那会在写 DOM 后强制一次全量 layout，
@@ -12470,8 +12507,8 @@ TODO: replace this sample with your own notes.
             if (dabbrevState.source === 'toolbar') {
                 // 工具栏「补全」按钮触发：窗口居中。此时焦点在按钮上，没有「贴光标」的预期，
                 // 光标在视口外时也不会把浮层顶出屏幕。
-                left = (window.innerWidth - pw) / 2;
-                top = (window.innerHeight - ph) / 2;
+                left = (vp.w - pw) / 2;
+                top = (vp.h - ph) / 2;
             } else if (el === codeInput) {
                 // 编辑器：贴着光标
                 const p = caretScreenPoint(caretLine);
@@ -12485,17 +12522,17 @@ TODO: replace this sample with your own notes.
 
             // 贴光标的入口：下方放不下就翻到上方（24 = 光标行高 + 间距）。
             // 居中入口不需要翻，直接进后面的视口钳制。
-            if (dabbrevState.source !== 'toolbar' && top + ph > window.innerHeight - margin) {
+            if (dabbrevState.source !== 'toolbar' && top + ph > vp.h - margin) {
                 top = Math.max(margin, top - ph - 24);
             }
             // 无论翻没翻、居中值在极窄窗口下是否为负，都钳到视口内，保证浮层永远可见
             if (top < margin) top = margin;
-            const maxTop = window.innerHeight - ph - margin;
+            const maxTop = vp.h - ph - margin;
             if (top > maxTop) top = Math.max(margin, maxTop);
 
             // 左右对称钳制（窄屏时贴右边缘也不会出界）
             if (left < margin) left = margin;
-            const maxLeft = window.innerWidth - pw - margin;
+            const maxLeft = vp.w - pw - margin;
             if (left > maxLeft) left = Math.max(margin, maxLeft);
 
             dabbrevPicker.style.left = Math.round(left) + 'px';
@@ -12513,7 +12550,7 @@ TODO: replace this sample with your own notes.
             const line = caretLine === undefined ? caretLineIndex() : caretLine;
             const lastNl = pos > 0 ? src.lastIndexOf('\n', pos - 1) : -1;
             const col = pos - lastNl - 1;
-            const rect = codeInput.getBoundingClientRect();
+            const rect = uiRect(codeInput);
             const padLeft = foldGutterPadLeft();
             return {
                 left: rect.left + padLeft + col * editorCharWidth() - codeInput.scrollLeft,
@@ -13821,7 +13858,9 @@ html[data-theme="light"] {
   --scroll-hover: #8e7dff;
 }
 * { box-sizing: border-box; }
-html, body { min-height: 100%; }
+/* 运行结果页也跟随主界面整体缩到 90%（浏览器 90% 缩放的等效视觉） */
+html { zoom: 0.9; }
+html, body { min-height: 111.111%; }
 body {
   margin: 0;
   padding: 30px 20px 40px;
@@ -15086,8 +15125,9 @@ kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); 
         }
 
         function positionUltraMenu(menu, btn) {
-            // 菜单 position: fixed（视口坐标）；按钮在第二行工具栏里，不能再减 barRect
-            const btnRect = btn.getBoundingClientRect();
+            // 菜单 position: fixed（视口坐标）；按钮在第二行工具栏里，不能再减 barRect。
+            // CSS zoom 下 rect 是视口像素、style.left/top 是布局像素，统一除一次 zoom。
+            const btnRect = uiRect(btn);
             menu.style.left = btnRect.left + 'px';
             menu.style.top = (btnRect.bottom + 4) + 'px';
         }
@@ -15099,9 +15139,10 @@ kbd { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); 
                 positionUltraMenu(menu, btn);
                 menu.classList.add('show');
                 // 靠右的按钮（如字体菜单）菜单可能超出视口右边界，钳回视口内
-                const r = menu.getBoundingClientRect();
-                if (r.right > window.innerWidth - 8) {
-                    menu.style.left = Math.max(8, window.innerWidth - r.width - 8) + 'px';
+                const r = uiRect(menu);
+                const vp = uiViewport();
+                if (r.right > vp.w - 8) {
+                    menu.style.left = Math.max(8, vp.w - r.width - 8) + 'px';
                 }
             }
         }
