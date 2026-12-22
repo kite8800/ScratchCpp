@@ -886,6 +886,7 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
     <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
 </svg>
 
 <header class="topbar">
@@ -910,6 +911,7 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
     <aside class="sidebar" id="sidebar" aria-label="积木集导航"></aside>
     <main class="main">
         <section id="overviewView" class="view" aria-label="总览"></section>
+        <section id="usageView" class="view" hidden aria-label="使用说明"></section>
         <section id="formatView" class="view" hidden aria-label="积木格式说明"></section>
         <section id="promptView" class="view" hidden aria-label="生成积木 Prompt"></section>
         <section id="browserView" class="view" hidden aria-label="积木浏览">
@@ -996,6 +998,8 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
             '<span style="display:flex;align-items:center;gap:8px"><svg class="icon"><use href="#i-layers"/></svg>总览</span>' +
             '<span class="num">' + totalBlocks.toLocaleString('en-US') + '</span></button>';
         html += '<div class="side-docs">' +
+            '<button class="side-doc' + (state.view === 'usage' ? ' active' : '') + '" type="button" data-nav="usage">' +
+            '<svg class="icon"><use href="#i-info"/></svg><span>使用说明</span></button>' +
             '<button class="side-doc' + (state.view === 'format' ? ' active' : '') + '" type="button" data-nav="format">' +
             '<svg class="icon"><use href="#i-code"/></svg><span>积木格式说明</span></button>' +
             '<button class="side-doc' + (state.view === 'prompt' ? ' active' : '') + '" type="button" data-nav="prompt">' +
@@ -1066,6 +1070,71 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
             html += '</tr>';
         });
         return html + '</tbody></table></div>';
+    }
+
+    function renderUsageView() {
+        var html = '' +
+            '<div class="doc-hero">' +
+            '<h1>使用说明</h1>' +
+            '<p>本页是 <code>blocks/blocks.html</code> 积木库图鉴的使用指南：既可以在浏览器中离线浏览、搜索、复制全部积木，也可以把积木 JSON 配置导入编辑器使用，或从编辑器导出配置归档。页面数据全部内嵌自 <code>blocks/</code> 下的 JSON 文件，无需联网或启动服务器。</p>' +
+            '<div class="doc-tags"><span class="badge core">离线浏览</span><span class="badge">搜索与筛选</span><span class="badge">复制代码</span><span class="badge">导入编辑器</span><span class="badge">导出归档</span></div>' +
+            '<div class="doc-actions">' +
+            '<button class="ghost-btn" type="button" data-nav="format">查看积木格式说明</button>' +
+            '<button class="ghost-btn" type="button" data-nav="prompt">查看生成 Prompt 指南</button>' +
+            '<a class="ghost-btn" href="./README_blocks.md" target="_blank" rel="noopener">README_blocks.md</a>' +
+            '</div>' +
+            '</div>' +
+
+            '<section class="doc-card"><h2><span class="idx">1</span>浏览积木图鉴</h2>' +
+            '<ul>' +
+            '<li><b>总览页</b>：展示编辑器数量、积木集数量、分类数量与积木总数，并按语言列出全部积木集卡片，点击卡片即可进入。</li>' +
+            '<li><b>左侧导航</b>：顶部是「总览」与三篇说明文档，下方按语言分组列出各套积木集；点击语言下的积木集即可切换浏览。</li>' +
+            '<li><b>搜索</b>：在顶部搜索框输入关键词，可匹配积木名称、代码、说明、ID、分类名与子分组名；按 <code>/</code> 聚焦搜索框，按 <code>Esc</code> 清除。</li>' +
+            '<li><b>筛选</b>：可按 <code>line</code> / <code>exp</code> 插入模式筛选，也可点击分类标签只看某一分类；筛选或搜索时会自动展开匹配的分类。</li>' +
+            '<li><b>折叠</b>：打开积木集时所有分类默认折叠；点击分类标题单独展开/收起，或使用工具栏的「全部展开 / 全部折叠」。</li>' +
+            '<li><b>复制</b>：每张积木卡片右上角有「复制」按钮，可复制插入编辑器的代码；文档中的代码块同样支持一键复制。</li>' +
+            '<li><b>主题</b>：右上角按钮可切换浅色 / 深色主题，偏好保存在浏览器本地。</li>' +
+            '</ul>' +
+            '</section>' +
+
+            '<section class="doc-card"><h2><span class="idx">2</span>把积木导入编辑器</h2>' +
+            '<ol class="doc-steps">' +
+            '<li>打开编辑器页面（母板 <code>index.html</code> 或 <code>build.pyx</code> 生成的对应语言派生页面）。</li>' +
+            '<li>展开积木面板，打开面板菜单，选择「导入积木配置」。</li>' +
+            '<li>选择 <code>blocks/</code> 目录下对应的 JSON 文件（也可以选择自己用 AI 生成并通过校验的 JSON）。</li>' +
+            '<li>选择导入方式：<b>覆盖导入</b>会清空现有积木，完全使用导入的配置；<b>增量导入</b>按分类 <code>category</code> 和积木 <code>label</code> 合并，已存在的积木替换，不存在的积木追加到对应子分组末尾。</li>' +
+            '<li>导入后在面板中点击 / 拖拽积木，检查插入位置、缩进、换行和悬停说明是否符合预期。</li>' +
+            '</ol>' +
+            '<p>导入后的配置保存在浏览器的 localStorage 中（键名 <code>blocks-config-v2</code>），刷新页面后仍会保留；清除浏览器站点数据会同时清除已导入的配置。</p>' +
+            '</section>' +
+
+            '<section class="doc-card"><h2><span class="idx">3</span>从编辑器导出积木</h2>' +
+            '<ul>' +
+            '<li>打开积木面板菜单，选择「导出积木配置」。</li>' +
+            '<li>浏览器会下载 <code>blocks-config-&lt;时间戳&gt;.json</code>，内容为当前面板使用的完整积木配置。</li>' +
+            '<li>导出文件可重新导入到其他浏览器或设备，也可以另存到 <code>blocks/</code> 目录作为新的积木集归档。</li>' +
+            '<li>如需长期保留，建议按 <code>scratch&lt;语言&gt;_&lt;主题&gt;_json_&lt;YYYYMMDD&gt;.json</code> 命名，并在 <code>README_blocks.md</code> 中登记。</li>' +
+            '</ul>' +
+            '</section>' +
+
+            '<section class="doc-card"><h2><span class="idx">4</span>内置积木与归档 JSON 的关系</h2>' +
+            docTable(['类型', '位置', '说明'], [
+                ['内置核心积木', '<code>index.html</code> 的 <code>DEFAULT_BLOCKS_*</code> 常量', '编辑器首次打开时直接使用的核心积木；修改后需要运行 <code>python build.pyx</code> 重建派生页面'],
+                ['归档积木集', '<code>blocks/*.json</code>', '用于归档、导入编辑器、AI 生成参考和二次开发；<code>blocks.html</code> 的数据即内嵌自这些 JSON'],
+                ['当前使用配置', 'localStorage 的 <code>blocks-config-v2</code>', '编辑器运行时实际渲染的配置；可通过「导入 / 导出积木配置」管理']
+            ]) +
+            '<p>提示：<code>blocks.html</code> 是静态页面，不会自动读取新放入的 JSON；更新 <code>blocks/</code> 后需要重新生成页面，并同步更新 <code>README_blocks.md</code> 中的统计数字。</p>' +
+            '</section>' +
+
+            '<section class="doc-card"><h2><span class="idx">5</span>常见问题</h2>' +
+            '<ul>' +
+            '<li><b>导入后积木没有变化？</b>先确认 JSON 语法合法、选择了正确的导入方式，再刷新编辑器页面查看。</li>' +
+            '<li><b>积木图标不显示？</b><code>icon</code> 必须是编辑器白名单内的图标名，且不带 <code>fa-</code> 前缀；可参考对应语言的提示词文件。</li>' +
+            '<li><b>为什么 blocks.html 里的数量没变？</b>页面数据是生成时内嵌的，新增或修改 JSON 后需要重新生成 <code>blocks.html</code>。</li>' +
+            '<li><b>想自己生成新积木？</b>请查看「积木格式说明」与「生成积木 Prompt」两篇文档，按提示词流程生成、校验后再导入。</li>' +
+            '</ul>' +
+            '</section>';
+        $('#usageView').innerHTML = html;
     }
 
     function renderFormatView() {
@@ -1457,6 +1526,7 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
         });
         renderSidebar();
         $('#overviewView').hidden = true;
+        $('#usageView').hidden = true;
         $('#formatView').hidden = true;
         $('#promptView').hidden = true;
         $('#browserView').hidden = false;
@@ -1479,6 +1549,7 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
         currentSet = null;
         renderSidebar();
         $('#browserView').hidden = true;
+        $('#usageView').hidden = true;
         $('#formatView').hidden = true;
         $('#promptView').hidden = true;
         $('#overviewView').hidden = false;
@@ -1499,6 +1570,7 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
         renderSidebar();
         $('#overviewView').hidden = true;
         $('#browserView').hidden = true;
+        $('#usageView').hidden = name !== 'usage';
         $('#formatView').hidden = name !== 'format';
         $('#promptView').hidden = name !== 'prompt';
         window.scrollTo(0, 0);
@@ -1549,7 +1621,7 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
 
         var nav = target.closest('[data-nav="overview"]');
         if (nav) { goOverview(); return; }
-        var docNav = target.closest('[data-nav="format"], [data-nav="prompt"]');
+        var docNav = target.closest('[data-nav="usage"], [data-nav="format"], [data-nav="prompt"]');
         if (docNav) { openDoc(docNav.dataset.nav); return; }
 
         var setBtn = target.closest('[data-set]');
@@ -1675,6 +1747,7 @@ html[data-theme="dark"] .mode-badge.exp { color: #d8b4fe; }
         }
     });
 
+    renderUsageView();
     renderFormatView();
     renderPromptView();
     renderSidebar();
