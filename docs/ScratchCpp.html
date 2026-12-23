@@ -2982,9 +2982,9 @@ if (__bootError) {
                     <span style="flex:1"></span>
                     <button class="panel-btn icon-only" id="blocksMenuBtn" data-i18n-title="blocksMenuTitle" title="更多操作"><svg class="icon"><use href="#icon-more-horizontal"/></svg></button>
                     <div class="blocks-menu" id="blocksMenu">
-                        <button class="blocks-menu-item" id="menuImportUrlBtn" data-i18n="btnImportBlocksUrl"><svg class="icon"><use href="#icon-link"/></svg> 导入积木配置URL</button>
-                        <button class="blocks-menu-item" id="menuImportBtn" data-i18n="btnImportBlocks"><svg class="icon"><use href="#icon-upload"/></svg> 导入积木配置文件</button>
-                        <button class="blocks-menu-item" id="menuExportBtn" data-i18n="btnExportBlocks"><svg class="icon"><use href="#icon-download"/></svg> 导出积木配置文件</button>
+                        <button class="blocks-menu-item" id="menuImportUrlBtn" data-i18n="btnImportBlocksUrl"><svg class="icon"><use href="#icon-link"/></svg> 导入积木URL</button>
+                        <button class="blocks-menu-item" id="menuImportBtn" data-i18n="btnImportBlocks"><svg class="icon"><use href="#icon-upload"/></svg> 导入积木文件</button>
+                        <button class="blocks-menu-item" id="menuExportBtn" data-i18n="btnExportBlocks"><svg class="icon"><use href="#icon-download"/></svg> 导出积木文件</button>
                         <span class="blocks-menu-sep"></span>
                         <button class="blocks-menu-item danger" id="menuResetBtn" data-i18n="btnResetBlocks"><svg class="icon"><use href="#icon-rotate-left"/></svg> 恢复默认积木</button>
                     </div>
@@ -4203,7 +4203,7 @@ if (__bootError) {
                 appTitle: APP_TITLE,
                 // 第一栏工具栏
                 btnOpen: '打开',
-                btnOpenTitle: '打开文件（.v/.va/.vams/.sv/.vh/.txt）',
+                btnOpenTitle: '打开文件（.v/.va/.vams/.sv/.svh/.vh/.txt）',
                 btnSave: '保存',
                 btnSaveTitle: '保存 (Ctrl+S)',
                 btnSaveAs: '另存为',
@@ -4317,14 +4317,14 @@ if (__bootError) {
                 btnReorder: '排序',
                 btnReorderTitle: '调整顺序',
                 btnReorderDone: '完成',
-                btnExportBlocksTitle: '导出积木配置文件',
-                btnImportBlocksTitle: '导入积木配置文件',
+                btnExportBlocksTitle: '导出积木文件',
+                btnImportBlocksTitle: '导入积木文件',
                 btnResetBlocksTitle: '恢复默认积木',
                 panelBlocksTitle: '代码积木',
                 blocksMenuTitle: '更多操作',
-                btnExportBlocks: '导出积木配置文件',
-                btnImportBlocks: '导入积木配置文件',
-                btnImportBlocksUrl: '导入积木配置URL',
+                btnExportBlocks: '导出积木文件',
+                btnImportBlocks: '导入积木文件',
+                btnImportBlocksUrl: '导入积木URL',
                 btnResetBlocks: '恢复默认积木',
                 btnCollapseAllTitle: '折叠全部',
                 btnExpandAllTitle: '展开全部',
@@ -4583,7 +4583,7 @@ if (__bootError) {
                 appTitle: APP_TITLE,
                 // Toolbar 1
                 btnOpen: 'Open',
-                btnOpenTitle: 'Open file (.v/.va/.vams/.sv/.vh/.txt)',
+                btnOpenTitle: 'Open file (.v/.va/.vams/.sv/.svh/.vh/.txt)',
                 btnSave: 'Save',
                 btnSaveTitle: 'Save (Ctrl+S)',
                 btnSaveAs: 'Save As',
@@ -4697,14 +4697,14 @@ if (__bootError) {
                 btnReorder: 'Reorder',
                 btnReorderTitle: 'Reorder items',
                 btnReorderDone: 'Done',
-                btnExportBlocksTitle: 'Export block config file',
-                btnImportBlocksTitle: 'Import block config file',
+                btnExportBlocksTitle: 'Export block to file',
+                btnImportBlocksTitle: 'Import block from file',
                 btnResetBlocksTitle: 'Reset to default blocks',
                 panelBlocksTitle: 'Code Blocks',
                 blocksMenuTitle: 'More',
-                btnExportBlocks: 'Export block config file',
-                btnImportBlocks: 'Import block config file',
-                btnImportBlocksUrl: 'Import block config URL',
+                btnExportBlocks: 'Export block to file',
+                btnImportBlocks: 'Import block from file',
+                btnImportBlocksUrl: 'Import block from URL',
                 btnResetBlocks: 'Reset to default blocks',
                 btnCollapseAllTitle: 'Collapse all',
                 btnExpandAllTitle: 'Expand all',
@@ -4863,7 +4863,7 @@ if (__bootError) {
                 btnImportIncremental: 'Incremental',
                 btnImportOverwrite: 'Overwrite',
                 // Import from URL modal
-                modalImportUrlTitle: 'Import Block Config from URL',
+                modalImportUrlTitle: 'Import block from URL',
                 fieldImportUrl: 'Block JSON file URL',
                 importUrlPlaceholder: 'https://raw.githubusercontent.com/user/repo/main/blocks/blocks.json',
                 importUrlHint: 'Direct link to a block JSON file. The server must allow cross-origin requests (CORS), e.g. raw.githubusercontent.com, GitHub Pages, jsDelivr. GitHub blob links are converted to raw automatically.',
@@ -10484,12 +10484,23 @@ TODO: replace this sample with your own notes.
             shell: '.sh',
             txt: '.txt'
         };
+        // 切换语言时「已经属于目标语言」的后缀：保留原后缀，不被改成默认后缀。
+        // 例如 Verilog 模式下 demo.sv / demo.va / demo.vams 切回 Verilog 时仍保持原扩展名。
+        // 不含通用的 .txt（文本文件切到某语言应换成该语言默认后缀）。
+        const KEEP_EXT_ON_SWITCH = {
+            verilog: ['.v', '.va', '.vams', '.sv', '.svh', '.vh'],
+            cpp: ['.cpp', '.cc', '.cxx', '.c', '.h', '.hpp', '.hxx'],
+            python: ['.py', '.pyw', '.pyi'],
+            javascript: ['.js', '.mjs', '.cjs', '.jsx'],
+            shell: ['.sh', '.bash', '.zsh', '.csh', '.tcsh', '.ksh'],
+            txt: []
+        };
 
         function updateFileAccept() {
             openFileInput.accept = FILE_EXTS_BY_LANG[currentEditorLang] || FILE_EXTS_BY_LANG.verilog;
         }
 
-        /** 切换编辑语言时把文件名后缀换成对应默认后缀；没有后缀就追加。 */
+        /** 切换编辑语言时把文件名后缀换成对应默认后缀；没有后缀就追加；已是目标语言支持的扩展名则保留。 */
         function updateFileNameForLang(lang) {
             const input = document.getElementById('titleInput');
             if (!input) return;
@@ -10501,8 +10512,14 @@ TODO: replace this sample with your own notes.
             }
             const slash = Math.max(name.lastIndexOf('/'), name.lastIndexOf('\\'));
             const dot = name.lastIndexOf('.');
-            if (dot > slash && dot > 0) input.value = name.slice(0, dot) + ext;
-            else input.value = name + ext;
+            if (dot > slash && dot > 0) {
+                const curExt = name.slice(dot).toLowerCase();
+                const keep = KEEP_EXT_ON_SWITCH[lang] || [];
+                if (keep.indexOf(curExt) >= 0) return;
+                input.value = name.slice(0, dot) + ext;
+            } else {
+                input.value = name + ext;
+            }
         }
 
         document.getElementById('openBtn').addEventListener('click', () => openFileWithPicker());

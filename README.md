@@ -44,7 +44,7 @@ Writing C/C++ from scratch is intimidating for beginners — one missing semicol
 - **Two insert modes** — `Line` (insert at line start, keep indent) or `Exp` (insert at cursor as an expression, optional semicolon stripping).
 - **C vs C++** — the "Omit std:: prefix" checkbox strips `std::` from C++ block labels and inserted code; existing code in the editor is not modified.
 - **Configurable** — add, edit, delete, reorder blocks and categories; custom icon per block; import/export the whole config as JSON; merge-import; restore defaults. Persisted in browser storage (IndexedDB by default, with localStorage fallback).
-- **Files** — open and save source files with language-specific extensions (e.g. `.c/.cpp/.h/.hpp/.cc`, `.py`, `.js`, `.v/.sv`, `.sh`, `.txt`), save with the title as the filename, clipboard import/export with fallback.
+- **Files** — open and save source files with language-specific extensions (e.g. `.c/.cpp/.h/.hpp/.cc`, `.py`, `.js`, `.v/.va/.vams/.sv`, `.sh`, `.txt`), save with the title as the filename, clipboard import/export with fallback.
 - **Run (online)** — run Python, C++ and JavaScript from the toolbar (Ctrl+Enter); results open in a new tab. Requires network access; other languages show a notice.
 - **Toolbar modes & scaling** — full / compact / ultra-compact toolbar layouts and a 90% UI scale.
 - **Zero font dependencies** — icons are inline SVG.
@@ -97,7 +97,7 @@ Open `docs/ScratchCpp.html` (or `docs/ScratchVerilog.html` / `docs/ScratchPython
 - **两种插入模式** — `Line`（插入到行首，保留缩进）或 `Exp`（插入到光标处作为表达式，可选去末尾分号）。
 - **C 与 C++** — 勾选「省略 std:: 前缀」后，C++ 积木的显示文字和插入代码会去掉 `std::` 前缀，不影响编辑器中已有的代码。
 - **可配置** — 增删改序积木和分类；每个积木可自定义图标；整套配置导入导出 JSON、增量合并、恢复默认。持久化在浏览器存储中（默认 IndexedDB，不可用时回退 localStorage）。
-- **文件** — 按语言支持打开和保存源码文件（如 `.c/.cpp/.h/.hpp/.cc`、`.py`、`.js`、`.v/.sv`、`.sh`、`.txt`），用标题作为文件名保存，剪贴板导入导出带兜底。
+- **文件** — 按语言支持打开和保存源码文件（如 `.c/.cpp/.h/.hpp/.cc`、`.py`、`.js`、`.v/.va/.vams/.sv`、`.sh`、`.txt`），用标题作为文件名保存，剪贴板导入导出带兜底。
 - **运行（在线）** — 工具栏可运行 Python、C++ 和 JavaScript 代码（Ctrl+Enter），结果在新标签页打开；需要网络，其他语言会提示暂不支持。
 - **工具栏模式与缩放** — 支持完整 / 精简 / 超精简工具栏布局，以及整体 90% 界面缩放。
 - **零字体依赖** — 图标全部内联 SVG。
