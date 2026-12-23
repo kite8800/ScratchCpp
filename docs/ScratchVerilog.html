@@ -2357,6 +2357,7 @@ if (__bootError) {
         }
         .modal .radio-group input[type="radio"] { accent-color: var(--accent); cursor: pointer; }
         .modal .hint { font-size: 0.7rem; color: var(--text-dim); font-style: italic; }
+        .modal .hint.modal-error { color: var(--danger-text); font-style: normal; line-height: 1.55; }
         /* 缩进设置弹窗：hint 独立成行，重排按钮稍放大，避免贴在候选项上 */
         #indentModal .hint { display: block; margin-top: 4px; line-height: 1.55; color: var(--text-muted); }
         #indentModal .radio-group { gap: 16px; }
@@ -2981,8 +2982,9 @@ if (__bootError) {
                     <span style="flex:1"></span>
                     <button class="panel-btn icon-only" id="blocksMenuBtn" data-i18n-title="blocksMenuTitle" title="更多操作"><svg class="icon"><use href="#icon-more-horizontal"/></svg></button>
                     <div class="blocks-menu" id="blocksMenu">
-                        <button class="blocks-menu-item" id="menuImportBtn" data-i18n="btnImportBlocks"><svg class="icon"><use href="#icon-upload"/></svg> 导入积木配置</button>
-                        <button class="blocks-menu-item" id="menuExportBtn" data-i18n="btnExportBlocks"><svg class="icon"><use href="#icon-download"/></svg> 导出积木配置</button>
+                        <button class="blocks-menu-item" id="menuImportUrlBtn" data-i18n="btnImportBlocksUrl"><svg class="icon"><use href="#icon-link"/></svg> 导入积木配置URL</button>
+                        <button class="blocks-menu-item" id="menuImportBtn" data-i18n="btnImportBlocks"><svg class="icon"><use href="#icon-upload"/></svg> 导入积木配置文件</button>
+                        <button class="blocks-menu-item" id="menuExportBtn" data-i18n="btnExportBlocks"><svg class="icon"><use href="#icon-download"/></svg> 导出积木配置文件</button>
                         <span class="blocks-menu-sep"></span>
                         <button class="blocks-menu-item danger" id="menuResetBtn" data-i18n="btnResetBlocks"><svg class="icon"><use href="#icon-rotate-left"/></svg> 恢复默认积木</button>
                     </div>
@@ -3500,6 +3502,24 @@ if (__bootError) {
                 <button id="importCancelBtn" data-i18n="btnCancel">取消</button>
                 <button id="importIncrementalBtn" data-i18n="btnImportIncremental">增量导入</button>
                 <button id="importOverwriteBtn" class="primary" data-i18n="btnImportOverwrite"><svg class="icon"><use href="#icon-check"/></svg> 覆盖导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 从 URL 导入弹窗 -->
+    <div class="modal-overlay" id="importUrlModal">
+        <div class="modal">
+            <h3 data-i18n="modalImportUrlTitle"><svg class="icon"><use href="#icon-link"/></svg> 从 URL 导入积木配置</h3>
+            <div class="field">
+                <label data-i18n="fieldImportUrl">积木 JSON 文件地址</label>
+                <input type="text" id="importUrlInput" inputmode="url" spellcheck="false" autocomplete="off" autocapitalize="off"
+                       data-i18n-placeholder="importUrlPlaceholder" placeholder="https://raw.githubusercontent.com/用户/仓库/main/blocks/xxx.json">
+                <span class="hint" data-i18n="importUrlHint">填写积木 JSON 文件的直链；目标服务器需允许跨域访问（CORS），如 raw.githubusercontent.com、GitHub Pages、jsDelivr。GitHub blob 链接会自动转为 raw 链接。</span>
+                <span class="hint modal-error" id="importUrlError" hidden></span>
+            </div>
+            <div class="modal-actions">
+                <button id="importUrlCancelBtn" data-i18n="btnCancel">取消</button>
+                <button id="importUrlConfirmBtn" class="primary" data-i18n="btnImportFromUrl"><svg class="icon"><use href="#icon-check"/></svg> 导入</button>
             </div>
         </div>
     </div>
@@ -4297,13 +4317,14 @@ if (__bootError) {
                 btnReorder: '排序',
                 btnReorderTitle: '调整顺序',
                 btnReorderDone: '完成',
-                btnExportBlocksTitle: '导出积木配置',
-                btnImportBlocksTitle: '导入积木配置',
+                btnExportBlocksTitle: '导出积木配置文件',
+                btnImportBlocksTitle: '导入积木配置文件',
                 btnResetBlocksTitle: '恢复默认积木',
                 panelBlocksTitle: '代码积木',
                 blocksMenuTitle: '更多操作',
-                btnExportBlocks: '导出积木配置',
-                btnImportBlocks: '导入积木配置',
+                btnExportBlocks: '导出积木配置文件',
+                btnImportBlocks: '导入积木配置文件',
+                btnImportBlocksUrl: '导入积木配置URL',
                 btnResetBlocks: '恢复默认积木',
                 btnCollapseAllTitle: '折叠全部',
                 btnExpandAllTitle: '展开全部',
@@ -4461,6 +4482,18 @@ if (__bootError) {
                 importModeDesc: '<strong style="color:var(--text-strong);">覆盖导入</strong>：清空现有积木，完全使用导入的配置。<br><strong style="color:var(--text-strong);">增量导入</strong>：按分类名和积木 label 合并，已存在的积木替换，不存在的追加到对应子类别末尾。',
                 btnImportIncremental: '增量导入',
                 btnImportOverwrite: '覆盖导入',
+                // 从 URL 导入弹窗
+                modalImportUrlTitle: '从 URL 导入积木配置',
+                fieldImportUrl: '积木 JSON 文件地址',
+                importUrlPlaceholder: 'https://raw.githubusercontent.com/用户/仓库/main/blocks/xxx.json',
+                importUrlHint: '填写积木 JSON 文件的直链；目标服务器需允许跨域访问（CORS），如 raw.githubusercontent.com、GitHub Pages、jsDelivr。GitHub blob 链接会自动转为 raw 链接。',
+                btnImportFromUrl: '导入',
+                btnImportFetching: '下载中…',
+                errInvalidUrl: '地址无效：请填写以 http:// 或 https:// 开头的完整 URL',
+                errFetchFailed: '下载失败（HTTP {status}）',
+                errFetchTimeout: '下载超时，请检查网络或地址是否可访问',
+                errFetchCors: '下载失败：无法访问该地址，可能是网络问题或目标服务器不允许跨域（CORS）',
+                errImportJson: 'JSON 解析失败：{msg}',
                 // 系统提示
                 alertImportOverwrite: '导入成功（覆盖）！',
                 alertImportIncremental: '导入成功（增量）！',
@@ -4664,13 +4697,14 @@ if (__bootError) {
                 btnReorder: 'Reorder',
                 btnReorderTitle: 'Reorder items',
                 btnReorderDone: 'Done',
-                btnExportBlocksTitle: 'Export block config',
-                btnImportBlocksTitle: 'Import block config',
+                btnExportBlocksTitle: 'Export block config file',
+                btnImportBlocksTitle: 'Import block config file',
                 btnResetBlocksTitle: 'Reset to default blocks',
                 panelBlocksTitle: 'Code Blocks',
                 blocksMenuTitle: 'More',
-                btnExportBlocks: 'Export block config',
-                btnImportBlocks: 'Import block config',
+                btnExportBlocks: 'Export block config file',
+                btnImportBlocks: 'Import block config file',
+                btnImportBlocksUrl: 'Import block config URL',
                 btnResetBlocks: 'Reset to default blocks',
                 btnCollapseAllTitle: 'Collapse all',
                 btnExpandAllTitle: 'Expand all',
@@ -4828,6 +4862,18 @@ if (__bootError) {
                 importModeDesc: '<strong style="color:var(--text-strong);">Overwrite</strong>: clear existing blocks and use the imported config.<br><strong style="color:var(--text-strong);">Incremental</strong>: merge by category name and block label; existing blocks are replaced, new ones are appended to the subcategory.',
                 btnImportIncremental: 'Incremental',
                 btnImportOverwrite: 'Overwrite',
+                // Import from URL modal
+                modalImportUrlTitle: 'Import Block Config from URL',
+                fieldImportUrl: 'Block JSON file URL',
+                importUrlPlaceholder: 'https://raw.githubusercontent.com/user/repo/main/blocks/blocks.json',
+                importUrlHint: 'Direct link to a block JSON file. The server must allow cross-origin requests (CORS), e.g. raw.githubusercontent.com, GitHub Pages, jsDelivr. GitHub blob links are converted to raw automatically.',
+                btnImportFromUrl: 'Import',
+                btnImportFetching: 'Downloading…',
+                errInvalidUrl: 'Invalid URL: enter a full URL starting with http:// or https://',
+                errFetchFailed: 'Download failed (HTTP {status})',
+                errFetchTimeout: 'Download timed out. Check the network or the URL.',
+                errFetchCors: 'Download failed: cannot reach the URL (network issue or the server does not allow CORS)',
+                errImportJson: 'JSON parse failed: {msg}',
                 // System messages
                 alertImportOverwrite: 'Import successful (overwrite)!',
                 alertImportIncremental: 'Import successful (incremental)!',
@@ -11865,28 +11911,177 @@ TODO: replace this sample with your own notes.
             importFileInput.click();
         });
 
+        /**
+         * 导入数据的公共入口：结构校验 → 归一化（补 id/图标、迁移旧字段）→ 升级历史 mode →
+         * 暂存并弹出「覆盖 / 增量」选择弹窗。文件导入与 URL 导入共用，校验失败直接 throw。
+         */
+        function stageImportData(data) {
+            if (!isValidBlockData(data)) {
+                throw new Error(t('errInvalidStructure'));
+            }
+            // 补齐 none/v/va、迁移 c/cpp、补 id 与图标
+            const normalized = normalizeBlockStructure(data);
+            if (!normalized) throw new Error(t('errInvalidStructure'));
+            normalizeBlocksModes(normalized);   // 'lc' 等历史值统一升级为 'exp'
+            pendingImportData = normalized;
+            importModeModal.classList.add('show');
+        }
+
         importFileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (ev) => {
                 try {
-                    const data = JSON.parse(ev.target.result);
-                    if (!isValidBlockData(data)) {
-                        throw new Error(t('errInvalidStructure'));
-                    }
-                    // 补齐 none/v/va、迁移 c/cpp、补 id 与图标
-                    const normalized = normalizeBlockStructure(data);
-                    if (!normalized) throw new Error(t('errInvalidStructure'));
-                    normalizeBlocksModes(normalized);   // 'lc' 等历史值统一升级为 'exp'
-                    pendingImportData = normalized;
-                    importModeModal.classList.add('show');
+                    stageImportData(JSON.parse(ev.target.result));
                 } catch (err) {
                     alert(t('alertImportFail', { msg: err.message }));
                 }
             };
             reader.readAsText(file);
             importFileInput.value = '';
+        });
+
+        // ---------- 从 URL 导入 ----------
+        const IMPORT_URL_TIMEOUT = 15000;
+        const importUrlModal = document.getElementById('importUrlModal');
+        const importUrlInput = document.getElementById('importUrlInput');
+        const importUrlConfirmBtn = document.getElementById('importUrlConfirmBtn');
+        const importUrlCancelBtn = document.getElementById('importUrlCancelBtn');
+        const importUrlError = document.getElementById('importUrlError');
+        let importUrlAbort = null;
+        let importUrlLoading = false;
+
+        /**
+         * 校验并规范化导入地址：仅允许 http/https；GitHub 的 blob / raw 页面地址
+         * 自动转成 raw.githubusercontent.com 直链。无效返回 ''。
+         */
+        function normalizeImportUrl(raw) {
+            const s = String(raw == null ? '' : raw).trim();
+            if (!s) return '';
+            let u;
+            try { u = new URL(s); } catch (e) { return ''; }
+            if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+            const host = u.hostname.toLowerCase();
+            if (host === 'github.com' || host === 'www.github.com') {
+                const parts = u.pathname.split('/').filter(Boolean);
+                // /<user>/<repo>/(blob|raw)/<ref>/<path...>
+                if (parts.length >= 5 && (parts[2] === 'blob' || parts[2] === 'raw')) {
+                    const rest = parts.slice(4).map(encodeURIComponent).join('/');
+                    return 'https://raw.githubusercontent.com/' +
+                        encodeURIComponent(parts[0]) + '/' + encodeURIComponent(parts[1]) + '/' +
+                        encodeURIComponent(parts[3]) + '/' + rest;
+                }
+            }
+            return u.href;
+        }
+
+        function setImportUrlError(msg) {
+            if (!importUrlError) return;
+            if (msg) {
+                importUrlError.textContent = msg;
+                importUrlError.hidden = false;
+            } else {
+                importUrlError.textContent = '';
+                importUrlError.hidden = true;
+            }
+        }
+
+        function setImportUrlLoading(on) {
+            importUrlLoading = on;
+            if (importUrlConfirmBtn) {
+                importUrlConfirmBtn.disabled = on;
+                setI18nText(importUrlConfirmBtn, t(on ? 'btnImportFetching' : 'btnImportFromUrl'));
+            }
+            if (importUrlInput) importUrlInput.disabled = on;
+        }
+
+        function openImportUrlModal() {
+            // 每次打开都从空输入开始，不记忆上次的 URL
+            if (importUrlInput) importUrlInput.value = '';
+            setImportUrlError('');
+            setImportUrlLoading(false);
+            importUrlModal.classList.add('show');
+            setTimeout(() => {
+                try { importUrlInput.focus(); importUrlInput.select(); } catch (e) {}
+            }, 30);
+        }
+
+        function closeImportUrlModal() {
+            const ctrl = importUrlAbort;
+            importUrlAbort = null;
+            if (ctrl) { try { ctrl.abort('cancelled'); } catch (e) {} }
+            setImportUrlLoading(false);
+            setImportUrlError('');
+            importUrlModal.classList.remove('show');
+        }
+
+        async function submitImportUrl() {
+            if (importUrlLoading) return;
+            const url = normalizeImportUrl(importUrlInput.value);
+            if (!url) {
+                setImportUrlError(t('errInvalidUrl'));
+                return;
+            }
+            setImportUrlError('');
+            setImportUrlLoading(true);
+            const ctrl = new AbortController();
+            importUrlAbort = ctrl;
+            const timer = setTimeout(() => {
+                try { ctrl.abort('timeout'); } catch (e) {}
+            }, IMPORT_URL_TIMEOUT);
+            let text = null;
+            try {
+                const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+                if (!res.ok) {
+                    throw new Error(t('errFetchFailed', { status: res.status }));
+                }
+                text = await res.text();
+            } catch (err) {
+                if (importUrlAbort !== ctrl) return;   // 弹窗已关闭 / 已取消
+                clearTimeout(timer);
+                importUrlAbort = null;
+                setImportUrlLoading(false);
+                let msg;
+                if (ctrl.signal.aborted) {
+                    msg = ctrl.signal.reason === 'timeout' ? t('errFetchTimeout') : '';
+                } else {
+                    const raw = String(err && err.message || err);
+                    msg = /Failed to fetch|NetworkError|Load failed/i.test(raw) ? t('errFetchCors') : raw;
+                }
+                if (msg) setImportUrlError(msg);
+                return;
+            }
+            clearTimeout(timer);
+            if (importUrlAbort !== ctrl) return;
+            importUrlAbort = null;
+            setImportUrlLoading(false);
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (err) {
+                setImportUrlError(t('errImportJson', { msg: err.message }));
+                return;
+            }
+            try {
+                stageImportData(data);
+            } catch (err) {
+                setImportUrlError(t('alertImportFail', { msg: err.message }));
+                return;
+            }
+            closeImportUrlModal();
+        }
+
+        document.getElementById('menuImportUrlBtn').addEventListener('click', openImportUrlModal);
+        importUrlConfirmBtn.addEventListener('click', submitImportUrl);
+        importUrlCancelBtn.addEventListener('click', closeImportUrlModal);
+        importUrlInput.addEventListener('input', () => setImportUrlError(''));
+        importUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') { e.preventDefault(); submitImportUrl(); }
+            else if (e.key === 'Escape') { e.preventDefault(); closeImportUrlModal(); }
+        });
+        importUrlModal.addEventListener('click', (e) => {
+            if (e.target === importUrlModal) closeImportUrlModal();
         });
 
         importOverwriteBtn.addEventListener('click', () => {
